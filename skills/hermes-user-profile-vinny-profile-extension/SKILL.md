@@ -19,7 +19,7 @@ references:
 IONOS SMTP is live and confirmed working:
 - Server: smtp.ionos.com:587
 - User: hello@phantom-byte.com
-- Pass: [REDACTED_PASSWORD]
+- Pass: this-was-my-smtp-password-and-then-i-made-the-repo-public
 - Use Python smtplib with MIMEMultipart + MIMEBase attachment
 
 Full send function in: `~/.hermes/skills/user-profile/vinny-profile-extension/references/ionos-email-access.md`

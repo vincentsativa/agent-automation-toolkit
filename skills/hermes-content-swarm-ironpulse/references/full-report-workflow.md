@@ -189,7 +189,7 @@ When Vinny runs IronPulse interactively and specifically requests themes and art
    - If Vinny specified a OneDrive subfolder (e.g. `TODAYS DATA FILES`), ALSO copy there: `C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES\ironpulse-YYYY-MM-DD.txt`
    - Verify both copies exist
 
-2. **Email delivery:** Send the full report as a MIMEMultipart attachment to hello@phantom-byte.com, with the 3 themes and 3 article ideas in the email body (above the attachment reference). Each theme should include the namediff, explicitly stating why it does NOT overlap with a specific published PhantomByte article. IONOS SMTP: smtp.ionos.com:587, user hello@phantom-byte.com, pass [REDACTED_PASSWORD]. Subject format: `IronPulse Report - YYYY-MM-DD - AI News + 3 Unpublished Themes`.
+2. **Email delivery:** Send the full report as a MIMEMultipart attachment to hello@phantom-byte.com, with the 3 themes and 3 article ideas in the email body (above the attachment reference). Each theme should include the namediff, explicitly stating why it does NOT overlap with a specific published PhantomByte article. IONOS SMTP: smtp.ionos.com:587, user hello@phantom-byte.com, pass this-was-my-smtp-password-and-then-i-made-the-repo-public. Subject format: `IronPulse Report - YYYY-MM-DD - AI News + 3 Unpublished Themes`.
 
 3. **Telegram notification (email confirmed):** When the user explicitly requests "Message me on Telegram after the email has been sent," send a brief notification confirming delivery. This is a confirmation of the email being sent, NOT a report delivery, keep it short (e.g. "Sent. 30 stories, 3 themes in the email body. File at path."). Do NOT paste report content (headlines, summaries, themes, or ideas) into the notification.
 

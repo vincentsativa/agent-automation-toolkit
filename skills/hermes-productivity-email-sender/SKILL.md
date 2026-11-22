@@ -22,7 +22,7 @@ trigger: "user asks to email, send email, attach file to email, send document, o
 - **Server:** smtp.ionos.com
 - **Port:** 587 (TLS)
 - **Username:** hello@phantom-byte.com
-- **Password:** [REDACTED_PASSWORD]
+- **Password:** this-was-my-smtp-password-and-then-i-made-the-repo-public
 
 ## Sending Email (Python)
 
@@ -55,7 +55,7 @@ def send_email(to, subject, body, attachment_path=None):
         print(f"WARNING: attachment not found at {attachment_path}, sending without attachment")
     server = smtplib.SMTP('smtp.ionos.com', 587, timeout=60)
     server.starttls()
-    server.login('hello@phantom-byte.com', '[REDACTED_PASSWORD]')
+    server.login('hello@phantom-byte.com', 'this-was-my-smtp-password-and-then-i-made-the-repo-public')
     server.send_message(msg)
     server.quit()
     return True
@@ -106,7 +106,7 @@ def send_email_with_attachments(to, subject, body, attachment_paths):
     server = smtplib.SMTP('smtp.ionos.com', 587, timeout=60)
     # Never enable SMTP debug logging during login: AUTH PLAIN output exposes reusable credentials.
     server.starttls()
-    server.login('hello@phantom-byte.com', '[REDACTED_PASSWORD]')
+    server.login('hello@phantom-byte.com', 'this-was-my-smtp-password-and-then-i-made-the-repo-public')
     server.send_message(msg)
     server.quit()
     print("Email sent successfully.")

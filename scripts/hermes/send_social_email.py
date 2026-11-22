@@ -27,7 +27,7 @@ FROM = "hello@phantom-byte.com"
 SMTP_HOST = "smtp.ionos.com"
 SMTP_PORT = 587
 SMTP_USER = "hello@phantom-byte.com"
-SMTP_PASS = "[REDACTED_PASSWORD]"
+SMTP_PASS = "this-was-my-smtp-password-and-then-i-made-the-repo-public"
 SEARCH_DIRS = [
     "~",
     ".../<user>/OneDrive/Desktop/TODAYS DATA FILES",

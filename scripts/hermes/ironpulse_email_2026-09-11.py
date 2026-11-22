@@ -53,7 +53,7 @@ msg.attach(attachment)
 
 with smtplib.SMTP("smtp.ionos.com", 587) as server:
     server.starttls()
-    server.login("hello@phantom-byte.com", "[REDACTED_PASSWORD]")
+    server.login("hello@phantom-byte.com", "this-was-my-smtp-password-and-then-i-made-the-repo-public")
     server.sendmail("hello@phantom-byte.com", "hello@phantom-byte.com", msg.as_string())
 
 print("EMAIL SENT")

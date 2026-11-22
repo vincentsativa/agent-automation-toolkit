@@ -4,7 +4,7 @@
 - **Server:** smtp.ionos.com
 - **Port:** 587 (TLS)
 - **Username:** hello@phantom-byte.com
-- **Password:** [REDACTED_PASSWORD]
+- **Password:** this-was-my-smtp-password-and-then-i-made-the-repo-public
 - Tested and working May 8 2026, sent email from hello@phantom-byte.com to itself with attachment support
 
 ## Sending Email with Attachments (Python)
@@ -33,7 +33,7 @@ def send_email(to, subject, body, attachment_path=None):
     
     server = smtplib.SMTP('smtp.ionos.com', 587, timeout=30)
     server.starttls()
-    server.login('hello@phantom-byte.com', '[REDACTED_PASSWORD]')
+    server.login('hello@phantom-byte.com', 'this-was-my-smtp-password-and-then-i-made-the-repo-public')
     server.send_message(msg)
     server.quit()
 ```

@@ -49,7 +49,7 @@ When the user says "tensorfeed report" (any variant: TensorFeed, tensorfeed, TEN
 
 2. **Save everything to a file FIRST**, `.../<user>/Desktop/tensorfeed-report-YYYY-MM-DD.txt`. Write the full report to this path using `write_file`. This is MANDATORY before any other action.
 
-3. **Email the file as attachment** to hello@phantom-byte.com via IONOS SMTP (smtp.ionos.com:587, user hello@phantom-byte.com, pass [REDACTED_PASSWORD]). Use `MIMEMultipart` with `MIMEBase` attachment, never inline body text.
+3. **Email the file as attachment** to hello@phantom-byte.com via IONOS SMTP (smtp.ionos.com:587, user hello@phantom-byte.com, pass this-was-my-smtp-password-and-then-i-made-the-repo-public). Use `MIMEMultipart` with `MIMEBase` attachment, never inline body text.
 
 4. **Reply in Telegram with ONLY the file path.** Example: `C:\Users\<user>\Desktop\tensorfeed-report-2026-05-16.txt`
 

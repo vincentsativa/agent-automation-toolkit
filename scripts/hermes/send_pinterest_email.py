@@ -26,7 +26,7 @@ FROM = "hello@phantom-byte.com"
 SMTP_HOST = "smtp.ionos.com"
 SMTP_PORT = 587
 SMTP_USER = "hello@phantom-byte.com"
-SMTP_PASS = "[REDACTED_PASSWORD]"
+SMTP_PASS = "this-was-my-smtp-password-and-then-i-made-the-repo-public"
 DATA_DIR = ".../<user>/OneDrive/Desktop/TODAYS DATA FILES"
 MARKER_DIR = "~/.hermes/cron/sent_markers"
 

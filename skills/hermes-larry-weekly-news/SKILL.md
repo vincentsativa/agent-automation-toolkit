@@ -127,7 +127,7 @@ After the 20 stories, identify exactly 3 themes exposed by the data. Each gets:
 
 ## Email Delivery
 
-Send via IONOS SMTP (smtp.ionos.com:587, hello@phantom-byte.com, pass [REDACTED_PASSWORD]):
+Send via IONOS SMTP (smtp.ionos.com:587, hello@phantom-byte.com, pass this-was-my-smtp-password-and-then-i-made-the-repo-public):
 
 - **To:** hello@phantom-byte.com
 - **From:** hello@phantom-byte.com
@@ -166,7 +166,7 @@ with open(attachment_path, 'rb') as f:
     msg.attach(part)
 server = smtplib.SMTP('smtp.ionos.com', 587, timeout=30)
 server.starttls()
-server.login('hello@phantom-byte.com', '[REDACTED_PASSWORD]')
+server.login('hello@phantom-byte.com', 'this-was-my-smtp-password-and-then-i-made-the-repo-public')
 server.send_message(msg)
 server.quit()
 ```
