@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<!--
+  ===========================================================================
+  PHANTOMBYTE "HUB" LANDING TEMPLATE  (saved 2026-06-20)
+  ===========================================================================
+  Source of this style: the redesigned vincentsativa.com index.html, which was
+  cloned from the phantom-byte.com/tutorials design language.
+
+  USE: For product / hub / portfolio landing pages that promote a small set of
+  offers (guides, tools, resources, services) plus a featured publication or
+  secondary site. NOT for single-product "guide" funnel pages (use the existing
+  template.html + build-guide.py for those).
+
+  DEPLOYMENT TARGETS: redesigned pages go to ONE of two places, and the user
+  will specify which per job:
+    - vincentsativa.com  -> GitHub Pages, git push to C:\Users\<user>\workspace\funnel-pages\ (main branch)
+    - phantom-byte.com    -> Cloud Run (SEPARATE deploy; ask the user for the
+                              project / method before deploying; this repo is
+                              NOT for phantom-byte.com)
+  If the user does not say which, ask before deploying.
+
+  HOW TO REUSE:
+    1. Copy this file to your destination (e.g. index.html in the target repo).
+    2. Swap every [PLACEHOLDER] below. Slots are grouped by section with
+       <!-- SLOT: ... --> comments so you can find them fast.
+    3. Replace links (look for funnels/*.html and https://articles.phantom-byte.com).
+    4. Google Analytics is wired to G-PDQCZE09E4 already; change the ID if the
+       target property is different.
+    5. NO em dashes (U+2014). Use ":" or "." or "," instead.
+    6. Keep the CSS identical unless you deliberately want to change the look.
+
+  CONTENT SLOTS TO SWAP:
+    HEAD:  title, description, keywords, canonical, og/twitter, theme-color
+    NAV:   logo text + sub tagline, nav links, nav CTA button
+    TICKER: 4-5 status items
+    HERO:  tag, h1 line 1 (glow) + line 2 (grad), lead, byline, terminal block, 2 CTAs
+    STATS: 4 stat numbers + labels
+    PROBLEM: section kicker/title/sub + 4 alert cards (icon, tag, h4, p) + foot line
+    RESOURCES: section kicker/title/sub + N panel cards (featured optional)
+    FEATURED BANNER: kicker, title, text, bullet list, 2 CTAs, side stat card, foot note
+    HOW: 4 step cards
+    PROOF: proof card (h3, p, 5 li) + 3 metric cards
+    FINAL CTA: h2, p, 2 button links, 3 guarantee chips
+    FOOTER: logo, tagline, blurb, 2 link columns, bottom legal line
+    SCHEMA JSON-LD: organization name, urls, founder
+  ===========================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>[SITE_NAME] | [TAGLINE FOR SEO]</title>
+<meta name="description" content="[SEO DESCRIPTION. No em dashes.]">
+<meta name="keywords" content="[comma, separated, keywords]">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#9D4EDD">
+<meta name="author" content="[AUTHOR]">
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://[SITE_URL]/">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://[SITE_URL]/">
+<meta property="og:title" content="[SITE_NAME]">
+<meta property="og:description" content="[OG DESCRIPTION.]">
+<meta property="og:image" content="[OG_IMAGE_URL]">
+<meta property="og:site_name" content="[SITE_NAME]">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://[SITE_URL]/">
+<meta property="twitter:title" content="[SITE_NAME]">
+<meta property="twitter:description" content="[TWITTER DESCRIPTION.]">
+<meta property="twitter:site" content="@[TWITTER_HANDLE]">
+
+<!-- Favicon: PhantomByte ghost (swap gradient/colors if rebranding) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%239D4EDD'/%3E%3Cstop offset='100%25' stop-color='%237B2CBF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M50 5C25 5 10 25 10 50v35l8-8 8 8 8-8 8 8 8-8 8 8V50C66 25 60 5 50 5z'/%3E%3Ccircle fill='%230a0a0a' cx='38' cy='42' r='6'/%3E%3Ccircle fill='%230a0a0a' cx='62' cy='42' r='6'/%3E%3Cellipse fill='%230a0a0a' cx='50' cy='58' rx='8' ry='6'/%3E%3C/svg%3E">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PDQCZE09E4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PDQCZE09E4');
+</script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --purple:#9D4EDD; --purple-dark:#7B2CBF; --purple-darker:#6A1B9A;
+  --green:#00FF88; --green-dark:#00CC6A;
+  --black:#050507; --darker:#020203;
+  --panel:#0d0d12; --panel-2:#101018;
+  --line:#1c1c26; --line-bright:#2a2a38;
+  --text:#e6e6f0; --dim:#8a8a9a; --dimmer:#5a5a6a;
+  --orange:#FF6B35;
+  --mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--black);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(rgba(157,78,221,0.04) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(0,255,136,0.03) 1px,transparent 1px) 0 0/40px 40px,
+    radial-gradient(ellipse 80% 50% at 50% 0%,rgba(157,78,221,0.10),transparent 70%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,0.012) 0 1px,transparent 1px 3px)}
+.wrap{position:relative;z-index:2}
+a{color:var(--green);text-decoration:none}
+.mono{font-family:var(--mono)}
+
+header{position:sticky;top:0;z-index:100;background:rgba(5,5,7,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:900;font-size:1.15rem;letter-spacing:2px;display:flex;align-items:center;gap:10px}
+.logo .ghost{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 8px rgba(157,78,221,.6))}
+.logo .phantom{color:#fff}.logo .byte{color:var(--purple)}
+.logo .sub{display:block;font-family:var(--mono);font-size:.5rem;color:var(--green);letter-spacing:3px;font-weight:600;margin-top:1px}
+.nav{display:flex;gap:22px;align-items:center}
+.nav a{color:var(--dim);font-size:.78rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;transition:color .2s}
+.nav a:hover{color:var(--green)}
+.btn-nav{font-family:var(--mono);font-size:.74rem;color:#050507!important;background:var(--green);padding:9px 14px;border-radius:4px;font-weight:700;letter-spacing:.5px;box-shadow:0 0 18px rgba(0,255,136,.35);white-space:nowrap}
+.btn-nav:hover{background:#fff}
+.nav a:not(.btn-nav){display:none}
+@media(min-width:820px){
+  .bar{padding:14px 28px}
+  .logo{font-size:1.25rem}.logo .ghost{width:26px}.logo .sub{font-size:.55rem}
+  .nav{gap:26px}.nav a{font-size:.8rem}.btn-nav{font-size:.78rem;padding:9px 16px}
+  .nav a:not(.btn-nav){display:inline}
+}
+
+.ticker{background:var(--darker);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.66rem;color:var(--dimmer);letter-spacing:.5px;overflow:hidden}
+.ticker .inner{max-width:1240px;margin:0 auto;padding:6px 18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ticker .live{color:var(--green);display:flex;align-items:center;gap:6px;font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(min-width:820px){.ticker{font-size:.72rem}.ticker .inner{padding:7px 28px;gap:26px}}
+
+.hero{max-width:1240px;margin:0 auto;padding:20px 18px 30px;text-align:center}
+@media(min-width:820px){.hero{padding:24px 28px 30px}}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.66rem;color:var(--green);border:1px solid rgba(0,255,136,.4);background:rgba(0,255,136,.06);padding:6px 12px;border-radius:40px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:22px}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+@media(min-width:820px){.tag{font-size:.72rem;padding:7px 14px;margin-bottom:26px}}
+h1{font-size:clamp(2rem,7vw,4.4rem);font-weight:900;line-height:1.02;letter-spacing:-1.5px;margin-bottom:20px}
+h1 .grad{background:linear-gradient(90deg,var(--green),var(--purple));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1 .glow{text-shadow:0 0 40px rgba(157,78,221,.5)}
+.lead{font-size:clamp(.98rem,2.2vw,1.25rem);color:var(--dim);max-width:660px;margin:0 auto 32px}
+.hero .by{font-family:var(--mono);font-size:.74rem;color:var(--dimmer);margin:-20px 0 28px;letter-spacing:1px}
+.terminal{max-width:680px;margin:0 auto 26px;text-align:left;font-family:var(--mono);font-size:.76rem;background:var(--panel);border:1px solid var(--line-bright);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(157,78,221,.12)}
+.terminal .tt{background:linear-gradient(90deg,#15151f,#0d0d12);padding:9px 12px;border-bottom:1px solid var(--line);display:flex;gap:7px;align-items:center;font-size:.64rem;color:var(--dimmer)}
+.terminal .tt b{color:var(--dim);margin-left:8px}
+.terminal .tt .tdot{width:10px;height:10px;border-radius:50%}
+.tdot.r{background:#ff5f56}.tdot.y{background:#ffbd2e}.tdot.g{background:#27c93f}
+.terminal .body{padding:14px 15px;color:var(--text)}
+.terminal .body .ln{white-space:pre-wrap;word-break:break-word}
+.terminal .prompt{color:var(--purple)}.terminal .cmd{color:#fff}.terminal .out{color:var(--dim)}.terminal .ok{color:var(--green)}.terminal .warn{color:var(--orange)}
+.cursor{display:inline-block;width:8px;height:1.05em;background:var(--green);vertical-align:text-bottom;animation:blink 1s steps(2) infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+@media(min-width:820px){.terminal{font-size:.85rem}.terminal .tt{padding:10px 14px;font-size:.7rem}.terminal .tt b{margin-left:10px}.terminal .body{padding:18px 20px}}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.cta-primary{font-family:var(--mono);font-size:.86rem;font-weight:700;color:#050507;background:linear-gradient(135deg,var(--green),var(--green-dark));padding:15px 26px;border-radius:8px;letter-spacing:.5px;box-shadow:0 0 30px rgba(0,255,136,.4);transition:transform .15s,box-shadow .15s;width:100%;display:inline-block;text-align:center}
+.cta-primary:hover{transform:translateY(-2px);box-shadow:0 0 45px rgba(0,255,136,.6);color:#050507}
+.cta-ghost{font-family:var(--mono);font-size:.84rem;font-weight:600;color:var(--text);border:1px solid var(--line-bright);padding:15px 22px;border-radius:8px;transition:border-color .2s,color .2s;width:100%;text-align:center}
+.cta-ghost:hover{border-color:var(--purple);color:var(--purple)}
+@media(min-width:560px){.hero-cta{flex-wrap:nowrap}.cta-primary,.cta-ghost{width:auto}}
+@media(min-width:820px){.cta-primary{font-size:.95rem;padding:16px 30px}.cta-ghost{font-size:.9rem;padding:16px 26px}}
+
+.stats{max-width:1240px;margin:32px auto 0;padding:0 18px}
+@media(min-width:820px){.stats{margin-top:40px;padding:0 28px}}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--panel);padding:22px 16px;text-align:center}
+.stat .n{font-family:var(--mono);font-size:clamp(1.4rem,5vw,2.2rem);font-weight:800;color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.3)}
+.stat .n.p{color:var(--purple);text-shadow:0 0 20px rgba(157,78,221,.4)}
+.stat .l{font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
+@media(min-width:680px){.stats-grid{grid-template-columns:repeat(4,1fr)}.stat{padding:26px 20px}.stat .l{font-size:.72rem}}
+
+section{max-width:1240px;margin:0 auto;padding:56px 18px}
+@media(min-width:820px){section{padding:90px 28px}}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 44px}
+@media(min-width:820px){.sec-head{margin-bottom:60px}}
+.sec-kicker{font-family:var(--mono);font-size:.7rem;color:var(--purple);letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:14px}
+@media(min-width:820px){.sec-kicker{font-size:.75rem}}
+.sec-title{font-size:clamp(1.6rem,5vw,2.8rem);font-weight:900;letter-spacing:-1px;line-height:1.1}
+.sec-title .u{color:var(--green)}
+.sec-sub{color:var(--dim);font-size:.98rem;margin-top:16px}
+@media(min-width:820px){.sec-sub{font-size:1.05rem;margin-top:18px}}
+
+.problem{background:linear-gradient(180deg,transparent,rgba(255,107,53,.04),transparent)}
+.alerts{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+@media(min-width:680px){.alerts{grid-template-columns:repeat(2,1fr);gap:16px}}
+.alert{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:8px;padding:18px;display:flex;gap:14px;align-items:flex-start}
+@media(min-width:820px){.alert{padding:20px 22px;gap:16px}}
+.alert .ico{font-size:1.3rem;line-height:1}
+.alert h4{font-size:.98rem;margin-bottom:6px;color:#fff}
+.alert p{font-size:.85rem;color:var(--dim);line-height:1.5}
+.alert .tag-l{font-family:var(--mono);font-size:.58rem;color:var(--orange);letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:8px}
+@media(min-width:820px){.alert .ico{font-size:1.4rem}.alert h4{font-size:1rem}.alert p{font-size:.88rem}.alert .tag-l{font-size:.62rem}}
+.problem-foot{text-align:center;margin-top:30px;font-family:var(--mono);font-size:.86rem;color:var(--text)}
+.problem-foot b{color:var(--green)}
+@media(min-width:820px){.problem-foot{margin-top:34px;font-size:.92rem}}
+
+.panels{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+@media(min-width:680px){.panels{grid-template-columns:repeat(2,1fr);gap:18px}}
+@media(min-width:1040px){.panels{grid-template-columns:repeat(4,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;position:relative;transition:border-color .25s,transform .25s,box-shadow .25s;overflow:hidden}
+@media(min-width:820px){.panel{padding:26px}}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent);opacity:0;transition:opacity .25s}
+.panel:hover{border-color:var(--purple);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 40px rgba(157,78,221,.12)}
+.panel:hover::before{opacity:1}
+.panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel-ico{font-size:1.5rem}
+.status{font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:6px}
+.status .sd{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
+.status.free{color:var(--orange)}
+.status.free .sd{background:var(--orange);box-shadow:0 0 7px var(--orange)}
+@media(min-width:820px){.panel-ico{font-size:1.6rem}.status{font-size:.62rem}}
+.panel h3{font-size:1.12rem;margin-bottom:8px;color:#fff;line-height:1.25}
+@media(min-width:820px){.panel h3{font-size:1.2rem}}
+.panel p{font-size:.85rem;color:var(--dim);margin-bottom:16px;min-height:42px}
+@media(min-width:820px){.panel p{font-size:.88rem;margin-bottom:18px}}
+.panel ul{list-style:none;margin-bottom:18px}
+.panel ul li{font-size:.8rem;color:var(--text);padding:5px 0 5px 20px;position:relative}
+.panel ul li::before{content:'>';position:absolute;left:0;color:var(--green);font-family:var(--mono);font-weight:700}
+@media(min-width:820px){.panel ul li{font-size:.82rem}}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);gap:10px}
+.price{font-family:var(--mono);font-weight:800;font-size:1.1rem;color:var(--green);white-space:nowrap}
+.price .per{font-size:.66rem;color:var(--dim);font-weight:500}
+.panel-cta{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--purple);letter-spacing:.5px;text-transform:uppercase;transition:color .2s;white-space:nowrap}
+.panel-cta:hover{color:var(--green)}
+@media(min-width:820px){.panel-cta{font-size:.72rem}}
+.panel.featured{border-color:var(--purple);box-shadow:0 0 30px rgba(157,78,221,.15)}
+.ribbon{position:absolute;top:14px;right:-30px;background:var(--purple);color:#fff;font-family:var(--mono);font-size:.56rem;font-weight:700;letter-spacing:1px;padding:4px 34px;transform:rotate(35deg)}
+@media(min-width:820px){.ribbon{font-size:.6rem}}
+
+.articles-banner{background:linear-gradient(135deg,rgba(157,78,221,.12),rgba(0,255,136,.06));border:1px solid var(--purple);border-radius:16px;padding:34px 22px;max-width:1100px;margin:0 auto;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(157,78,221,.15)}
+@media(min-width:820px){.articles-banner{padding:48px 40px}}
+.articles-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 100% 0%,rgba(0,255,136,.12),transparent 70%);pointer-events:none}
+.ab-inner{position:relative;display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
+@media(min-width:820px){.ab-inner{grid-template-columns:1.5fr 1fr;gap:40px}}
+.ab-kicker{font-family:var(--mono);font-size:.7rem;color:var(--green);letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:14px}
+@media(min-width:820px){.ab-kicker{font-size:.75rem}}
+.ab-title{font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:900;letter-spacing:-.5px;line-height:1.1;margin-bottom:14px}
+.ab-title .u{color:var(--green)}
+.ab-text{color:var(--dim);font-size:.96rem;margin-bottom:20px;max-width:560px}
+@media(min-width:820px){.ab-text{font-size:1.02rem}}
+.ab-list{list-style:none;margin-bottom:24px}
+.ab-list li{font-size:.86rem;color:var(--text);padding:7px 0 7px 22px;position:relative}
+.ab-list li::before{content:'>';position:absolute;left:0;color:var(--green);font-family:var(--mono);font-weight:700}
+.ab-actions{display:flex;flex-direction:column;gap:12px}
+.ab-cta{font-family:var(--mono);font-size:.9rem;font-weight:700;color:#050507;background:linear-gradient(135deg,var(--green),var(--green-dark));padding:16px 24px;border-radius:10px;letter-spacing:.5px;box-shadow:0 0 28px rgba(0,255,136,.4);text-align:center;transition:transform .15s,box-shadow .15s}
+.ab-cta:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,255,136,.6);color:#050507}
+.ab-ghost{font-family:var(--mono);font-size:.84rem;font-weight:600;color:var(--text);border:1px solid var(--line-bright);padding:15px 22px;border-radius:10px;text-align:center;transition:border-color .2s,color .2s}
+.ab-ghost:hover{border-color:var(--purple);color:var(--purple)}
+.ab-stat{font-family:var(--mono);font-size:.72rem;color:var(--dimmer);text-align:center;margin-top:6px;letter-spacing:.5px}
+.ab-stat b{color:var(--green)}
+.ab-card{background:var(--panel);border:1px solid var(--line-bright);border-radius:12px;padding:26px;text-align:center}
+.ab-card .big{font-family:var(--mono);font-size:clamp(2.2rem,6vw,3rem);font-weight:800;color:var(--purple);text-shadow:0 0 25px rgba(157,78,221,.4);line-height:1}
+.ab-card .lab{font-size:.78rem;color:var(--dim);margin-top:10px;letter-spacing:.5px}
+.ab-card .desc{font-size:.74rem;color:var(--dimmer);margin-top:8px;line-height:1.5}
+
+.flow{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px;position:relative}
+@media(min-width:680px){.flow{grid-template-columns:repeat(2,1fr);gap:20px}}
+@media(min-width:980px){.flow{grid-template-columns:repeat(4,1fr);gap:20px}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 18px;text-align:center;position:relative}
+@media(min-width:820px){.step{padding:28px 22px}}
+.step .num{font-family:var(--mono);font-size:2.2rem;font-weight:800;color:transparent;-webkit-text-stroke:1.5px var(--purple);line-height:1;margin-bottom:12px}
+.step h4{font-size:1rem;color:#fff;margin-bottom:8px}
+.step p{font-size:.82rem;color:var(--dim)}
+@media(min-width:820px){.step .num{font-size:2.4rem;margin-bottom:14px}.step h4{font-size:1.05rem}.step p{font-size:.84rem}}
+.step:not(:last-child)::after{content:'\2192';display:none}
+@media(min-width:980px){.step:not(:last-child)::after{display:block;position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--purple);font-size:1.1rem;font-weight:700;z-index:5}}
+
+#proof{padding-top:24px}
+@media(min-width:820px){#proof{padding-top:24px}}
+.proof-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:10px}
+@media(min-width:880px){.proof-grid{grid-template-columns:1.3fr 1fr;gap:24px}}
+.proof-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+@media(min-width:820px){.proof-card{padding:32px}}
+.proof-card h3{font-size:1.2rem;color:#fff;margin-bottom:10px}
+@media(min-width:820px){.proof-card h3{font-size:1.4rem}}
+.proof-card p{color:var(--dim);font-size:.9rem;margin-bottom:20px}
+@media(min-width:820px){.proof-card p{font-size:.95rem;margin-bottom:22px}}
+.proof-list{list-style:none}
+.proof-list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.84rem;color:var(--text)}
+.proof-list li:last-child{border-bottom:none}
+.proof-list .chk{color:var(--green);font-family:var(--mono);font-weight:700;flex:none}
+@media(min-width:820px){.proof-list li{font-size:.88rem}}
+.metric-stack{display:grid;gap:14px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+@media(min-width:820px){.metric{padding:24px}}
+.metric .big{font-family:var(--mono);font-size:2.2rem;font-weight:800;color:var(--green);line-height:1}
+.metric .big.p{color:var(--purple)}
+.metric .lab{font-size:.78rem;color:var(--dim);margin-top:8px}
+@media(min-width:820px){.metric .big{font-size:2.4rem}.metric .lab{font-size:.8rem}}
+
+.final{background:radial-gradient(ellipse 60% 80% at 50% 0%,rgba(157,78,221,.18),transparent 70%),var(--darker);border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.final-box{background:var(--panel);border:1px solid var(--purple);border-radius:16px;padding:36px 22px;max-width:640px;margin:0 auto;box-shadow:0 0 60px rgba(157,78,221,.15)}
+@media(min-width:820px){.final-box{padding:50px 40px}}
+.final-box h2{font-size:clamp(1.5rem,5vw,2.4rem);font-weight:900;margin-bottom:12px;letter-spacing:-.5px}
+.final-box>p{color:var(--dim);margin-bottom:24px;font-size:.92rem}
+@media(min-width:820px){.final-box>p{font-size:1rem;margin-bottom:28px}}
+.final-cta-row{display:flex;flex-direction:column;gap:12px;align-items:center}
+@media(min-width:560px){.final-cta-row{flex-direction:row;justify-content:center}}
+.final-cta-row .cta-primary{width:auto}
+.final-cta-row .lead-secondary{font-family:var(--mono);font-size:.84rem;color:var(--text);border:1px solid var(--line-bright);padding:15px 22px;border-radius:8px;transition:border-color .2s,color .2s}
+.final-cta-row .lead-secondary:hover{border-color:var(--purple);color:var(--purple)}
+.guarantee{font-family:var(--mono);font-size:.68rem;color:var(--dimmer);margin-top:18px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.guarantee span{display:flex;align-items:center;gap:6px}
+.guarantee .chk{color:var(--green)}
+@media(min-width:820px){.guarantee{font-size:.74rem;gap:18px}}
+
+footer{background:var(--darker);border-top:2px solid var(--purple);padding:48px 18px 30px;margin-top:64px}
+@media(min-width:820px){footer{padding:54px 28px 30px;margin-top:80px}}
+.foot{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:30px}
+@media(min-width:760px){.foot{grid-template-columns:1.4fr 1fr 1fr;gap:40px}}
+.foot .logo{margin-bottom:12px}
+.tagline{color:var(--green);font-style:italic;margin-bottom:14px}
+.foot-blurb{color:var(--dim);font-size:.85rem;max-width:280px}
+.foot h4{color:#fff;text-transform:uppercase;letter-spacing:1px;font-size:.78rem;margin-bottom:14px}
+.foot ul{list-style:none}.foot li{margin-bottom:9px}
+.foot a{color:var(--dim);font-size:.86rem;transition:color .2s,padding-left .2s}
+.foot a:hover{color:var(--green);padding-left:5px}
+.foot-bottom{max-width:1240px;margin:30px auto 0;padding-top:26px;border-top:1px solid var(--line);text-align:center;color:var(--dimmer);font-size:.76rem}
+.foot-bottom a{color:var(--dimmer);margin:0 8px}
+.foot-bottom a:hover{color:var(--green)}
+@media(min-width:820px){.foot-bottom{font-size:.78rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SLOT: HEADER / NAV -->
+<header>
+  <div class="bar">
+    <a href="/" class="logo">
+      <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9D4EDD"></stop><stop offset="100%" stop-color="#7B2CBF"></stop></linearGradient></defs><path fill="url(#lg)" d="M50 5C25 5 10 25 10 50v35l8-8 8 8 8-8 8 8 8-8 8 8V50C66 25 60 5 50 5z"></path><circle fill="#050507" cx="38" cy="42" r="6"></circle><circle fill="#050507" cx="62" cy="42" r="6"></circle><ellipse fill="#050507" cx="50" cy="58" rx="8" ry="6"></ellipse></svg>
+      <div><span class="phantom">[PHANTOM]</span><span class="byte">[BYTE]</span><span class="sub">[tagline 4-5 words]</span></div>
+    </a>
+    <nav class="nav">
+      <a href="#failures">[Why]</a>
+      <a href="#resources">[Resources]</a>
+      <a href="#articles">[Articles]</a>
+      <a href="#proof">[Authority]</a>
+      <a href="[SERVICES_URL]" target="_blank" rel="noopener">[Services]</a>
+      <a class="btn-nav" href="[PRIMARY_CTA_URL]" target="_blank" rel="noopener">[Primary CTA]</a>
+    </nav>
+  </div>
+</header>
+
+<!-- SLOT: TICKER -->
+<div class="ticker"><div class="inner">
+  <span class="live"><span class="dot"></span>SYSTEM ONLINE</span>
+  <span>[STATUS 1]</span>
+  <span>[STATUS 2]</span>
+  <span>[STATUS 3]</span>
+  <span>[STATUS 4]</span>
+</div></div>
+
+<!-- SLOT: HERO -->
+<section class="hero">
+  <div class="tag">[Hero Badge]</div>
+  <h1><span class="glow">[Hero line 1.]</span><br><span class="grad">[Hero line 2.]</span></h1>
+  <p class="lead">[Hero lead paragraph. Two or three sentences. No em dashes.]</p>
+  <p class="by">// [byline, e.g. a project by Author]</p>
+
+  <div class="terminal">
+    <div class="tt"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><b>[user@host] · zsh</b></div>
+    <div class="body">
+<span class="ln"><span class="prompt">$</span> <span class="cmd">[command line]</span></span>
+<span class="ln"><span class="out">&gt; [status line]</span></span>
+<span class="ln"><span class="ok">&#10003;</span> <span class="out">[item 1] ........... fixed</span></span>
+<span class="ln"><span class="ok">&#10003;</span> <span class="out">[item 2] ....... fixed</span></span>
+<span class="ln"><span class="ok">&#10003;</span> <span class="out">[item 3] ......... fixed</span></span>
+<span class="ln"><span class="warn">!</span> <span class="out">[item 4] .......... stopped</span></span>
+<span class="ln"><span class="prompt">$</span> <span class="ok">[final success line]</span><span class="cursor"></span></span>
+    </div>
+  </div>
+
+  <div class="hero-cta">
+    <a class="cta-primary" href="[PRIMARY_CTA_URL]" target="_blank" rel="noopener">&#9656; [Primary CTA label]</a>
+    <a class="cta-ghost" href="#resources">[Secondary CTA label]</a>
+  </div>
+</section>
+
+<!-- SLOT: STATS -->
+<div class="stats">
+  <div class="stats-grid">
+    <div class="stat"><div class="n">[N]</div><div class="l">[stat 1 label]</div></div>
+    <div class="stat"><div class="n p">[N]</div><div class="l">[stat 2 label]</div></div>
+    <div class="stat"><div class="n">[N]</div><div class="l">[stat 3 label]</div></div>
+    <div class="stat"><div class="n p">[N+]</div><div class="l">[stat 4 label]</div></div>
+  </div>
+</div>
+
+<!-- SLOT: PROBLEM -->
+<section id="failures" class="problem">
+  <div class="sec-head">
+    <div class="sec-kicker">// [problem kicker]</div>
+    <h2 class="sec-title">[Problem title with <span class="u">highlight</span>.]</h2>
+    <p class="sec-sub">[Problem sub-paragraph.]</p>
+  </div>
+  <div class="alerts">
+    <div class="alert"><div class="ico">[emoji]</div><div><span class="tag-l">[tag]</span><h4>[alert title]</h4><p>[alert body.]</p></div></div>
+    <div class="alert"><div class="ico">[emoji]</div><div><span class="tag-l">[tag]</span><h4>[alert title]</h4><p>[alert body.]</p></div></div>
+    <div class="alert"><div class="ico">[emoji]</div><div><span class="tag-l">[tag]</span><h4>[alert title]</h4><p>[alert body.]</p></div></div>
+    <div class="alert"><div class="ico">[emoji]</div><div><span class="tag-l">[tag]</span><h4>[alert title]</h4><p>[alert body.]</p></div></div>
+  </div>
+  <p class="problem-foot">[Foot line.] <b>[Bold closer.]</b></p>
+</section>
+
+<!-- SLOT: RESOURCES PANELS -->
+<section id="resources">
+  <div class="sec-head">
+    <div class="sec-kicker">// [resources kicker]</div>
+    <h2 class="sec-title">[Resources title with <span class="u">highlight</span>.]</h2>
+    <p class="sec-sub">[Resources sub-paragraph.]</p>
+  </div>
+  <div class="panels">
+    <!-- featured panel (optional) -->
+    <div class="panel featured">
+      <div class="ribbon">[RIBBON TEXT]</div>
+      <div class="panel-top"><div class="panel-ico">[emoji]</div><div class="status"><span class="sd"></span>[FORMAT]</div></div>
+      <h3>[Resource title]</h3>
+      <p>[Resource description.]</p>
+      <ul><li>[bullet 1]</li><li>[bullet 2]</li><li>[bullet 3]</li></ul>
+      <div class="panel-foot"><div class="price">[Price] <span class="per">[unit]</span></div><a class="panel-cta" href="[LINK]">[label] &#8594;</a></div>
+    </div>
+    <!-- repeat .panel for more (remove .featured + .ribbon for non-featured) -->
+  </div>
+</section>
+
+<!-- SLOT: FEATURED BANNER (publication / secondary site highlight) -->
+<section id="articles" style="padding-top:20px">
+  <div class="sec-head">
+    <div class="sec-kicker">// [banner kicker]</div>
+    <h2 class="sec-title">[Banner title with <span class="u">highlight</span>]</h2>
+    <p class="sec-sub">[Banner sub-paragraph.]</p>
+  </div>
+  <div class="articles-banner">
+    <div class="ab-inner">
+      <div>
+        <div class="ab-kicker">// [sub-kicker]</div>
+        <h3 class="ab-title">[Banner title with <span class="u">highlight.</span>]</h3>
+        <p class="ab-text">[Banner body paragraph.]</p>
+        <ul class="ab-list">
+          <li>[bullet 1]</li>
+          <li>[bullet 2]</li>
+          <li>[bullet 3]</li>
+          <li>[bullet 4]</li>
+        </ul>
+        <div class="ab-actions">
+          <a class="ab-cta" href="[BANNER_PRIMARY_URL]" target="_blank" rel="noopener">&#9656; [Primary label]</a>
+          <a class="ab-ghost" href="#resources">[Secondary label] &#8595;</a>
+        </div>
+      </div>
+      <div class="ab-card">
+        <div class="big">[N+]</div>
+        <div class="lab">[stat label]</div>
+        <div class="desc">[stat description.]</div>
+      </div>
+    </div>
+    <p class="ab-stat"><b>[site name]</b> [foot note.]</p>
+  </div>
+</section>
+
+<!-- SLOT: HOW IT WORKS -->
+<section id="how" style="padding-top:20px">
+  <div class="sec-head">
+    <div class="sec-kicker">// [how kicker]</div>
+    <h2 class="sec-title">From <span class="u">[state A]</span> in four moves.</h2>
+    <p class="sec-sub">[How sub-paragraph.]</p>
+  </div>
+  <div class="flow">
+    <div class="step"><div class="num">01</div><h4>[Step 1]</h4><p>[Step 1 body.]</p></div>
+    <div class="step"><div class="num">02</div><h4>[Step 2]</h4><p>[Step 2 body.]</p></div>
+    <div class="step"><div class="num">03</div><h4>[Step 3]</h4><p>[Step 3 body.]</p></div>
+    <div class="step"><div class="num">04</div><h4>[Step 4]</h4><p>[Step 4 body.]</p></div>
+  </div>
+</section>
+
+<!-- SLOT: AUTHORITY / PROOF -->
+<section id="proof">
+  <div class="sec-head">
+    <div class="sec-kicker">// [proof kicker]</div>
+    <h2 class="sec-title">We don't just <span class="u">[verb]</span> it. We shipped it first.</h2>
+    <p class="sec-sub">[Proof sub-paragraph.]</p>
+  </div>
+  <div class="proof-grid">
+    <div class="proof-card">
+      <h3>[Proof card title.]</h3>
+      <p>[Proof card paragraph.]</p>
+      <ul class="proof-list">
+        <li><span class="chk">&#10003;</span>[proof bullet 1]</li>
+        <li><span class="chk">&#10003;</span>[proof bullet 2]</li>
+        <li><span class="chk">&#10003;</span>[proof bullet 3]</li>
+        <li><span class="chk">&#10003;</span>[proof bullet 4]</li>
+        <li><span class="chk">&#10003;</span>[proof bullet 5]</li>
+      </ul>
+    </div>
+    <div class="metric-stack">
+      <div class="metric"><div class="big p">[N+]</div><div class="lab">[metric 1 label]</div></div>
+      <div class="metric"><div class="big">[N]</div><div class="lab">[metric 2 label]</div></div>
+      <div class="metric"><div class="big p">[N]</div><div class="lab">[metric 3 label]</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLOT: FINAL CTA -->
+<section class="final">
+  <div class="final-box">
+    <h2>[Final headline.]</h2>
+    <p>[Final paragraph.]</p>
+    <div class="final-cta-row">
+      <a class="cta-primary" href="[PRIMARY_LINK]">&#9656; [Primary label]</a>
+      <a class="lead-secondary" href="[SECONDARY_LINK]" target="_blank" rel="noopener">[Secondary label] &#8594;</a>
+    </div>
+    <div class="guarantee">
+      <span><span class="chk">&#10003;</span> [chip 1]</span>
+      <span><span class="chk">&#10003;</span> [chip 2]</span>
+      <span><span class="chk">&#10003;</span> [chip 3]</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLOT: FOOTER -->
+<footer>
+  <div class="foot">
+    <div>
+      <a href="/" class="logo">
+        <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true" style="width:24px;height:24px"><path fill="#9D4EDD" d="M50 5C25 5 10 25 10 50v35l8-8 8 8 8-8 8 8 8-8 8 8V50C66 25 60 5 50 5z"></path><circle fill="#050507" cx="38" cy="42" r="6"></circle><circle fill="#050507" cx="62" cy="42" r="6"></circle><ellipse fill="#050507" cx="50" cy="58" rx="8" ry="6"></ellipse></svg>
+        <div><span class="phantom">[PHANTOM]</span><span class="byte">[BYTE]</span></div>
+      </a>
+      <p class="tagline">[tagline]</p>
+      <p class="foot-blurb">[footer blurb.]</p>
+    </div>
+    <div>
+      <h4>[Column 2 title]</h4>
+      <ul>
+        <li><a href="[link1]">[link 1]</a></li>
+        <li><a href="[link2]">[link 2]</a></li>
+        <li><a href="[link3]">[link 3]</a></li>
+        <li><a href="[link4]">[link 4]</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>[Column 3 title]</h4>
+      <ul>
+        <li><a href="[link1]">[link 1]</a></li>
+        <li><a href="[link2]">[link 2]</a></li>
+        <li><a href="[link3]">[link 3]</a></li>
+        <li><a href="[link4]">[link 4]</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p>[brand line.]</p>
+    <p>[domain] &#169; 2026. [credit line.]</p>
+    <p><a href="[privacy]">Privacy Policy</a> | <a href="[terms]">Terms of Service</a></p>
+  </div>
+</footer>
+
+</div>
+
+<!-- Force scroll to top on load -->
+<script>
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function forceTop() { window.scrollTo(0, 0); }
+forceTop();
+window.addEventListener('load', function() { requestAnimationFrame(forceTop); });
+window.addEventListener('pageshow', function() { requestAnimationFrame(forceTop); });
+</script>
+
+<!-- GA click events (adjust selectors for your links) -->
+<script>
+(function(){
+  var ga = function(){ try{ return (typeof gtag === 'function'); }catch(e){ return false; } };
+  document.querySelectorAll('a[href^="funnels/"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(ga()){ gtag('event','select_content',{content_type:'resource',item_id:a.href}); }
+    });
+  });
+  document.querySelectorAll('a[href*="[YOUR_DOMAIN]"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(ga()){ gtag('event','select_content',{content_type:'highlight',item_id:a.href}); }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

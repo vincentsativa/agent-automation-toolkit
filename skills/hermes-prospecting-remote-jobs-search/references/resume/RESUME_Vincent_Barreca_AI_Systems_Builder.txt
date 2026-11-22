@@ -1,0 +1,112 @@
+VINCENT BARRECA III
+
+AI Systems Builder | Agent Automation | AI Infrastructure | Technical SEO
+Ronkonkoma, NY | Remote | hello@phantom-byte.com
+
+Portfolio: https://phantom-byte.com/ | Technical publication: https://articles.phantom-byte.com/
+
+SUMMARY
+
+Independent AI systems builder who designs, ships, and operates production AI systems end to end:
+agent orchestration, multi-model routing, local and cloud inference, scheduled unattended
+automation, and the technical SEO layer that makes the output findable. My work is not model
+experimentation. It runs on a schedule, without supervision, and produces measurable output every
+day. I am strongest where the question is not "which model should we use" but "how do we make all
+of this actually work", models, agents, infrastructure, cost, reliability, and output quality functioning as
+one system.
+
+SELECTED WORK
+
+Independent AI Systems Builder | PhantomByte | 2026 � Present | Ronkonkoma, NY (Remote)
+
+Builder and operator of PhantomByte, an independent AI systems and technical platform. The
+technical publication at articles.phantom-byte.com carries 210 published pages of original
+engineering work, written and shipped continuously since March 2026 with no editorial staff.
+
+ Built and operate a production automation fleet of 26 scheduled jobs running unattended. The
+     fleet covers daily research collection, article generation, outline selection, social publishing,
+     inbound email processing, backup, and health monitoring, with morning, midday, and nightly
+     schedules and automatic delivery to email and messaging endpoints.
+
+ Built the full research-to-publish pipeline: feed collection, story deduplication, recurring-story
+     filtering, outline generation, long-form drafting, revision, SEO packaging, and publication.
+     Separate stages run under separate agents with structured handoffs and verification gates
+     between them.
+
+ Designed agent orchestration across a multi-host fleet. A primary Linux agent runtime handles
+     systems and orchestration work, a separate Windows agent handles desktop and GUI-bound
+     tasks, and an independent remote coding agent handles engineering work. Tasks route to the
+     host that can actually execute them, and the resulting state is synchronized back.
+
+ Built an email-driven task queue. An agent inbox is polled every 15 minutes, inbound mail is
+     converted into work items with a defined schema, and items are executed and answered
+     automatically without a human in the loop.
+
+ Operate local and self-hosted inference alongside hosted providers: Ollama, llama.cpp with GGUF-
+     quantized models, vLLM, and OpenRouter routing across OpenAI, Anthropic, Google Gemini,
+     DeepSeek, Qwen, GLM, and Kimi. Model selection is made per task on cost, latency, context
+     length, and capability rather than routed to one default provider.
+
+ Manage inference economics deliberately, including flat-rate versus per-token provider structures
+     and the tradeoff between owned GPU capacity and metered API calls. Cost per unit of output is
+     tracked as a design constraint, not an afterthought.
+ Engineered deterministic workflow control with hard verification: output validation before
+     delivery, file-integrity verification, delivery confirmation, per-job failure contingency, and no silent
+     failures. When a step cannot be proven to have completed, the workflow reports it rather than
+     assuming success.
+
+ Built unattended recovery and continuity systems: automated configuration and state backups,
+     migration of a full agent state between machines, and health checks that flag a broken runtime
+     before it silently stops producing.
+
+Technical SEO & GEO | PhantomByte
+ Built a 210-page topical authority property from zero on original engineering content only.
+
+     Publishing is sitemap-driven and structured so that each piece reinforces the surrounding topic
+     cluster instead of standing alone.
+ Write for both classic search and AI answer surfaces, structuring content to be extractable,
+     quotable, and attributable by generative engines.
+
+EMAIL DELIVERABILITY RESCUE | PHANTOMBYTE SERVICE
+ Built a working service and its supporting automation: the workflow identifies businesses with
+
+     broken mail authentication, diagnoses SPF, DKIM, and DMARC failures against live DNS, generates
+     the technical finding, and produces targeted outreach built from the diagnosis rather than a
+     generic pitch.
+
+TECHNICAL WRITING AND RESEARCH
+Author of more than 190 original long-form technical articles on agent runtime architecture, AI
+orchestration and automation, agent security and prompt-injection hardening, long-context systems,
+inference economics, model routing, self-hosted and sovereign AI, deterministic AI workflows, AI
+infrastructure hardware, and technical SEO/GEO.
+
+Published technical tutorials as paid digital products, including PDF implementation guides on agent-
+powered research workflows, web extraction tooling, hardening agents against prompt injection, and
+controlling inference token cost.
+
+TOOLING
+Orchestration and systems: Hermes Agent, OpenClaw, Claude Code, Pi Coding, MCP, webhook-
+triggered agent runs, cron scheduling, subagent delegation, Python.
+
+Models and inference: OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen, GLM, Kimi, Ollama, vLLM,
+llama.cpp / GGUF quantization, OpenRouter.
+
+Data and integration: SQLite, REST APIs, Stripe, SMTP, DNS and SPF/DKIM/DMARC analysis, sitemap
+and SEO tooling.
+
+Infrastructure: Linux (WSL / Ubuntu), Windows, local GPU inference, git-based backup and cross-
+machine state migration.
+
+BACKGROUND
+Independent Entrepreneur & Systems Builder | 2004 � Present
+Owned and operated businesses and physical systems independently for over twenty years, including
+restaurant operations, controlled-environment agricultural and plant-growing systems, and physical
+infrastructure projects, with a current focus on AI systems, agent infrastructure, automation, and
+technical publishing. This is the origin of how I work: a system is only real when it runs without me
+standing next to it.
+
+AVAILABILITY
+
+Available for remote full-time roles, contract work, consulting, and AI systems engagements.
+Immediate start.
+

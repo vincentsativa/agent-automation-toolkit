@@ -5,14 +5,18 @@ tables use the same format.
 
 | File | Agent | Jobs | `no_agent` |
 | --- | --- | --- | --- |
-| `hermes-cron-jobs.json` | WSL Hermes | 36 | 12 |
+| `hermes-cron-jobs.json` | WSL Hermes | 37 | 12 |
 | `windows-hermes-cron-jobs.json` | Windows Hermes | 10 | 3 |
 | `fifi-cron-jobs.json` | fifi profile (Windows) | 2 | 1 |
 | `instabox-cron-jobs.json` | InstaBox Hermes (cloud VM) | 3 | 1 |
 
-The WSL table is the live one; it documents the full field set. In the WSL table one job
-is currently disabled and kept for reference (`Weekly Agent Change Briefs`). Six of the
-Windows jobs are disabled the same way.
+The WSL table is the live one; it documents the full field set. In the WSL table two jobs
+are disabled and kept for reference: `Weekly Agent Change Briefs`, and a one-time update
+reminder whose date has passed. Six of the Windows jobs are disabled the same way.
+
+One WSL entry is a one-time job rather than a repeating one, so its `schedule` is an object
+(`{"kind": "once", "run_at": "2026-11-20T22:30:00-05:00", "display": "once at 2026-11-20 22:30"}`)
+instead of a five-field expression. Every other entry uses the cron form.
 
 Each entry:
 
@@ -35,7 +39,7 @@ Each entry:
 
 | Field | Meaning |
 | --- | --- |
-| `schedule` | Standard five-field cron expression |
+| `schedule` | Standard five-field cron expression, or the one-time object described above |
 | `enabled` | Whether the job is live in the scheduler |
 | `runner` | `deterministic-script` when `no_agent` is true; otherwise `agent-prompt` |
 | `no_agent` | True means the script runs with no model call at all |
@@ -45,7 +49,7 @@ Each entry:
 | `deliver` | Delivery channel; every job here delivers to `telegram` |
 | `instructions` | The full prompt, including the delivery rule and the failure behaviour |
 
-Twelve of the WSL jobs are `no_agent`, twenty-four run a model, and seven of those run a
+Twelve of the WSL jobs are `no_agent`, twenty-five run a model, and seven of those run a
 gate script before the model sees anything.
 
 ## The WSL jobs
@@ -76,6 +80,7 @@ gate script before the model sees anything.
 | `PROSPECT POOL REFILL` | `0 21 * * 0-4` | agent | `refill_check.sh` gate, then the instruction |
 | `PRUNE STALE PINTEREST POSTS` | `0 4 * * *` | script | `pinterest_prune.py` alone, no model call |
 | `Pinterest Email Backstop` | `55 17 * * *` | script | `send_pinterest_email.py` alone, no model call |
+| `Reminder - Update WSL Hermes Agent (one-time 10:30PM)` **(disabled)** | once, 2026-11-20 | agent | One-time reminder to run the WSL agent update |
 | `REMINDER ONLY - UPLOAD PRESS RELEASE - MONTHLY` | `1 18 7 * *` | agent | Reminder only, no task |
 | `REPLY LIST FILER` | `15 22 * * *` | agent | `reply_lists.sh` gate: file replies and opt-outs to the right lists |
 | `SOCIAL MEDIA QUESTIONS - 5PM` | `50 16 * * *` | agent | Ten ranked social questions from the day's AI news |

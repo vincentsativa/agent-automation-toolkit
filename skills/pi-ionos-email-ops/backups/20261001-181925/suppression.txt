@@ -1,0 +1,12 @@
+# Hard-bounce + opt-out blocklist. email_guard.py blocks anything here.
+# Populated 2026-09-29 from hello@phantom-byte.com INBOX bounces.
+# NOTE: [REDACTED_EMAIL] is intentionally NOT here, it is the
+# hello@->Gmail FORWARD target (fix the forward, don't suppress the address).
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]
+[REDACTED_EMAIL]

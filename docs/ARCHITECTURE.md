@@ -81,7 +81,7 @@ Two runner types, deliberately:
 | `agent-prompt` | Inbox processing, content generation, research | Needs judgement; the prompt carries the procedure and the delivery rule |
 
 A job that can be made deterministic is made deterministic. There is one live job table
-per agent, all exported in `crons/`: `hermes-cron-jobs.json` (36 jobs, WSL Hermes),
+per agent, all exported in `crons/`: `hermes-cron-jobs.json` (37 jobs, WSL Hermes),
 `windows-hermes-cron-jobs.json` (10 jobs, Windows Hermes), `fifi-cron-jobs.json` (2 jobs,
 fifi profile) and `instabox-cron-jobs.json` (3 jobs, InstaBox Hermes).
 
@@ -101,6 +101,7 @@ evidence are recorded in the corresponding skill.
 
 ## What is not in this repo
 
-Credentials, delivery targets, personal paths and the security tooling that guards them.
-Every script here reads secrets from environment variables or a local file that is not
-committed.
+Credentials, delivery targets and personal paths. Every script here reads secrets from
+environment variables or a local file that is not committed. The credential tooling that
+guards those paths is published here rather than hidden, because a scanner nobody can read
+is a scanner nobody can check.
