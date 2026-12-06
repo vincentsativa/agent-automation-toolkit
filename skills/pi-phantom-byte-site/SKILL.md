@@ -9,7 +9,7 @@ Use this skill when the user wants to work on, change, or deploy anything relate
 
 ## Repo & Location
 
-- **Local repo:** `~/workspace/phantom-byte-website`
+- **Local repo:** `C:/Users/<user>/workspace/phantom-byte-website`
 - **Git remote:** `https://github.com/vincentsativa/phantom-byte-website.git` (branch: `main`)
 - **Key files:**
   - `index.html`, the redesigned homepage (inline CSS/JS, no external deps)
@@ -27,7 +27,7 @@ Use this skill when the user wants to work on, change, or deploy anything relate
 ## Deploy (One Command)
 
 ```bash
-cd ~/workspace/phantom-byte-website
+cd C:/Users/<user>/workspace/phantom-byte-website
 ./deploy-site.sh
 ```
 
@@ -35,7 +35,7 @@ This builds the Docker image, pushes to gcr.io, deploys to the `phantom-byte` Cl
 
 ### Manual deploy (if script fails):
 ```bash
-cd ~/workspace/phantom-byte-website
+cd C:/Users/<user>/workspace/phantom-byte-website
 gcloud builds submit --config cloudbuild.yaml .
 ```
 
@@ -97,7 +97,7 @@ gcloud run deploy phantom-byte \
 - **Form ID:** `contactForm`
 - **Fields:** name (`contactName`), email (`contactEmail`), message (`contactMessage`)
 - **API endpoint:** `https://phantom-byte-contact-ionos-1091380733401.us-central1.run.app/api/contact-form`
-- **Email fallback:** `hello@example.com`
+- **Email fallback:** `hello@phantom-byte.com`
 - **Script:** Inline, uses `fetch` POST with JSON body, shows success/error status
 
 ### SEO
@@ -122,15 +122,15 @@ gcloud run deploy phantom-byte \
 ## Common Tasks
 
 ### Change homepage content
-1. Edit `~/workspace/phantom-byte-website/index.html`
-2. Deploy: `cd ~/workspace/phantom-byte-website && gcloud builds submit --config cloudbuild.yaml .`
+1. Edit `C:/Users/<user>/workspace/phantom-byte-website/index.html`
+2. Deploy: `cd C:/Users/<user>/workspace/phantom-byte-website && gcloud builds submit --config cloudbuild.yaml .`
 
 ### Update SEO files
 - Edit `sitemap.xml`, `llms.txt`, or `robots.txt` in the repo
 - Deploy same way (they're included in the Docker build)
 
 ### Update tutorials page
-- Edit `~/workspace/phantom-byte-website/tutorials/index.html`
+- Edit `C:/Users/<user>/workspace/phantom-byte-website/tutorials/index.html`
 - Deploy same way
 
 ### Swap ads/CTAs site-wide

@@ -42,7 +42,7 @@ Determine which article to put at top:
 ### Step 2: Read Homepage
 
 ```powershell
-Get-Content "~/workspace/articles/index.html" -Raw
+Get-Content "C:/Users/<user>/workspace/articles/index.html" -Raw
 ```
 
 **Find the article list section:**
@@ -84,7 +84,7 @@ Current order:
 
 ### Step 5: Update index.html
 
-Use edit tool to modify `~/workspace/articles/index.html`:
+Use edit tool to modify `C:/Users/<user>/workspace/articles/index.html`:
 
 **Find the article grid/list section and reorder:**
 
@@ -128,7 +128,7 @@ Use edit tool to modify `~/workspace/articles/index.html`:
 ### Step 6: Git Commit
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 git add index.html
 git commit -m "chore: reorder homepage - <article-slug> now featured at #1"
@@ -137,7 +137,7 @@ git commit -m "chore: reorder homepage - <article-slug> now featured at #1"
 ### Step 7: Build & Deploy
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 # Build and deploy to Cloud Run
 gcloud builds submit --tag gcr.io/gen-lang-client-0237860564/articles --timeout=300s
@@ -199,8 +199,8 @@ All articles preserved. None removed. Only order changed.
 
 ## FILE PATHS
 
-- **Homepage:** `~/workspace/articles/index.html`
-- **Articles:** `~/workspace/articles/*.html`
+- **Homepage:** `C:/Users/<user>/workspace/articles/index.html`
+- **Articles:** `C:/Users/<user>/workspace/articles/*.html`
 - **Live URL:** `https://articles.phantom-byte.com/`
 
 ## EXAMPLE INVOCATION

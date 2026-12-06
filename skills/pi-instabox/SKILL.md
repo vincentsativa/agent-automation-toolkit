@@ -26,12 +26,12 @@ promise.
 ## Load the key first
 
 ```bash
-export INSTABOX_API_KEY=$(sed -n 's/^INSTABOX_API_KEY=//p' "~/.pi/agent/skills/instabox/instabox.env")
+export INSTABOX_API_KEY=$(sed -n 's/^INSTABOX_API_KEY=//p' "C:/Users/<user>/.pi/agent/skills/instabox/instabox.env")
 BASE=https://api.instabox.sh
 M=m_agqyslvrg433nydcum6oqxyadm
 ```
 
-Key file: `~/.pi/agent/skills/instabox/instabox.env` (the secret is
+Key file: `C:/Users/<user>/.pi/agent/skills/instabox/instabox.env` (the secret is
 in that file, not in this doc, so this page can be shared). Send the key as
 `X-API-Key: $INSTABOX_API_KEY` or `Authorization: Bearer $INSTABOX_API_KEY`.
 
@@ -44,7 +44,7 @@ key itself cannot do it. If it 401s, the `error.code` says which failure:
 | | |
 | --- | --- |
 | Workspace | `org_3cc11d4000d5474980fe87a2a13a3164`, personal, owner/admin, **free tier** |
-| Login | `user@example.com` (Vinny Barreca) |
+| Login | `[REDACTED_EMAIL]` (Vinny Barreca) |
 | Machines | 1 of 1 used, `freemachine` |
 | Machine ID | `m_agqyslvrg433nydcum6oqxyadm` |
 | Template | `agent-browser@2026-10-25.23` (Debian 13, Docker, Node 22, Bun, Python 3.13, Go, Rust, JDK 21, desktop + Chromium) |
@@ -72,6 +72,7 @@ Both agents are already installed and Vinny manages them through this box.
 | Ollama | `ollama serve` on the box | was running, with `ollama launch pi --model beam:cloud` attached |
 | Persistent work dir | `/data/workspace` | `/data` belongs to `user` on this template, so no sudo needed there |
 | Also present | `claude`, `codex`, `gh`, `git`, `jq`, `uv`, `go`, `cargo`, `docker`, `chromium` | `rg`, GNU `time`, `htpasswd` are NOT preinstalled |
+| Email | the box's copy of the email-sender skill | **Port 25 is blocked on this template.** The box's email-sender skill sends through agent mail, not IONOS; IONOS SMTP is the Windows machine's path only. The `[Email] IMAP connection failed: authentication failed` line at gateway start is expected, not a defect. |
 
 `instabox` CLI is **not** installed on the box and not on Windows. Drive the box
 from here with the API; drive Hermes/Pi inside it with `exec`.

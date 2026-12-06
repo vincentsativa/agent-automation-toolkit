@@ -2,20 +2,20 @@
 name: ionos-email-ops
 description: >-
   Inspect and fix Vinny's IONOS email: read today's sends and bounces from the
-  hello@example.com mailbox, explain deliverability/authentication (SPF,
+  hello@phantom-byte.com mailbox, explain deliverability/authentication (SPF,
   DKIM, DMARC, forwarding), suppress hard bounces, filter role addresses, and
   manage DNS via the IONOS hosting API. Use when Vinny says "check my ionos
   mail", "look at my ionos mail", "todays email sends", "email send status",
   "what bounced", "the bounce with my address", "why is it mailing me",
   "stop sending mail to <address>", "deliverability", "email is bouncing",
-  "example-inbox", "hello@example.com", "campaign bounce rate", or asks
+  "doterra2livewell", "hello@phantom-byte.com", "campaign bounce rate", or asks
   to tighten up email sending.
 ---
 
 # IONOS Email Ops
 
 Everything about reading, diagnosing, and fixing Vinny's IONOS email for
-`hello@example.com` (domain `phantom-byte.com`).
+`hello@phantom-byte.com` (domain `phantom-byte.com`).
 
 ## HARD RULE: how to take an instruction (2026-10-21)
 
@@ -26,7 +26,7 @@ SPENDING MY MONEY WITHOUT PERMISSION?"* Read this BEFORE your first tool call.
 1. **Stop at the instruction.** One instruction = one action, then a short report.
    No adjacent fixes. No "while I'm in here". No "the obvious next step".
 2. **Anything not asked for is a QUESTION, not an action.** Re-staging a batch,
-   filling a freed slot, editing `state.json`, sending, deleting, "cleaning up", 
+   filling a freed slot, editing `state.json`, sending, deleting, "cleaning up" -
    ask and wait. Looking obviously necessary is NOT permission.
 3. **No exploratory calls once the task is done.** Verification stops the instant
    the instruction is satisfied. Do not go re-read the mailbox to see how it went.
@@ -40,7 +40,7 @@ SPENDING MY MONEY WITHOUT PERMISSION?"* Read this BEFORE your first tool call.
    questions that invite another round of work.
 
 The failure this is written from: Vinny said "remove this one:
-user@example.com". Deleting the message was correct. Filling the empty slot
+[REDACTED_EMAIL]". Deleting the message was correct. Filling the empty slot
 with a NEW prospect was an unrequested send into his business, paid for with his
 money. That is the whole lesson. Do not repeat it.
 
@@ -48,12 +48,13 @@ money. That is the whole lesson. Do not repeat it.
 
 | Thing | Value |
 |---|---|
-| Mailbox | `hello@example.com` |
+| Mailbox | `hello@phantom-byte.com` |
 | Mail host (IMAP) | `imap.ionos.com:993` (SSL) |
 | Mail host (SMTP) | `smtp.ionos.com:587` (STARTTLS) |
 | Webmail UI | https://email.ionos.com  (Open-Xchange; login = mailbox email+password) |
 | Control panel | https://my.ionos.com  (contract/customer login, Vinny only; **not** the mailbox password) |
 | Mailbox creds | `scripts/secrets.json` (chmod 600) or env `IONOS_MAIL_USER`/`IONOS_MAIL_PASS` |
+| Mailbox password | the same string as the `email-sender` skill's SMTP password; IMAP + SMTP both verified 2026-11-20. `this-was-my-smtp-password-and-then-i-made-the-repo-public` is **dead** (`b'authentication failed'`) and must never be used again. |
 | DNS provider | IONOS (hosting API, **not** the cloud API) |
 | DNS zone id | `f9a1e796-0c8f-11f1-8880-0a5864440f43` |
 | DNS API | `https://api.hosting.ionos.com/dns/v1/zones/<id>` with header `X-API-Key: <prefix>.<secret>` |
@@ -77,7 +78,7 @@ or the **Webmail UI**. The API is still useful for **SPF/DKIM/DMARC DNS changes*
 ## Vinny's vocabulary → what it means
 
 Vinny speaks plainly; map his words:
-- "look at my IONOS mail" = read the `hello@example.com` mailbox (IMAP/Webmail).
+- "look at my IONOS mail" = read the `hello@phantom-byte.com` mailbox (IMAP/Webmail).
 - "todays email sends" = messages in `Sent Items` dated today (usually the cold-outreach campaign).
 - "the bounce with my address" = a `mailer-daemon` "Mail delivery failed" message in the INBOX that names a recipient.
 - "why is it mailing me 4-5 times" = the **same** message retried; count bounces, check `In-Reply-To`/`References` Message-IDs to prove it's one message.
@@ -89,7 +90,7 @@ use this framing:
 - A **forward** re-sends mail as the *original* sender. Google's DMARC reports are
   sent by `google.com`, which is `p=reject`. Gmail rejects them when re-sent →
   IONOS mails a bounce back. A fresh send from `hello@` is signed by IONOS and
-  passes, so it lands in the inbox. "Stop sending to example-inbox" **is** the fix.
+  passes, so it lands in the inbox. "Stop sending to doterra2livewell" **is** the fix.
 
 ## Playbook: "check today's sends and bounces"
 
@@ -103,27 +104,27 @@ python $S/ionos_mail.py bounces $(date +%F)     # recipients that hard-bounced
 
 **2026-10-06 tool fix:** `bounces` used to `SEARCH FROM mailer-daemon`, which
 silently dropped DSNs sent by `postmaster@<recipient-domain>` (and provider
-daemons like `user@example.com`). It now scans the whole INBOX and
+daemons like `[REDACTED_EMAIL]`). It now scans the whole INBOX and
 keeps every notice with a `Final-Recipient`. `sends`/`inbox` also used to
 hard-truncate the `To` header at 32 chars, a real bug that made
-`user@example.com` look like a missing-TLD address; the
+`[REDACTED_EMAIL]` look like a missing-TLD address; the
 widths are now full.
 
 Read the results and report:
 1. **# sent today** (Sent Items) and # unique recipients.
 2. **# bounces** (INBOX `FROM mailer-daemon` + Spam DSNs). Split into
-   *real hard bounces* (dead recipient) vs *forward noise* (the example-inbox issue).
+   *real hard bounces* (dead recipient) vs *forward noise* (the doterra2livewell issue).
 3. **Bounce rate** = hard bounces / sent. **<2% good, >5% danger.**
 4. **Real replies** = human replies in the INBOX (leads!).
 
-## Known issue: hello@ → user@example.com forward
+## Known issue: hello@ → [REDACTED_EMAIL] forward
 
 **Symptom:** 4–5 "Mail delivery failed: returning message to sender" bounces,
-each naming **`user@example.com`**, all referencing the *same* original
-Message-ID (an incoming Google DMARC report, `Return-Path: <user@example.com>`).
+each naming **`[REDACTED_EMAIL]`**, all referencing the *same* original
+Message-ID (an incoming Google DMARC report, `Return-Path: <noreply-dmarc-support@google.com>`).
 
 **Cause:** something **forwards/redirects** inbound `hello@` mail to
-`user@example.com`. Forwarded mail keeps the original sender
+`[REDACTED_EMAIL]`. Forwarded mail keeps the original sender
 (`google.com`, DMARC `p=reject`) → Gmail rejects → IONOS bounce.
 
 **What we checked (Sep 2026, re-confirmed 2026-10-01):**
@@ -131,13 +132,13 @@ Message-ID (an incoming Google DMARC report, `Return-Path: <user@example.com>`).
 - Webmail `Mail → Rules → Auto forward …` → **toggle OFF, empty** (re-checked live
   Oct 1 2026: forward field empty, toggle grey/off, "no rule defined").
 - **2026-10-01 correction:** Vinny says he turned the redirect off two days ago,
-  and the evidence agrees, the forward is **OFF**. The single `example-inbox`
+  and the evidence agrees, the forward is **OFF**. The single `doterra2livewell`
   bounce (Oct 1 07:56 EDT) is a **stale IONOS queue retry**, not a live forward:
   * it is the **only** such bounce in the mailbox, ever;
-  * its `References` Message-ID (`user@example.com`) is present in
+  * its `References` Message-ID (`[REDACTED_EMAIL]`) is present in
     **no** folder, so the message it reports on is old/gone;
   * the Google DMARC report that actually arrived that morning
-    (`user@example.com`, Sep 30 16:59 PDT) produced **no bounce**, 
+    (`[REDACTED_EMAIL]`, Sep 30 16:59 PDT) produced **no bounce** -
     proof the forward was already off when it landed.
 - Earlier claim ("redirect is at contract level, IONOS mailbox password won't
   reach it") was **wrong** and should not be repeated. `my.ionos.com` with the
@@ -148,7 +149,7 @@ Message-ID (an incoming Google DMARC report, `Return-Path: <user@example.com>`).
   A successful forward leaves no IONOS-side trace, so the destination is the
   only reliable signal. Also: the next Google DMARC report (~daily) should
   arrive at hello@ with **no** accompanying "could not be reached:
-  example-inbox" bounce.
+  doterra2livewell" bounce.
 
 **Fix (pick one):**
 - Want hello@ mail in Gmail → **stop the server-side forward**; in Gmail use
@@ -156,7 +157,7 @@ Message-ID (an incoming Google DMARC report, `Return-Path: <user@example.com>`).
 - Don't want it → **delete the forward**.
 - Do **NOT** "fix" this by changing DMARC `rua` alone, that only hides the symptom
   for DMARC reports; the forward still sends all other mail to Gmail.
-- Do **NOT** add `user@example.com` to the suppression list, it's the
+- Do **NOT** add `[REDACTED_EMAIL]` to the suppression list, it's the
   forward target, not a list member.
 
 **Verify it's gone:** a successful forward leaves NO trace on IONOS, so the only
@@ -164,7 +165,7 @@ reliable check is the destination. `python scripts/verify_forward.py` sends a
 marked probe to hello@ and tells you to search the Gmail side, present = still
 forwarding, absent = fixed. Secondary signal: the next Google DMARC report
 (~daily, ~07:30) should arrive at hello@ with **no** accompanying
-"could not be reached: example-inbox" bounce. (Gmail itself can't be read via
+"could not be reached: doterra2livewell" bounce. (Gmail itself can't be read via
 IMAP without an app-specific password; the account password is rejected.)
 
 Also check **Rules → Vacation notice …**, an active auto-reply will answer every
@@ -188,7 +189,7 @@ separately and logs them to `~/money_ideas/auth_rejections.txt`
 (`harvest_bounces.harvest_full()`), and `outreach.py` refuses a live `--send`
 when the sending domain fails the auth pre-flight.
 
-**Live example 2026-10-05:** `user@example.com` refused `hello@` with `550 5.7.509`.
+**Live example 2026-10-05:** `[REDACTED_EMAIL]` refused `hello@` with `550 5.7.509`.
 The full NDR showed our mail **passed SPF at pcf-p.com's own gateway**, which
 then re-injected it to Microsoft from `70.39.253.27`
 (`PPS-AGENT01-INBOUND.perimeterwatch.com`), an IP **not** in `_spf-us.ionos.com`
@@ -202,14 +203,14 @@ returns `550 5.7.133 RESOLVER.RST.SenderNotAuthenticatedForGroup` when the
 recipient is a **distribution group that only accepts internal senders**. The
 words "authentication required" / "not authenticated" matched
 `auth_enforcement.GATEWAY_AUTH_PHRASES`, so `harvest_bounces.py` logged
-`user@example.com` as "sending domain failed SPF/DKIM/DMARC", **wrong**.
+`[REDACTED_EMAIL]` as "sending domain failed SPF/DKIM/DMARC", **wrong**.
 It is a recipient-side membership restriction: the address is live, we simply
 are not allowed in the group. Fixed by adding `sendernotauthenticatedforgroup`,
 `not authenticated for the group`, `sending to this group` and
 `recipient address rejected` to `auth_enforcement.CONTENT_BLOCK_PHRASES`, so
 these now bucket as `content_block` (not suppressed as dead, not logged as auth).
 The genuine codes stay `auth_gateway`: `5.7.515`, `5.7.509`, DMARC-reject prose.
-`harvest_bounces.py` also missed the `user@example.com` `550 5.4.1` notice
+`harvest_bounces.py` also missed the `[REDACTED_EMAIL]` `550 5.4.1` notice
 until this fix; both now appear as content/policy blocks.
 
 ## Campaign context
@@ -221,7 +222,7 @@ offer**. Subjects look like:
 - "No one can prove an email from <domain> is really you"
 - "<domain> has no SPF record, so who is stopping a spoofers?"
 
-Sent from `hello@example.com` via IONOS SMTP, ~**100/day**, mostly small
+Sent from `hello@phantom-byte.com` via IONOS SMTP, ~**100/day**, mostly small
 AZ-area businesses (scraped/unverified).
 
 **Where the sender actually lives (RESOLVED 2026-09-30):** the campaign is run by
@@ -240,10 +241,10 @@ Scripts are stdlib-only and reusable:
 
 ```bash
 S=~/.pi/agent/skills/ionos-email-ops/scripts
-python $S/email_guard.py check  a@b.com c@d.com      # block/allow verdict
-python $S/email_guard.py check --smtp  a@b.com       # + live SMTP RCPT probe
+python $S/email_guard.py check  [REDACTED_EMAIL] [REDACTED_EMAIL]      # block/allow verdict
+python $S/email_guard.py check --smtp  [REDACTED_EMAIL]       # + live SMTP RCPT probe
 python $S/email_guard.py filter rawlist.txt > clean.txt
-python $S/email_guard.py suppress a@b.com ...        # append to blocklist
+python $S/email_guard.py suppress [REDACTED_EMAIL] ...        # append to blocklist
 ```
 
 - `data/suppression.txt`, hard-bounce / unsub blocklist (seeded 2026-09-29).
@@ -252,15 +253,15 @@ python $S/email_guard.py suppress a@b.com ...        # append to blocklist
   2026-10-06: the WSL tuple was missing `dev`, `development`, `information`,
   `administrator`, `admissions`, `finance`, `services`, `subscribe`,
   `unsubscribe`, `sysadmin`, `root`, `no-reply`, `do-not-reply`,
-  `customer.service`, so `user@example.com` went out even though this
-  guard blocks it. Added to the WSL tuple. This guard file is the authority, 
+  `customer.service`, so `[REDACTED_EMAIL]` went out even though this
+  guard blocks it. Added to the WSL tuple. This guard file is the authority -
   add a role here and mirror it there.
 - `data/role_prefixes.txt`, **role addresses that must never be cold-emailed**
   (`info@`, `service@`, `office@`, `sales@`, `support@`, `admin@`, `noreply@`, …).
   These are catch-alls/spam traps/black holes → high bounces. *(Vinny flagged
-  `user@example.com`, a role address that should never have been sent.)*
+  `[REDACTED_EMAIL]`, a role address that should never have been sent.)*
   **2026-10-01:** added `cs`, `csr`, `customer`, `client`, `clients`,
-  `clientintake`, `intake`, `assistant`, `wecare`, `invoicing`, `receivables`, 
+  `clientintake`, `intake`, `assistant`, `wecare`, `invoicing`, `receivables` -
   these went out as if they were people on the Oct 1 send. Mirrored into the WSL
   pipeline's `find_contacts.ROLE_LOCAL_PREFIXES`.
 - `data/free_mail_domains.txt`, **free / consumer mailbox providers that must
@@ -271,7 +272,7 @@ python $S/email_guard.py suppress a@b.com ...        # append to blocklist
   IT DOESNT MATCH OUR OFFER!"* Also enforced in the WSL pipeline
   (`prospect_fit.FREE_MAIL_DOMAINS`, `osm_industry_prospects.clean_emails`) and
   used by `harvest_bounces.py` to never suppress a consumer mailbox.
-- **Placeholder / form-filler filter.** `youcancreateanemailforthis@please.com`
+- **Placeholder / form-filler filter.** `[REDACTED_EMAIL]`
   came off an OpenStreetMap `email` tag, passed every filter, and hard-bounced
   5.0.0 (2026-10-01). `email_guard.py` and the WSL pipeline now block
   form-filler local parts ("youcancreate", "youremail", "yourname", "johndoe", …)
@@ -291,7 +292,7 @@ python $S/email_guard.py suppress a@b.com ...        # append to blocklist
    **DONE 2026-10-06**, `phantom-byte.com` is **Verified** in Postmaster Tools
    (`https://postmaster.google.com/v2/manage_domains` → status “Verified”,
    “No issues”, message “Domain verified”). It is registered under the Google
-   account **`user@example.com`** (the Google Cloud account for project
+   account **`[REDACTED_EMAIL]`** (the Google Cloud account for project
    `gen-lang-client-0237860564`; creds in `~/.hermes/creds/credentials.md`).
    The TXT the UI asked for was already live on IONOS
    (`google-site-verification=NDRkKN0COVegK6kqtLxbeyQPBl2bI2LK0D-uv28YkkQ`), so
@@ -321,7 +322,7 @@ D=~/.pi/agent/skills/ionos-email-ops/scripts/ionos_dns.py
 python $D zones                       # list zones + ids
 python $D show    phantom-byte.com    # print all records
 python $D backup  phantom-byte.com    # snapshot to ~/workspace/dns-backups/
-python $D set  phantom-byte.com TXT _dmarc "v=DMARC1; p=reject; rua=mailto:hello@example.com"           # dry-run
+python $D set  phantom-byte.com TXT _dmarc "v=DMARC1; p=reject; rua=mailto:hello@phantom-byte.com"           # dry-run
 python $D set  phantom-byte.com TXT _dmarc "..." --apply     # write (auto-backup first)
 python $D rm   phantom-byte.com TXT _dmarc --apply
 ```
@@ -332,7 +333,7 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
 ## Authentication / DNS reference (live, Sep 2026)
 
 - **SPF** `phantom-byte.com`: `v=spf1 include:_spf.mlsend.com include:_spf-us.ionos.com include:sendgrid.net -all`
-- **DMARC** `_dmarc.phantom-byte.com`: `v=DMARC1; p=reject; rua=mailto:hello@example.com; fo=1; adkim=r; aspf=r; pct=100`
+- **DMARC** `_dmarc.phantom-byte.com`: `v=DMARC1; p=reject; rua=mailto:hello@phantom-byte.com; fo=1; adkim=r; aspf=r; pct=100`
 - **DKIM selectors (CNAMEs)**: `s1-ionos`/`s2-ionos` (IONOS), `s1`/`s2` (SendGrid),
   `litesrv` (MailerLite); IONOS SMTP signs `d=phantom-byte.com s=s1-ionos`.
 - Backup zones: `~/workspace/dns-backups/`. Older zone (≥Sep 19) was SPF `~all`, DMARC `p=quarantine`.
@@ -341,7 +342,7 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
 
 - Don't `find` the whole home dir, it's multi-GB and gets aborted. Target paths.
 - `python` on this box is Windows Python → use **Windows paths** with `sqlite3`
-  (e.g. `~\...`), not `/c/Users/...`.
+  (e.g. `C:\Users\<user>\...`), not `/c/Users/...`.
 - Webmail login: `email.ionos.com` → fill `#username` → Next → `input[type=password]` → Next.
   Settings gear → "All settings …". Rules/Auto-forward live under **Mail → Rules**.
 - `browser_evaluate` returns no value in this harness, use `browser_screenshot`
@@ -350,15 +351,15 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
 
 ## 2026-10-07 log (Oct 7 send)
 
-- Send: **102 total, 100 campaign + 2 job applications** (user@example.com,
-  user@example.com, not the campaign). 102 unique domains, no dupes, no free-mail.
-- Bounces: **2 campaign hard bounces / 100 = 2.0%** (`user@example.com` 5.0.0,
-  `user@example.com` 5.1.1) + `user@example.com` 5.1.3 (the job app).
-- `user@example.com` → Google Group **posting restriction**,
+- Send: **102 total, 100 campaign + 2 job applications** ([REDACTED_EMAIL],
+  [REDACTED_EMAIL], not the campaign). 102 unique domains, no dupes, no free-mail.
+- Bounces: **2 campaign hard bounces / 100 = 2.0%** (`[REDACTED_EMAIL]` 5.0.0,
+  `[REDACTED_EMAIL]` 5.1.1) + `[REDACTED_EMAIL]` 5.1.3 (the job app).
+- `[REDACTED_EMAIL]` → Google Group **posting restriction**,
   NOT dead. The NDR shows **SPF pass (74.208.4.197), DKIM pass s1-ionos, DMARC
   pass**, our auth is clean. Added to suppression as a policy block.
-- **REPLY / OPT-OUT:** Bradley Strub `user@example.com` replied
-  "Stop". The cold mail had gone to `user@example.com` (a form
+- **REPLY / OPT-OUT:** Bradley Strub `[REDACTED_EMAIL]` replied
+  "Stop". The cold mail had gone to `[REDACTED_EMAIL]` (a form
   box that slipped the role filter). Both suppressed; `websiteforms`/`webforms`/
   `forms` added to `role_prefixes.txt` and mirrored into
   `find_contacts.ROLE_LOCAL_PREFIXES`.
@@ -370,8 +371,8 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
 - **Clicks are landing:** 20 `[PB-CLICK]` notices today (14
   `email-deliverability-rescue`, 6 `fzbvy-efyvifebcvyvgl-effdhf`). Harvested by
   `~/.hermes/scripts/harvest_clicks.sh` → `leads/clicks.log`.
-- Forward issue: **no** `could not be reached: example-inbox` bounce today ⇒
-  the forward is off; the two `example-inbox → hello@` messages are Vinny's
+- Forward issue: **no** `could not be reached: doterra2livewell` bounce today ⇒
+  the forward is off; the two `doterra2livewell → hello@` messages are Vinny's
   own sends, not forward artifacts.
 
 ## 2026-10-08 log (Oct 8 send)
@@ -388,10 +389,10 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   85 (expected 100)` / `RESULT: FAIL`). Fixes: `VERIFY_BACKFILL_MARGIN` default
   75→200, a weekday verifier prefill, and the pool refill moved 4.5h before staging.
 - Bounces: **3 = 3.5%** of 85. Read from the NDR bodies:
-  - `user@example.com` 550 **5.1.10** RecipientNotFound → **real dead**, suppressed.
-  - `user@example.com` 550 **5.7.520** "organization does not allow external
+  - `[REDACTED_EMAIL]` 550 **5.1.10** RecipientNotFound → **real dead**, suppressed.
+  - `[REDACTED_EMAIL]` 550 **5.7.520** "organization does not allow external
     forwarding" → recipient-side policy, **address live, NOT suppressed**.
-  - `user@example.com` 554 **5.7.9** Yahoo "failed authentication checks against the
+  - `[REDACTED_EMAIL]` 554 **5.7.9** Yahoo "failed authentication checks against the
     sending domains DMARC policy" → gateway auth artifact, **address live, NOT
     suppressed** (our SPF/DKIM/DMARC still pass).
   Added `failed authentication checks` + `against the sending domains dmarc policy`
@@ -410,7 +411,7 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   or mangled offer slug). Harvested by `harvest_clicks.sh` at 20:00.
 - Pool after refill: **233 sendable**; a re-stage with the new margin produced **100
   staged for 2026-10-09T09:00, read-back RESULT: OK**.
-- No `could not be reached: example-inbox` bounce ⇒ forward still off.
+- No `could not be reached: doterra2livewell` bounce ⇒ forward still off.
 
 ## 2026-10-09 log (Oct 9 send)
 
@@ -419,12 +420,12 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   addresses, no dupes, no free-mail. The `VERIFY_BACKFILL_MARGIN` fix held: a
   full 100 campaign staged and sent.
 - Bounces: **4**. Campaign hard bounces = **2 / 100 = 2.0%**.
-  - `user@example.com` 550 **5.1.3** Gmail NoSuchUser → **real dead**.
-  - `user@example.com` 550 **5.1.3** Gmail NoSuchUser → **real dead**
+  - `[REDACTED_EMAIL]` 550 **5.1.3** Gmail NoSuchUser → **real dead**.
+  - `[REDACTED_EMAIL]` 550 **5.1.3** Gmail NoSuchUser → **real dead**
     (partner channel; the `.com` twin is the live address).
-  - `user@example.com` **5.0.0** with diag `550 5.5.1 Server_IP_74` → a
+  - `[REDACTED_EMAIL]` **5.0.0** with diag `550 5.5.1 Server_IP_74` → a
     recipient-side **IP/blocklist refusal**, mailbox live, **NOT dead**.
-  - `user@example.com` **5.7.350** Microsoft spam/reputation block
+  - `[REDACTED_EMAIL]` **5.7.350** Microsoft spam/reputation block
     (SRS-forwarded) → **content block, NOT dead**.
   - **New misclassification fixed:** the lookmedia DSN carries a generic 5.0.0
     status and only the 5.5.1 IP reason in the diagnostic, so
@@ -435,8 +436,8 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
     5.1.x deaths are unchanged. Backups: `auth_enforcement.py.bak-20261009-ipblock`,
     `harvest_bounces.py.bak-20261009-ipblock`.
   - **Correction (same day, 2026-10-09): the phrase fix above was NOT enough.**
-    The real harvest still suppressed `user@example.com`. Cause: the
-    **IONOS-generated** NDR has **no `Diagnostic-Code`**, 
+    The real harvest still suppressed `[REDACTED_EMAIL]`. Cause: the
+    **IONOS-generated** NDR has **no `Diagnostic-Code`** -
     `structured_failures_detail` built the diagnostic from the delivery-status
     block alone (`Final-Recipient` / `Action` / `Status: 5.0.0` /
     `Final-Log-ID`), and the `550 5.5.1 Server_IP_74` reason lives only in the
@@ -444,17 +445,17 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
     never read. Fixed in `harvest_bounces.structured_failures_detail`: it now
     folds that human part into each block's diagnostic, so `classify_rejection`
     sees the reason. Verified with `harvest_bounces.py --dry`: now suppresses
-    **2** (the two real 5.1.x deaths) and buckets `user@example.com` +
-    `user@example.com` as CONTENT/SPAM-POLICY (both live).
-    `user@example.com` was removed from `suppressed_addresses.txt`. Backup:
+    **2** (the two real 5.1.x deaths) and buckets `[REDACTED_EMAIL]` +
+    `[REDACTED_EMAIL]` as CONTENT/SPAM-POLICY (both live).
+    `[REDACTED_EMAIL]` was removed from `suppressed_addresses.txt`. Backup:
     `harvest_bounces.py.bak-20261009-ionosndr`. **Lesson: a phrase added to the
     classifier is dead code if the pipeline never feeds that text into it; test
     the phrase fix on the REAL notice, not a hand-built string.**
-  - The automated 01:30 harvest will record `user@example.com` and
-    `user@example.com` as dead on its own.
+  - The automated 01:30 harvest will record `[REDACTED_EMAIL]` and
+    `[REDACTED_EMAIL]` as dead on its own.
 - **REPLY / OPT-OUT:** Tiffany Cogell (Interim Executive Director),
-  `user@example.com`, replied **"STOP"**. The cold mail had gone
-  to the function box `user@example.com` (09:49), which the
+  `[REDACTED_EMAIL]`, replied **"STOP"**. The cold mail had gone
+  to the function box `[REDACTED_EMAIL]` (09:49), which the
   role rule had missed. **Suppressed** in `stop_list.txt` (domain
   `bostoncyclistsunion.org` + both addresses) and `suppressed_addresses.txt`,
   and mirrored into the Windows guard `data/suppression.txt`.
@@ -465,7 +466,7 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   `doctor@`, `attorney@`, and `infoboston@`. Added to
   `find_contacts.ROLE_LOCAL_PREFIXES` and `data/role_prefixes.txt` (stems for
   the plurals: grievance→grievances, broker→brokers, connection→connections).
-  `user@example.com` and `user@example.com` were left as people
+  `[REDACTED_EMAIL]` and `[REDACTED_EMAIL]` were left as people
   (too close to initials / a surname). `find_contacts.py.bak-20261009-roleleak`.
 - **New matcher rule:** a local part that **starts with `info`** is now role
   (`infoboston@` slipped the end-of-token match; `infoame@` was the earlier
@@ -488,7 +489,7 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   `verify_scheduled` read-back checks still match. Backup:
   `partner_outreach.py.bak-20261009-partnerclick`. To date all recorded clicks
   (today's included) are buyer/campaign addresses, **zero agency clicks seen**.
-- Forward: no `could not be reached: example-inbox` bounce ⇒ still off.
+- Forward: no `could not be reached: doterra2livewell` bounce ⇒ still off.
 - **Partner cron + schedule fix (2026-10-09 night).** Added Hermes job
   `69327c970056` PARTNER OUTREACH REFILL (`30 10 * * 1-5`, `partner_refill.sh`),
   self-sourcing from fresh metros when the pool is short, staging a same-day
@@ -505,18 +506,18 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
   and Microsoft (all still arriving = reporting healthy), your own daily AI/job
   reports, and two `[UNCONFIRMED] website submission from DAvid` contact-form
   messages at 06:19/06:20 UTC (junk; ignore).
-- **🎯 FIRST REAL PROSPECT REPLY.** `user@example.com`, Sun 11 Oct 14:34:11
+- **🎯 FIRST REAL PROSPECT REPLY.** `[REDACTED_EMAIL]`, Sun 11 Oct 14:34:11
   -0500, subject `Re: A white-label email security fix for your agency`. Body:
   *"Thanks for reaching out, and good catch on the DMARC gap. White-label email
   security is relevant to our client work, so let's talk. Pick a 30-minute slot
   after 6 PM Central here: https://cal.com/temerarii/30min."*, Dom, Temerarii
-  Media. The original had gone to `user@example.com` on **Sat Oct 10 13:32
+  Media. The original had gone to `[REDACTED_EMAIL]` on **Sat Oct 10 13:32
   EDT** (the ROLE box, but a human read it and answered), ~25 hours earlier.
   **Do not suppress `temerarii.com`**, it is a live lead now.
 - **They never clicked.** Their per-recipient token `57b436844fe1b053a1da` appears
   nowhere in `leads/clicks.log`; they replied straight from the inbox. On this
   channel the reply, not the click, is the signal. The only agency click on record
-  (`user@example.com`, 2026-10-10 17:04Z, IP 4.204.72.72) was a Microsoft
+  (`[REDACTED_EMAIL]`, 2026-10-10 17:04Z, IP 4.204.72.72) was a Microsoft
   link-scanner prefetch and was correctly excluded by the clicker harvester.
 - **Scoreboard:** partner/agency 43 sent -> **1 real reply (2.3%)**; buyer ~700
   sent -> 0 replies (2 opt-outs). This mailbox currently holds **one** human
@@ -536,8 +537,8 @@ env `IONOS_API_KEY` / `IONOS_DNS_ZONE` override.
 - **Buyer pool is thin too:** 6,179 contact rows -> **126 sendable** after the
   gate chain (3,171 no address, 1,878 role, 733 already contacted, 149 not a
   confirmed defect, 73 not our buyer, 49 suppressed). ~4 days of buffer at 30/day.
-- Forward: no `could not be reached: example-inbox` bounce => still off. ✓
-  (The two `example-inbox -> hello@` messages today are Vinny's own sends.)
+- Forward: no `could not be reached: doterra2livewell` bounce => still off. ✓
+  (The two `doterra2livewell -> hello@` messages today are Vinny's own sends.)
 
 ## 2026-10-11 (later), directory sourcing built, because OSM ran out
 
@@ -650,16 +651,16 @@ Pool sizes after the day's work: prospects 326 domains, scan 325, contacts 193 r
 ("A white-label email security fix for your agency", 13:00 slot, IONOS actually
 left them 15:36-16:04; `GAP=4`). No duplicates, no free/consumer mailboxes.
 - **Bounces: 2 / 77 = 2.6%** (both partner channel, both suppressed by the run):
-  - `user@example.com` 5.1.3 Google `NoSuchUser` -> **real dead**.
-  - `user@example.com` 5.0.0 with **no Diagnostic-Code**, human text "could not be
+  - `[REDACTED_EMAIL]` 5.1.3 Google `NoSuchUser` -> **real dead**.
+  - `[REDACTED_EMAIL]` 5.0.0 with **no Diagnostic-Code**, human text "could not be
     reached ... may no longer exist / mailbox full". Buckets as `dead_mailbox`
     (only 5.0.x / 5.1.x are accepted) and was suppressed. Defensible here - there
     is no `Server_IP` line, which is the marker that makes a bare 5.0.0 a
     policy/IP block instead - but a no-diagnostic 5.0.0 is the weakest case in the
-    classifier; **if `user@example.com` ever replies, un-suppress it.**
+    classifier; **if `[REDACTED_EMAIL]` ever replies, un-suppress it.**
 - **Role boxes in the partner batch are expected** (`info@`, `sales@`, `contact@`,
   `hello@`, `support@`, `biz@`, `hr@`): the partner channel allows role by default
-  on purpose, and the 2026-10-11 first real reply came *from* `user@example.com`.
+  on purpose, and the 2026-10-11 first real reply came *from* `[REDACTED_EMAIL]`.
   Do not "fix" this with `--drop-role`.
 - **Buyer batch was clean** - named individuals only, no role leakage spotted in the
   30. Nothing else to tweak in yesterday's mail; the deliverability signals
@@ -683,7 +684,7 @@ week - they are healthy again (last daily run 2026-10-12 01:30, next 2026-10-14
 Read 2026-10-15 00:51 EDT. `Sent Items` for 2026-10-14 = **77 messages**:
 **30 buyer** (09:00-11:45, `GAP=6`) + **44 partner** ("A white-label email
 security fix for your agency", 13:00 slot, IONOS actually left them
-13:00-15:52; `GAP=4`) + **1 non-campaign** forward (Vinny -> `agent@example.com`,
+13:00-15:52; `GAP=4`) + **1 non-campaign** forward (Vinny -> `[REDACTED_EMAIL]`,
 21:11, "Fwd: How to submit PhantomByte to AI Hot"). No duplicate addresses, no
 free/consumer mailboxes. Partner was 44, not 50 - it was still the day the
 directory pool was being built.
@@ -691,11 +692,11 @@ directory pool was being built.
 - **Bounces: 4 / 74 campaign = 5.4%**; **real hard bounces 3 / 74 = 4.05%**.
   All NDRs show **SPF pass / DKIM pass / DMARC pass** for `phantom-byte.com` -
   our auth is clean.
-  - `user@example.com` 5.1.3 Gmail `NoSuchUser` -> **real dead**, suppressed (buyer).
-  - `user@example.com` 5.1.3 Gmail `NoSuchUser` -> **real dead**, suppressed (partner).
-  - `user@example.com` 550 **5.1.10** `RESOLVER.ADR.RecipientNotFound`
+  - `[REDACTED_EMAIL]` 5.1.3 Gmail `NoSuchUser` -> **real dead**, suppressed (buyer).
+  - `[REDACTED_EMAIL]` 5.1.3 Gmail `NoSuchUser` -> **real dead**, suppressed (partner).
+  - `[REDACTED_EMAIL]` 550 **5.1.10** `RESOLVER.ADR.RecipientNotFound`
     -> **real dead**, suppressed (partner).
-  - `user@example.com` 550 **5.7.133**
+  - `[REDACTED_EMAIL]` 550 **5.7.133**
     `RESOLVER.RST.SenderNotAuthenticatedForGroup` -> a **group posting
     restriction** (the "webrequest" group only accepts internal/allowed
     senders). Address live, **NOT dead**. The 01:30-style harvest ran at 00:05
@@ -703,11 +704,11 @@ directory pool was being built.
     never re-send` - **the 2026-10-06 `sendernotauthenticatedforgroup` classifier
     fix held**.
 - **Role leakage returns on the buyer channel (the recurring one).** Eight
-  function/desk boxes went out as "person": `user@example.com`,
-  `user@example.com` (the 5.7.133 above), `user@example.com`,
-  `user@example.com`, `user@example.com`,
-  `user@example.com`, `user@example.com`,
-  `user@example.com`. Brand boxes (`thecommco@`, `wegotyou@`,
+  function/desk boxes went out as "person": `[REDACTED_EMAIL]`,
+  `[REDACTED_EMAIL]` (the 5.7.133 above), `[REDACTED_EMAIL]`,
+  `[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`,
+  `[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`,
+  `[REDACTED_EMAIL]`. Brand boxes (`thecommco@`, `wegotyou@`,
   `utile@`, `smile@`) were **left as people on purpose**. Added the eight to
   `data/role_prefixes.txt` and mirrored to the WSL
   `find_contacts.ROLE_LOCAL_PREFIXES`. Backups:
@@ -738,11 +739,11 @@ directory pool was being built.
   healthy); next run 2026-10-15 18:00. Worth re-running a catch-up if one wants
   the missed evening's domains.
 - **No real replies.** The only INBOX item that looks like one is
-  `user@example.com` "[Ticket ID: 495060] A white-label email security
+  `[REDACTED_EMAIL]` "[Ticket ID: 495060] A white-label email security
   fix for your agency" - an auto-acknowledgement ticket, not a human. Everything
   else is DMARC aggregate reports (Google, Zoho, Mimecast x2, Comcast,
   Microsoft) = reporting healthy, plus one job-application receipt.
-- Forward: no `could not be reached: example-inbox` bounce => still off.
+- Forward: no `could not be reached: doterra2livewell` bounce => still off.
 
 ## 2026-10-21 log (Oct 20 send review + the 5.0.0 suppression bug)
 
@@ -753,16 +754,16 @@ batches are gone), so history comes from the logs above.
   39 partner (13:00-15:32), plus a job app and the reply to Dom. Oct 19 was 70
   sends and **0 bounces**.
 - **4 bounces = 5.8% headline, but only 1 was a dead mailbox.** Read the bodies:
-  - `user@example.com` 5.1.10 `RESOLVER.ADR.RecipientNotFound` -> real
+  - `[REDACTED_EMAIL]` 5.1.10 `RESOLVER.ADR.RecipientNotFound` -> real
     dead. Correct.
-  - `user@example.com` IONOS said 5.0.0; the text is `550 Mailbox is full /
+  - `[REDACTED_EMAIL]` IONOS said 5.0.0; the text is `550 Mailbox is full /
     Blocks limit exceeded / Inode limit exceeded` -> **over-quota, address live**
     (cPanel account limit).
-  - `user@example.com` IONOS said 5.0.0; the mail was **forwarded** to
-    `user@example.com`, which refused it:
+  - `[REDACTED_EMAIL]` IONOS said 5.0.0; the mail was **forwarded** to
+    `[REDACTED_EMAIL]`, which refused it:
     `550 The mail server detected your message as spam` -> **live, recipient-side
     forward + spam filter**.
-  - `user@example.com` IONOS said 5.0.0; real text is
+  - `[REDACTED_EMAIL]` IONOS said 5.0.0; real text is
     `SMTP error for GREETING command, host mail.ident.com (107.0.132.111) reason:
     501 5.7.0 Domain must resolve` -> failed **at the greeting, before the
     recipient was ever checked**. Their MX (a shared `ident.com` host), not us.
@@ -791,7 +792,7 @@ batches are gone), so history comes from the logs above.
   `harvest_bounces` carries the same phrases in its prose `POLICY_PHRASES`
   (defence in depth for a notice with no RFC 3464 part) and prints two new
   buckets. New `mail_verify.remove_suppressed()` (temp file + `os.replace`).
-- **Un-suppressed** `user@example.com` and `user@example.com` (fully
+- **Un-suppressed** `[REDACTED_EMAIL]` and `[REDACTED_EMAIL]` (fully
   sendable again) and re-ran the harvest: it now reports **1 dead** (jclaudio),
   1 content block, 1 quota, 1 policy. `carmen@` is back in the file but as
   `POLICY recipient-side refusal (address live); never re-send`. File delta is
@@ -817,12 +818,12 @@ batches are gone), so history comes from the logs above.
   survivors. **`LIMIT` stays 50**, the fix lands 50, it does not raise the meter
   (raising it to 64 would have sent up to 64 on a clean day). `partner_refill.sh`
   comment updated; `GAP=4`, window 13:00-16:20.
-- **Clicks Oct 20:** `user@example.com` (buyer, sent 10:49) clicked the
-  rescue page 4x over 2 min at 14:49Z, real browsing. `user@example.com` and
-  `user@example.com` fired `partner-program` tokens from 72.145.76.96 and
+- **Clicks Oct 20:** `[REDACTED_EMAIL]` (buyer, sent 10:49) clicked the
+  rescue page 4x over 2 min at 14:49Z, real browsing. `[REDACTED_EMAIL]` and
+  `[REDACTED_EMAIL]` fired `partner-program` tokens from 72.145.76.96 and
   48.209.223.64 (Microsoft range) = gateway prefetch, not people.
 - **No prospect replies, no opt-outs** on Oct 20. DMARC reports still arriving
-  (Fastmail, Mimecast). No `example-inbox` forward bounce -> forward off. ✓
+  (Fastmail, Mimecast). No `doterra2livewell` forward bounce -> forward off. ✓
 - **Temerarii/Dom, handled by Vinny directly, drop it.** The meeting (booked
   2026-10-19 23:00 for Tue 4:30pm CDT) was **cancelled at 17:34 EDT on Oct 20**,
   13 minutes after the "Need to move our 5:30" message. **That message was Vinny
@@ -843,8 +844,8 @@ batches are gone), so history comes from the logs above.
 
 Vinny: *"Might as well restage them."* The 30-message batch staged at 00:07 was
 built with the old role rule, so it still carried 5 function boxes
-(`user@example.com`, `user@example.com`,
-`user@example.com`, `user@example.com`, `user@example.com`).
+(`[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`,
+`[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`).
 Nothing had sent yet (09:00 was still ahead), so:
 
 1. Deleted all 30 from the IONOS `Scheduled` folder over IMAP
@@ -861,6 +862,6 @@ Nothing had sent yet (09:00 was still ahead), so:
 Result: **30 staged, read-back `RESULT: OK`, 09:00-11:52 local.** Under the new
 role rule the queue is **0/30 blocked**, versus 5/30 before. `sendable person
 addresses` 286 -> 278 and `role boxes dropped` 2879 with the new tokens. The 5
-swapped in: `user@example.com`, `user@example.com`,
-`user@example.com`, `user@example.com`, `user@example.com`.
+swapped in: `[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`,
+`[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`, `[REDACTED_EMAIL]`.
 The partner batch (13:00, staged 09:30) is unaffected.

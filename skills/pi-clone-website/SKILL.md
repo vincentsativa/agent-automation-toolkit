@@ -14,7 +14,7 @@ description: Generates a new guide/product landing page from the saved template 
 1. Read `template.html` (already saved locally) OR fetch live URL if user wants to clone a specific page
 2. Read the content file and image
 3. Run the build script
-4. Git commit + push to `~\workspace\funnel-pages\`
+4. Git commit + push to `C:\Users\<user>\workspace\funnel-pages\`
 5. Verify 200 OK at `https://vincentsativa.com/{slug}.html`
 
 ## Workflow: Local mockup first, then deploy (always)
@@ -45,10 +45,10 @@ If the user does NOT specify a target, ask before deploying. vincentsativa.com =
 
 | Path | Purpose |
 |------|---------|
-| `~\.pi\agent\skills\clone-website\template.html` | Single-product guide funnel template (labeled `[SECTION]` format, used by build-guide.py) |
-| `~\.pi\agent\skills\clone-website\hub-template.html` | Multi-offer hub/landing template (full design system with `[PLACEHOLDER]` slots). Saved 2026-06-20 from the vincentsativa.com redesign. Use for sites that promote a set of offers + a highlighted publication. |
-| `~\.pi\agent\skills\clone-website\build-guide.py` | Automation script (guide funnel pages only) |
-| `~\workspace\funnel-pages\` | Local clone of the repo serving `vincentsativa.com` (GitHub Pages). NOT used for phantom-byte.com. |
+| `C:\Users\<user>\.pi\agent\skills\clone-website\template.html` | Single-product guide funnel template (labeled `[SECTION]` format, used by build-guide.py) |
+| `C:\Users\<user>\.pi\agent\skills\clone-website\hub-template.html` | Multi-offer hub/landing template (full design system with `[PLACEHOLDER]` slots). Saved 2026-06-20 from the vincentsativa.com redesign. Use for sites that promote a set of offers + a highlighted publication. |
+| `C:\Users\<user>\.pi\agent\skills\clone-website\build-guide.py` | Automation script (guide funnel pages only) |
+| `C:\Users\<user>\workspace\funnel-pages\` | Local clone of the repo serving `vincentsativa.com` (GitHub Pages). NOT used for phantom-byte.com. |
 
 ## Workflow
 
@@ -97,7 +97,7 @@ Everything you need to get started.
 ```
 
 ```bash
-python ~\.pi\agent\skills\clone-website\build-guide.py ^
+python C:\Users\<user>\.pi\agent\skills\clone-website\build-guide.py ^
     --name "Guide Name Here" ^
     --slug guide-url-name ^
     --content "C:\full\path\to\content.txt" ^
@@ -158,7 +158,7 @@ Replace `-` (U+2014) with ` - ` or just a space.
 ### Step 4 (Both Methods): Deploy
 
 ```bash
-cd ~\workspace\funnel-pages
+cd C:\Users\<user>\workspace\funnel-pages
 git add {slug}.html assets/{image-name}.png
 git commit -m "feat: add {Guide Name} page"
 git push
@@ -182,12 +182,12 @@ Expected: `200 OK`
 - **ALWAYS add Google Analytics**, use ID `G-PDQCZE09E4`
 - **Image names**, clean to hyphens, no spaces
 - **Gumroad links**, `https://phantombyteai.gumroad.com/l/{slug}`
-- **Repo for vincentsativa.com is ALWAYS** `~\workspace\funnel-pages\`, do NOT clone fresh. **phantom-byte.com is a separate Cloud Run target** (see Deployment Targets above); never assume it uses this repo.
+- **Repo for vincentsativa.com is ALWAYS** `C:\Users\<user>\workspace\funnel-pages\`, do NOT clone fresh. **phantom-byte.com is a separate Cloud Run target** (see Deployment Targets above); never assume it uses this repo.
 - **Verify after deploy**, wait 15s then curl for 200
 
 ## Lessons Learned (May 2026)
 
-1. **Use the local workspace repo**, don't clone fresh. The repo at `~\workspace\funnel-pages\` already has the right remote and CNAME config.
+1. **Use the local workspace repo**, don't clone fresh. The repo at `C:\Users\<user>\workspace\funnel-pages\` already has the right remote and CNAME config.
 2. **Image path must be `assets/{file}`**, the HTML is in the root, images are in `assets/`.
 3. **GA snippet goes before `<!-- Robots -->`**, not at the end of `<head>`.
 4. **Markdown files** need manual content extraction, the build script only supports labeled `[SECTION_LABEL]` format.

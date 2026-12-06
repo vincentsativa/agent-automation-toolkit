@@ -55,7 +55,7 @@ References are strings, not indexes: `new-page` takes a `ctx_` id, `navigate`/`e
 Windows Scrapling proof (interpreter matters, see below):
 
 ```bash
-"/c/Users/<user>/AppData/Local/Programs/Python/Python311/python.exe" -c "from scrapling.fetchers import Fetcher; print(Fetcher.get('https://example.com',timeout=20).status)"
+"/c/Users/<USER>/AppData/Local/Programs/Python/Python311/python.exe" -c "from scrapling.fetchers import Fetcher; print(Fetcher.get('https://example.com',timeout=20).status)"
 ```
 
 ## The four fixes that make it launch
@@ -236,7 +236,7 @@ rotunda agent ...    # profiles, contexts, pages, refs
 Scrapling is installed in the system Python on Windows, not in Hermes's bundled interpreter. Find the one that has it before blaming the install:
 
 ```bash
-for p in /c/Users/<user>/AppData/Local/Programs/Python/Python3*/python.exe; do "$p" -c "import scrapling" 2>/dev/null && echo "HAS SCRAPLING: $p"; done
+for p in /c/Users/<USER>/AppData/Local/Programs/Python/Python3*/python.exe; do "$p" -c "import scrapling" 2>/dev/null && echo "HAS SCRAPLING: $p"; done
 ```
 
 Verified: `Python311` has scrapling 0.5.1 and rotunda 0.5.1 (library only); `Python312` has neither. On Linux hosts plain `python3` has it.

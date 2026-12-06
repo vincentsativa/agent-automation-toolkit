@@ -48,7 +48,7 @@ Wait for YES.
 ### Step 2: Run SEO Maintenance (MANDATORY)
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 # Auto-generates sitemap.xml, rss.xml, llms.txt and validates
 python seo-maintenance.py --all
@@ -70,7 +70,7 @@ The homepage is now generated from a single data file. **Do NOT edit `index.html
 
 **3a. Prepend the new article to `articles-data.js`**
 
-Open `~/workspace/articles/articles-data.js` and insert a new object at the **FRONT** of `window.PB_ARTICLES` (before the previous newest article). Use this exact shape:
+Open `C:/Users/<user>/workspace/articles/articles-data.js` and insert a new object at the **FRONT** of `window.PB_ARTICLES` (before the previous newest article). Use this exact shape:
 
 ```js
 {n:109,cat:"AI Infrastructure",title:"<Title>",href:"<slug>.html",img:"images/article-109-main.jpg",date:"June 25, 2026",author:"Vinny Barreca",excerpt:"<first 1-2 sentences, ≤ ~240 chars>"},
@@ -89,7 +89,7 @@ Field rules:
 **3b. Rebuild the homepage**
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 node build-index.js
 ```
 
@@ -97,12 +97,12 @@ Expected output: `✅ index.html rebuilt` with the new article count and the new
 
 **3c. Verify locally**
 
-Open `~/workspace/articles/index.html` in a browser (relative paths resolve to the repo, so images/scripts load). Confirm the new article appears as the featured card and as the first archive card.
+Open `C:/Users/<user>/workspace/articles/index.html` in a browser (relative paths resolve to the repo, so images/scripts load). Confirm the new article appears as the featured card and as the first archive card.
 
 ### Step 4: Git Commit
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 git add <slug>.html
 git add images/article-N-*
@@ -119,7 +119,7 @@ git commit -m "feat: add article <title-slug> + SEO maintenance"
 ### Step 5: Build & Deploy to Cloud Run
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 # Option A: Use cloudbuild.yaml (recommended)
 gcloud builds submit --config cloudbuild.yaml
@@ -198,7 +198,7 @@ X caches by page URL, so re-posting the same link will keep showing the broken c
 ### Step 8: Submit to Google Indexing API
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 # Submit just the new article
 python seo-maintenance.py --submit-url="https://articles.phantom-byte.com/<slug>.html"
@@ -290,25 +290,25 @@ The HTML must include this exact V1 console footer (from `article-template-new.h
 
 | Path | Purpose |
 |------|---------|
-| `~/workspace/articles/` | Site root (HTML files, images, Dockerfile) |
-| `~/workspace/articles/images/` | Article images |
-| `~/workspace/articles/index.html` | Homepage (**GENERATED, do not edit directly**; run `node build-index.js`) |
-| `~/workspace/articles/index-template.html` | Homepage template (design/CSS/sections; has `<!--FEATURED-->` + `<!--FEED-->` markers) |
-| `~/workspace/articles/articles-data.js` | Single source of truth for the article card list (**edit this to add/remove articles**) |
-| `~/workspace/articles/build-index.js` | Node script that regenerates `index.html` from the template + data (**run after any data or template change**) |
-| `~/workspace/articles/sitemap.xml` | Auto-generated sitemap (**DO NOT EDIT MANUALLY**) |
-| `~/workspace/articles/rss.xml` | Auto-generated RSS feed (**DO NOT EDIT MANUALLY**) |
-| `~/workspace/articles/llms.txt` | Auto-generated AI crawler file (**DO NOT EDIT MANUALLY**) |
-| `~/workspace/articles/nginx.conf` | Nginx config (HSTS, security headers, caching) |
-| `~/workspace/articles/seo-maintenance.py` | SEO auto-generator script (**RUN ON EVERY DEPLOY**) |
-| `~/workspace/articles/robots.txt` | Robots.txt (points to sitemap; llms.txt served standalone at root) |
+| `C:/Users/<user>/workspace/articles/` | Site root (HTML files, images, Dockerfile) |
+| `C:/Users/<user>/workspace/articles/images/` | Article images |
+| `C:/Users/<user>/workspace/articles/index.html` | Homepage (**GENERATED, do not edit directly**; run `node build-index.js`) |
+| `C:/Users/<user>/workspace/articles/index-template.html` | Homepage template (design/CSS/sections; has `<!--FEATURED-->` + `<!--FEED-->` markers) |
+| `C:/Users/<user>/workspace/articles/articles-data.js` | Single source of truth for the article card list (**edit this to add/remove articles**) |
+| `C:/Users/<user>/workspace/articles/build-index.js` | Node script that regenerates `index.html` from the template + data (**run after any data or template change**) |
+| `C:/Users/<user>/workspace/articles/sitemap.xml` | Auto-generated sitemap (**DO NOT EDIT MANUALLY**) |
+| `C:/Users/<user>/workspace/articles/rss.xml` | Auto-generated RSS feed (**DO NOT EDIT MANUALLY**) |
+| `C:/Users/<user>/workspace/articles/llms.txt` | Auto-generated AI crawler file (**DO NOT EDIT MANUALLY**) |
+| `C:/Users/<user>/workspace/articles/nginx.conf` | Nginx config (HSTS, security headers, caching) |
+| `C:/Users/<user>/workspace/articles/seo-maintenance.py` | SEO auto-generator script (**RUN ON EVERY DEPLOY**) |
+| `C:/Users/<user>/workspace/articles/robots.txt` | Robots.txt (points to sitemap; llms.txt served standalone at root) |
 
 ## DEPLOYMENT COMMANDS
 
 ### Full Deploy Sequence (SEO-Automated)
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 # 1. RUN SEO MAINTENANCE (mandatory)
 python seo-maintenance.py --all

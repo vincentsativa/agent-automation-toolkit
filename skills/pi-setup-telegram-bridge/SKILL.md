@@ -21,9 +21,9 @@ pi session claims the lock and continues.
 |---|---|
 | pi version | 1.4.0 |
 | Package version | `@llblab/pi-telegram` 0.58.3 |
-| Agent dir | `~\.pi\agent` |
+| Agent dir | `C:\Users\<user>\.pi\agent` |
 | Package registry | `settings.json` → `"packages": ["npm:@ollama/pi-web-search", "npm:@llblab/pi-telegram"]` |
-| Config | `~/.pi/agent/telegram.json` → `profiles.default.botToken`, `profiles.default.allowedUserId: 123456789` |
+| Config | `~/.pi/agent/telegram.json` → `profiles.default.botToken`, `profiles.default.allowedUserId: 5626210018` |
 | Runtime state | `~/.pi/agent/tmp/pi-telegram/state.json`, `logs.jsonl`, `sessions/<session-id>/inbox.json` |
 
 `botToken` is stored in `telegram.json` (0600). Do not copy the token into any notes file, read it
@@ -41,7 +41,7 @@ env vars, which the extension accepts as aliases.
 3. Pre-seed the owner before connecting, so the first stranger to send `/start` cannot pair:
    write `~/.pi/agent/telegram.json`
    ```json
-   { "profiles": { "default": { "botToken": "<token>", "allowedUserId": 123456789 } } }
+   { "profiles": { "default": { "botToken": "<token>", "allowedUserId": 5626210018 } } }
    ```
    with `0600` permissions.
 4. In a live pi session on the box: `/telegram-setup` (saves and validates the token), then

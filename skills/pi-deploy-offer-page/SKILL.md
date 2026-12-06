@@ -18,7 +18,7 @@ engines. First used to ship `email-deliverability-rescue.html` (2026-09-19).
    "deploy" / "ready as is". Prepare everything locally, present the diff + test results, then deploy.
    (Mirrors the articles workflow.)
 3. **Never test the form with a fake email address.** This is the deliverability domain, bounces
-   hurt. Use `hello@example.com` as the test submitter (it lands internally, no bounce).
+   hurt. Use `hello@phantom-byte.com` as the test submitter (it lands internally, no bounce).
 4. **Check the API version first.** The live contact API must have the confirmation-link flow
    (`/api/verify` returns 400 for a bad token, not 404). If it 404s, the API needs deploying too
    (see below). The page copy promises a confirmation link; the API must deliver it.
@@ -27,8 +27,8 @@ engines. First used to ship `email-deliverability-rescue.html` (2026-09-19).
 
 | Thing | Value |
 |---|---|
-| Site repo | `~/workspace/phantom-byte-website` |
-| Contact API repo | `~/phantom-byte-contact-api` |
+| Site repo | `C:/Users/<user>/workspace/phantom-byte-website` |
+| Contact API repo | `C:/Users/<user>/phantom-byte-contact-api` |
 | GCP project | `gen-lang-client-0237860564` |
 | Region | `us-central1` |
 | Cloud Run service (site) | `phantom-byte` |
@@ -38,7 +38,7 @@ engines. First used to ship `email-deliverability-rescue.html` (2026-09-19).
 | GA4 ID | `G-PDQCZE09E4` (shared with the whole domain) |
 | OG image | `https://phantom-byte.com/images/phantombyte-og.jpg` |
 | IndexNow key | `phantombyte2026`, served at `https://phantom-byte.com/phantombyte2026.txt` |
-| Recipient email | `hello@example.com` |
+| Recipient email | `hello@phantom-byte.com` |
 
 **How URLs work:** `nginx.conf` uses `try_files $uri $uri.html $uri/ =404;` so a file at
 `my-offer.html` is served at **both** `/my-offer` and `/my-offer.html`. **Canonical must be the
@@ -48,11 +48,11 @@ extensionless form**: `https://phantom-byte.com/my-offer`.
 
 ### 0. Confirm the page is an addon and pick the slug
 Read the source HTML. Choose a slug from the file name (lowercase, hyphenated). Verify it is not
-already in the repo: `ls ~/workspace/phantom-byte-website`. If it exists, STOP and ask.
+already in the repo: `ls C:/Users/<user>/workspace/phantom-byte-website`. If it exists, STOP and ask.
 
 ### 1. Stage it into the repo
 ```bash
-cp "<source.html>" "~/workspace/phantom-byte-website/<slug>.html"
+cp "<source.html>" "C:/Users/<user>/workspace/phantom-byte-website/<slug>.html"
 ```
 
 ### 2. Wire SEO/GEO into the `<head>`
@@ -103,7 +103,7 @@ page's own visual design, this is metadata only.
   { "@type": "Organization", "@id": "https://phantom-byte.com/#organization",
     "name": "PhantomByte", "url": "https://phantom-byte.com",
     "logo": "https://phantom-byte.com/images/phantombyte-logo.png",
-    "email": "hello@example.com",
+    "email": "hello@phantom-byte.com",
     "founder": { "@type": "Person", "name": "Vinny Barreca" } },
   { "@type": "Service", "@id": "https://phantom-byte.com/<slug>#service",
     "name": "<Service name>", "serviceType": "<short type>",
@@ -133,7 +133,7 @@ orphan:
   <a href="https://phantom-byte.com/about">About</a> &middot;
   <a href="https://phantom-byte.com/tutorials">Tutorials</a> &middot;
   <a href="https://articles.phantom-byte.com/">Articles</a> &middot;
-  <a href="mailto:hello@example.com">hello@example.com</a> &middot;
+  <a href="mailto:hello@phantom-byte.com">hello@phantom-byte.com</a> &middot;
   <a href="https://articles.phantom-byte.com/privacy.html">Privacy</a> &middot;
   <a href="https://articles.phantom-byte.com/terms.html">Terms</a>
 </p>
@@ -153,7 +153,7 @@ fetch('https://phantom-byte-contact-ionos-1091380733401.us-central1.run.app/api/
   fake success without calling fetch when it is filled.
 - The API requires `name` + `email` + (`message` **or** `domain`). A domain-only form is fine.
 - Success message should mention the **confirmation link** (the API sends one). Error fallback must
-  say "Email hello@example.com directly".
+  say "Email hello@phantom-byte.com directly".
 
 ### 4. Update `sitemap.xml` and `llms.txt` (additive)
 Add a `<url>` block to `sitemap.xml` (`lastmod` = today, `changefreq` monthly, `priority` 0.8).
@@ -162,20 +162,20 @@ Add the service to the `Services Offered` section and the `Key Pages` list in `l
 
 ### 5. Run the audit (before deploying)
 ```bash
-python ~/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
-  --file ~/workspace/phantom-byte-website/<slug>.html
+python C:/Users/<user>/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
+  --file C:/Users/<user>/workspace/phantom-byte-website/<slug>.html
 ```
 Fix every FAIL. Then do the interactive browser form test (see §7) on a local server.
 
 ### 6. Deploy
 Site (builds + deploys `phantom-byte`):
 ```bash
-cd ~/workspace/phantom-byte-website
+cd C:/Users/<user>/workspace/phantom-byte-website
 gcloud builds submit --config cloudbuild.yaml .
 ```
 Only if the API needs the confirmation flow (see golden rule 4), deploy it too:
 ```bash
-cd ~/phantom-byte-contact-api
+cd C:/Users/<user>/phantom-byte-contact-api
 gcloud builds submit --tag gcr.io/gen-lang-client-0237860564/phantom-byte-contact-ionos .
 gcloud run deploy phantom-byte-contact-ionos \
   --image gcr.io/gen-lang-client-0237860564/phantom-byte-contact-ionos \
@@ -185,7 +185,7 @@ gcloud run deploy phantom-byte-contact-ionos \
 
 ### 7. Test on the live page (mandatory)
 - Load `https://phantom-byte.com/<slug>` in a browser.
-- Submit with `email = hello@example.com`, real domain, whatever message.
+- Submit with `email = hello@phantom-byte.com`, real domain, whatever message.
 - Confirm the success UI shows the confirmation-link copy and the POST body is correct.
 - Test validation: empty required fields, bad email, and honeypot (no request should fire).
 - Verify GA fired: a `google-analytics.com/g/collect` POST → **204**.
@@ -205,18 +205,18 @@ curl -sI "https://phantom-byte.com/<slug>" | grep -i strict-transport
 ```
 All should pass. Then run the audit against the live URL:
 ```bash
-python ~/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
+python C:/Users/<user>/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
   --url "https://phantom-byte.com/<slug>" --domain https://phantom-byte.com
 ```
 
 ### 9. Indexing
 IndexNow (Bing/Yandex) works immediately; the key file is already live:
 ```bash
-python ~/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
+python C:/Users/<user>/.pi/agent/skills/deploy-offer-page/offer_page_check.py \
   --url "https://phantom-byte.com/<slug>" --submit-indexnow
 ```
 Google: the Indexing API is quota-limited (**200/day, project-wide**) and often exhausted by
-articles. Credentials live in `~/workspace/articles/google-indexing-credentials.json`
+articles. Credentials live in `C:/Users/<user>/workspace/articles/google-indexing-credentials.json`
 (service account `phantom-byte-gsc-reader@…`, no 403 → permission is fine). Google's and Bing's
 `sitemap ping` endpoints are **dead** (404/410), do not rely on them. The page is in the sitemap,
 which Google polls. **Vinny usually submits Google himself**, ask before spending quota.
@@ -233,7 +233,7 @@ else changed. **Flag uncommitted git changes** in both repos (site + API) and of
 - **Don't 404 the addon:** a fresh slug legitimately 404s before deploy; that is the proof it is a
   pure addon, not a replacement.
 - **Google sitemap ping is dead.** IndexNow is the only instant channel besides the Indexing API.
-- **Fake test addresses bounce.** Use `hello@example.com` for the submitter.
+- **Fake test addresses bounce.** Use `hello@phantom-byte.com` for the submitter.
 - **Canonical uses the extensionless URL** (nginx serves both, but pick one canonical).
 - **`llms.txt` is standalone**, never add an `LLMs-txt:` directive to `robots.txt` (Google rejects
   it as a syntax error).

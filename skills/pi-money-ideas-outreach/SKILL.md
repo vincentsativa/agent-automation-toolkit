@@ -16,20 +16,20 @@ description: >-
 Two worlds, one project. Most mistakes here are boundary mistakes: searching the
 Windows side for a WSL file, or the WSL side for a Windows file.
 
-| | Windows (pi runs here) | WSL Ubuntu (user `<linux-user>`) |
+| | Windows (pi runs here) | WSL Ubuntu (user `vincent`) |
 |---|---|---|
 | Pipeline code |, | `~/money_ideas/` |
-| Plans + memory | `~\workspace\memory\` |, |
-| Skills | `~\.pi\agent\skills\` | `~/.hermes/skills/` |
+| Plans + memory | `C:\Users\<user>\workspace\memory\` |, |
+| Skills | `C:\Users\<user>\.pi\agent\skills\` | `~/.hermes/skills/` |
 | Cron |, | `~/.hermes/cron/jobs.json` |
 | Credentials |, | `~/.config/phantombyte/mailer.env` |
 
-Crossing: `\\wsl.localhost\Ubuntu\home/<linux-user>\...` is `~/...`;
-`/mnt~/` is `~\`.
+Crossing: `\\wsl.localhost\Ubuntu\home\vincent\...` is `~/...`;
+`.../<user>/` is `C:\Users\<user>\`.
 
 ## Read these before touching anything
 
-1. **The planning file**, `~\workspace\memory\deliverability-rescue-vps-plan.md`.
+1. **The planning file**, `C:\Users\<user>\workspace\memory\deliverability-rescue-vps-plan.md`.
    The VPS plan, the SES migration, the AWS/EC2 credit, the dashboard, the data
    business, the port-25 conflict, and the funding-gated roadmap. **This is what
    Vinny means by "our planning file".** Update it there; do not scatter plan
@@ -38,10 +38,10 @@ Crossing: `\\wsl.localhost\Ubuntu\home/<linux-user>\...` is `~/...`;
    (103KB) plus its `references/` (28 files: cadence, copy rules, verification,
    state protection, OSM sourcing, venues, partner/referral channel, the pi
    handoff rules). The skill is the authority; a plan summary is not.
-3. **This session's harness only lists `~\.pi\agent\skills\`.** The
+3. **This session's harness only lists `C:\Users\<user>\.pi\agent\skills\`.** The
    project's real skills live under `~/.hermes/skills/` and are NOT
    in the startup list. Go read them; do not conclude they do not exist.
-4. `~\.pi\agent\instructions.md`, hard rules (never leak
+4. `C:\Users\<user>\.pi\agent\instructions.md`, hard rules (never leak
    credentials into a repo; never run `gcloud run domain-mappings`).
 5. **The partner channel** (added 2026-10-08), the white-label fix + referral
    second go-to-market, aimed at web/IT agencies, MSPs, and consultants. The
@@ -122,7 +122,7 @@ WSL. Commit code only, never `state.json` or the `prospects_*.csv` runtime data.
   `auth_rejections.txt` and never suppresses. `outreach.py` refuses a live
   `--send` when the sending domain fails the auth pre-flight
   (`auth_enforcement.preflight_sending_domain()`), unless `--skip-auth-preflight`.
-  Live example 2026-10-05: `user@example.com` refused with 550 5.7.509 after the
+  Live example 2026-10-05: `[REDACTED_EMAIL]` refused with 550 5.7.509 after the
   recipient's own gateway re-injected our message from an IP outside
   `_spf-us.ionos.com` (a forwarding/ARC artifact, still the new failure mode).
 - **An `except Exception: pass` in a path that must work is a bug.** One swallowed
@@ -133,8 +133,8 @@ WSL. Commit code only, never `state.json` or the `prospects_*.csv` runtime data.
   `@example.com` fixtures had reached the real cache before that was added.
 - **Never put a shell variable in a `wsl.exe ... bash -lc '...'` one-liner.**
   `D=$(mktemp -d)` arrives empty and silently drops the flag. Write the script to
-  `/mnt~/<file>` and run
-  `wsl.exe -d Ubuntu -u vincent -- python3 /mnt~/<file>`.
+  `.../<user>/<file>` and run
+  `wsl.exe -d Ubuntu -u vincent -- python3 .../<user>/<file>`.
 - Files WSL executes must have **LF** endings. CRLF fails with a fake syntax error.
 - **imaplib:** `search()` returns *sequence* numbers. `UID STORE`/`UID FETCH` on
   those is a silent no-op, so `EXPUNGE` removes nothing. Use `UID SEARCH` first.
@@ -150,7 +150,7 @@ WSL. Commit code only, never `state.json` or the `prospects_*.csv` runtime data.
 - **Queued mail never re-renders.** A batch already in `Scheduled` keeps the old
   format; changing it means the documented re-stage (back up the folder, empty
   it, roll back `state.json` from `state.json.bak-sched-*`, re-run with `START`).
-- **When told to make a skill, make it here** (`~\.pi\agent\skills\`)
+- **When told to make a skill, make it here** (`C:\Users\<user>\.pi\agent\skills\`)
   or in `~/.hermes/skills/` and say which. Then record the path in
   this file.
 

@@ -46,9 +46,9 @@ Which agent or script produces each of those is listed in
 | Path | Contents |
 | --- | --- |
 | [`scripts/`](scripts) | 110 runnable scripts (Python, Bash, Node), grouped by domain and by the agent that runs them |
-| [`skills/`](skills) | 404 skill definitions, 368 Hermes (267 active, 101 retired), 23 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
+| [`skills/`](skills) | 420 skill definitions, 384 Hermes (273 active, 111 retired), 23 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
-| [`crons/`](crons) | 52 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
+| [`crons/`](crons) | 53 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
 
 Python 3.9+ with the standard library for most of it; `playwright`, `requests`, `scrapling`
@@ -61,7 +61,7 @@ Two harnesses, six agents. **Hermes** (an open-source agent with its own home di
 skills, memories, cron scheduler and Telegram gateway) runs in four places:
 
 - **WSL Hermes** on the Linux dev box (the `frank` mailbox, agent 2). Its own home
-  directory, a 37-job cron table and its own nightly backup.
+  directory, a 38-job cron table and its own nightly backup.
 - **Windows Hermes** on the Windows workstation (the `karma` mailbox, agent 3). The
   Windows-native twin: its own skills, its own 10-job cron table, its own backup.
 - **Fifi**, a separate Hermes profile on the same Windows machine with its own home,
@@ -85,7 +85,7 @@ Three mechanisms do most of the work:
 
 **A scheduler that distinguishes scripts from prompts.** Every job in the four cron tables
 carries a `runner`. A `deterministic-script` job has `no_agent: true`: it runs its script
-and nothing else, so it makes no model call at all. That covers twelve of the thirty-seven
+and nothing else, so it makes no model call at all. That covers twelve of the thirty-eight
 WSL Hermes jobs, including both backups, the verifier prefills, the harvest and refill
 scripts and the post-update health check. An `agent-prompt` job runs its `instructions` in
 a session, and seven of those run a script first that states the verdict in its output, so
@@ -95,7 +95,7 @@ work. The cheap half of every job stays deterministic.
 **Silence as a signal.** Jobs print nothing when there is nothing to say. The cron treats
 empty output as a silent success, so the Telegram channel stays quiet and the one job that
 must always speak (`BRUSH FEFE'S TEETH`) is written to say so explicitly. That convention
-is what makes a 37-job schedule readable instead of a stream of "nothing happened"
+is what makes a 38-job schedule readable instead of a stream of "nothing happened"
 messages.
 
 **Pre-tool-call hooks.** Three scripts in [`scripts/hermes/`](scripts/hermes) run before a
@@ -314,6 +314,8 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `Hermes Update Health Check` | `0 2 * * *` | script |
 | `INSTABOX POOL HARVEST` | `0 20 * * *` | script |
 | `IronPulse 11am` | `0 11 * * *` | agent |
+| `MONEY IDEAS DEEP DIVE (MONDAY)` | `30 18 * * 1` | agent |
+| `MONEY IDEAS REGISTRY REVIEW (FRIDAY)` | `30 18 * * 5` | agent |
 | `MONEY MAKING IDEAS TO USE INSTABOX.SH` | `0 18 * * *` | agent |
 | `Ollama version check AM edition` | `0 9 * * *` | agent |
 | `PARTNER DIRECTORY REFILL` | `0 4,7 * * *` | script |
@@ -323,7 +325,6 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `PINTEREST PERFORMANCE FEEDBACK LOOP` | `30 12 * * 0` | agent |
 | `PRUNE STALE PINTEREST POSTS` | `0 4 * * *` | script |
 | `Pinterest Email Backstop` | `55 17 * * *` | script |
-| `Reminder - Update WSL Hermes Agent (one-time 10:30PM)` | once, 2026-11-20 | agent |
 | `REMINDER ONLY - UPLOAD PRESS RELEASE - MONTHLY` | `1 18 7 * *` | agent |
 | `REPLY LIST FILER` | `15 22 * * *` | agent |
 | `SOCIAL MEDIA QUESTIONS - 5PM` | `50 16 * * *` | agent |
@@ -338,31 +339,31 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `x-algorithm repo update watcher` | `15 8 * * 0,3,6` | agent |
 
 `script` runs with no model attached; `agent` runs the instruction in a session with the
-listed skills preloaded. Two jobs are disabled and kept for reference: `Weekly Agent
-Change Briefs` and a one-time update reminder whose date has passed. The other three
-agents get the same treatment in their own tables; see
+listed skills preloaded. One job is disabled and kept for reference: `Weekly Agent Change
+Briefs`. The other three agents get the same treatment in their own tables; see
 [`crons/README.md`](crons/README.md).
 
 ## Skills, `skills/`
 
-404 skill definitions. A skill is what an agent loads before doing that class of work:
+420 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 267 | Active procedures shared by the four Hermes agents |
-| `hermes-archive-` | 101 | Retired procedures kept as reference rather than deleted |
+| `hermes-` | 273 | Active procedures shared by the four Hermes agents |
+| `hermes-archive-` | 111 | Retired procedures kept as reference rather than deleted |
 | `pi-` | 23 | Pi agent procedures: site deploys, repo maintenance, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
-Largest groups: `mlops` (47) and `content-swarm` (44), the article pipeline from outline
+Largest groups: `mlops` (47) and `content-swarm` (46), the article pipeline from outline
 selection to publication, distribution, keyword research and platform-specific copy;
-`devops` (28), installation, config, backup, desktop app, containers, model routing;
-`research` (20); `productivity` (18); `behavioral` (15), the verification rules the agent
-applies to itself; `creative` (13); `autonomous-ai-agents` (10); `software-development`
-(9), debugging, planning, TDD, code review, subagent workflows; `prospecting` (7).
+`devops` (29), installation, config, backup, desktop app, containers, model routing;
+`research` (23); `productivity` (18); `behavioral` (15), the verification rules the agent
+applies to itself; `hermes` (14), the agent configuring its own install; `creative` (13);
+`autonomous-ai-agents` (10); `software-development` (9), debugging, planning, TDD, code
+review, subagent workflows; `prospecting` (7).
 
 ## Sanitisation
 

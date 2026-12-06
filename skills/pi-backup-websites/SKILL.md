@@ -12,7 +12,7 @@ description: Complete backup of all websites under phantom-byte.com, articles.ph
 | What | Value |
 |---|---|
 | **Repo (GitHub)** | `vincentsativa/pi-agent-backup`, description: "Backup of pi coding agent configs, skills, extensions, and custom packages" |
-| **Local clone** | `~/workspace/pi-agent-backup/` |
+| **Local clone** | `C:/Users/<user>/workspace/pi-agent-backup/` |
 | **Visibility** | PUBLIC |
 | **Structure** | `config/` (models.json, settings.json, trust.json), `extensions/` (browser-tool, context-manager.ts), `npm/`, `skills/` (all skills) |
 
@@ -23,16 +23,16 @@ description: Complete backup of all websites under phantom-byte.com, articles.ph
 - Basically any time the `.pi/agent/` config changes and the user wants a backup
 
 **Source vs repo layout:**
-- Live config lives in `~/.pi/agent/` (has `auth.json`, `github-token.txt`, `models-store.json`, `sessions/` at the root, **NEVER copy these**).
+- Live config lives in `C:/Users/<user>/.pi/agent/` (has `auth.json`, `github-token.txt`, `models-store.json`, `sessions/` at the root, **NEVER copy these**).
 - The repo splits the safe files into `config/`, `extensions/`, `npm/`, `skills/` subfolders.
 - Sync safe files only: skills → `skills/`, extensions source (NO node_modules) → `extensions/`, `models.json`/`settings.json`/`trust.json` → `config/`, `package*.json` → `npm/`.
 
 **Files that must NEVER be pushed (they contain real credentials):**
 - `auth.json`, `github-token.txt`, `test-token.ps1`, `token-*.png`, `models-store.json`, `sessions/`, and `skills/blogwatcher/config/n8n.env` (real `N8N_API_KEY`). The repo `.gitignore` already excludes these, do not `git add -f` them.
 
-**Push workflow (from the local clone `~/workspace/pi-agent-backup/`):**
+**Push workflow (from the local clone `C:/Users/<user>/workspace/pi-agent-backup/`):**
 ```bash
-cd ~/workspace/pi-agent-backup
+cd C:/Users/<user>/workspace/pi-agent-backup
 # 1. Sync the safe files from .pi/agent (cp/rscp skills, extensions minus node_modules, config, npm)
 # 2. Run a real-secret scan first (actual token formats, NOT just documented prefixes):
 grep -rnE 'ghp_[a-zA-Z0-9]{20,}|gho_[a-zA-Z0-9]{20,}|github_pat_[a-zA-Z0-9_]{20,}|sk_live_[a-zA-Z0-9]{16,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY' --include='*' . --exclude-dir=.git
@@ -45,7 +45,7 @@ git push origin main
 > ⚠️ **KNOWN FALSE POSITIVE:** `skills/backup-websites/SKILL.md` legitimately *documents* the secret-detection patterns (`ghp_`, `sk_live_`, etc.) as grep examples. The pre-commit hook will flag it. Verify it's just the documented prefixes (no real 20+ char tokens), if so, commit with `git commit --no-verify`. Do NOT weaken the hook for this.
 
 > ⚠️ The pre-commit secret-scan hook (from `prevent-secret-leak` skill) must be installed in this repo. If it's missing, copy it:
-> `cp ~/.pi/agent/scripts/prevent-secret-leak.sh .git/hooks/pre-commit`
+> `cp C:/Users/<user>/.pi/agent/scripts/prevent-secret-leak.sh .git/hooks/pre-commit`
 
 ---
 
@@ -55,39 +55,39 @@ git push origin main
 
 | Site / App | Local Path | GitHub Repo | Visibility |
 |---|---|---|---|
-| Main website | `~/workspace/phantom-byte-website/` | `vincentsativa/phantom-byte-website` | PUBLIC (hosts live site) |
-| Landing page (Cloud Run) | `~/workspace/landing-page/` | `vincentsativa/phantom-byte-landing-page` | PUBLIC (hosts live site) |
-| Contact form API | `~/phantom-byte-contact-api/` | `vincentsativa/phantom-byte-contact-api` | **PRIVATE** (contains SMTP credentials) |
-| Funnel pages (primary) | `~/workspace/funnel-pages/` | `vincentsativa/phantom-byte-funnels` | **PRIVATE** (internal) |
-| Funnel pages (ready) | `~/workspace/funnels-ready/` | `vincentsativa/phantom-byte-funnels-ready` | **PRIVATE** (internal) |
-| AI app | `~/phantom-ai/` | `vincentsativa/phantom-ai` | **PRIVATE** (internal) |
+| Main website | `C:/Users/<user>/workspace/phantom-byte-website/` | `vincentsativa/phantom-byte-website` | PUBLIC (hosts live site) |
+| Landing page (Cloud Run) | `C:/Users/<user>/workspace/landing-page/` | `vincentsativa/phantom-byte-landing-page` | PUBLIC (hosts live site) |
+| Contact form API | `C:/Users/<user>/phantom-byte-contact-api/` | `vincentsativa/phantom-byte-contact-api` | **PRIVATE** (contains SMTP credentials) |
+| Funnel pages (primary) | `C:/Users/<user>/workspace/funnel-pages/` | `vincentsativa/phantom-byte-funnels` | **PRIVATE** (internal) |
+| Funnel pages (ready) | `C:/Users/<user>/workspace/funnels-ready/` | `vincentsativa/phantom-byte-funnels-ready` | **PRIVATE** (internal) |
+| AI app | `C:/Users/<user>/phantom-ai/` | `vincentsativa/phantom-ai` | **PRIVATE** (internal) |
 
 ### Domain: `articles.phantom-byte.com`
 
 | Site / App | Local Path | GitHub Repo | Visibility |
 |---|---|---|---|
-| Deployed HTML site | `~/workspace/articles/` | `vincentsativa/articles-phantom-byte` | PUBLIC (hosts live site) |
-| Astro source code | `~/workspace/articles-site/` | `vincentsativa/articles-site-source` | **PRIVATE** (source code) |
+| Deployed HTML site | `C:/Users/<user>/workspace/articles/` | `vincentsativa/articles-phantom-byte` | PUBLIC (hosts live site) |
+| Astro source code | `C:/Users/<user>/workspace/articles-site/` | `vincentsativa/articles-site-source` | **PRIVATE** (source code) |
 
 ### Domain: `vincent-sativa.com`
 
 | Site / App | Local Path | GitHub Repo |
 |---|---|---|
-| Personal website | `~/workspace/vincent-sativa-website/` | `vincentsativa/vincent-sativa-website` | PUBLIC (hosts live site) |
+| Personal website | `C:/Users/<user>/workspace/vincent-sativa-website/` | `vincentsativa/vincent-sativa-website` | PUBLIC (hosts live site) |
 
 ### Backup Archives (not pushed to GitHub)
 
 | Archive | Path | Contents |
 |---|---|---|
-| Old ZIP backups | `~/workspace/website-backups/` | Full site ZIPs from Mar 2026 |
-| Old articles backup | `~/phantom-byte-backup/` | Old backup ZIP + extracted `websites/` dir (from Apr 2026) |
+| Old ZIP backups | `C:/Users/<user>/workspace/website-backups/` | Full site ZIPs from Mar 2026 |
+| Old articles backup | `C:/Users/<user>/phantom-byte-backup/` | Old backup ZIP + extracted `websites/` dir (from Apr 2026) |
 
 ---
 
 ## Prerequisites
 
-- GitHub credentials are stored in `~/.git-credentials`
-- Git is configured with user: `vincentsativa`, email: `user@example.com`
+- GitHub credentials are stored in `C:/Users/<user>/.git-credentials`
+- Git is configured with user: `vincentsativa`, email: `[REDACTED_EMAIL]`
 - GitHub API token works for `vincentsativa` account
 
 ## Repo Existence Check
@@ -281,5 +281,5 @@ Key Cloud Run services:
 ### Credentials
 
 - GitHub user: `vincentsativa`
-- GitHub token stored in `~/.git-credentials`
-- Git configured in `~/.gitconfig`
+- GitHub token stored in `C:/Users/<user>/.git-credentials`
+- Git configured in `C:/Users/<user>/.gitconfig`

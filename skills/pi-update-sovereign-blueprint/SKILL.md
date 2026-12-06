@@ -10,7 +10,7 @@ description: Replaces the Sovereign AI Stack Blueprint PDF (lead magnet for emai
 Replaces the `The-Sovereign-AI-Stack-Blueprint.pdf` file served at `https://vincentsativa.com/assets/The-Sovereign-AI-Stack-Blueprint.pdf`. This is the lead magnet offered for email signups, pricing, hardware recommendations, and stack components change over time, so this PDF gets updated periodically.
 
 **Domain:** vincentsativa.com (GitHub Pages)
-**Repo:** `~\workspace\funnel-pages\` (remote: `vincentsativa/phantom-byte-funnels`)
+**Repo:** `C:\Users\<user>\workspace\funnel-pages\` (remote: `vincentsativa/phantom-byte-funnels`)
 **PDF path in repo:** `assets/The-Sovereign-AI-Stack-Blueprint.pdf`
 **Live URL:** `https://vincentsativa.com/assets/The-Sovereign-AI-Stack-Blueprint.pdf`
 
@@ -24,13 +24,13 @@ Ask the user for the path to the new PDF. It's typically on their Desktop or One
 
 ```bash
 cp "/path/to/new/sovereign_blueprint.pdf" \
-    "~/workspace/funnel-pages/assets/The-Sovereign-AI-Stack-Blueprint.pdf"
+    "/c/Users/<USER>/workspace/funnel-pages/assets/The-Sovereign-AI-Stack-Blueprint.pdf"
 ```
 
 ### Step 3: Verify the Copy
 
 ```bash
-ls -la ~/workspace/funnel-pages/assets/The-Sovereign-AI-Stack-Blueprint.pdf
+ls -la /c/Users/<USER>/workspace/funnel-pages/assets/The-Sovereign-AI-Stack-Blueprint.pdf
 ```
 
 Confirm the file size matches the source.
@@ -38,7 +38,7 @@ Confirm the file size matches the source.
 ### Step 4: Commit & Push
 
 ```bash
-cd ~/workspace/funnel-pages
+cd /c/Users/<USER>/workspace/funnel-pages
 git add assets/The-Sovereign-AI-Stack-Blueprint.pdf
 git commit -m "feat: update Sovereign AI Stack Blueprint PDF"
 git push

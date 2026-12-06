@@ -56,6 +56,7 @@ Concretely, the report overrides this skill's generic defaults for:
 **VINNY'S OVERRIDING RULE (Sep 2026): Do NOT add links for fun. Do NOT add blockquotes. Do NOT touch the design. Only add an inline link where the keyword report / backlink research explicitly specifies it, or where Vinny's own prose directly names a source or a prior note.** This is a constraint, not a checklist to fill. Fewer correct links beat padding. The items below explain HOW to link when you DO link, they are not quotas.
 
 ### 1. External source links (ONLY what the keyword report says)
+- **LINK CAP (2026-11-24, Vinny's rule): no more than 8 outbound links per article.** The 8 counts source citations and internal links to Vinny's own articles together. It does NOT include Buy Me a Coffee or any link inside the required creative the skill already mandates (coffee CTA, tutorials CTA). Within the 8, some links must point at Vinny's own articles and some at primary sources; 8 source links and none of his is a failed build. No link may be forced: only link where the prose genuinely supports it.
 - **VINNY'S DIRECTIVE (Sep 2026): Do NOT add links "for fun."** Only link to sources the **keyword report / backlink research explicitly specifies**, or a primary source Vinny's prose directly names. Never pad to hit a number. If the research names a specific URL, link that exact URL. Fewer, correct links beat padding.
 - Link OUTWARD to **primary sources**: official announcement pages, papers, official documentation, vendor docs, arXiv, standards bodies. NOT blogs/aggregators when a primary source exists.
 - Use **descriptive anchor text** (e.g. "the official Anthropic announcement"), never bare URLs or "click here".
@@ -104,7 +105,7 @@ As of June 27, 2026, **every article on articles.phantom-byte.com uses the V1 "c
 
 **The new template file is:**
 ```
-~/workspace/articles/article-template-new.html
+C:/Users/<user>/workspace/articles/article-template-new.html
 ```
 
 It contains `{{PLACEHOLDERS}}` you fill in. It already bakes in: the ghost favicon, Google Analytics (`G-PDQCZE09E4`), FCM web-push (`scripts/web-push-client.js`), `styles/main.css` + `styles/article.css`, the full inline V1 console CSS, the sticky **rail** (operator card + Contents/Archive tabs + archive list + Constellation CTA), the **ticker**, the new **header**, the new **footer**, the **Constellation** section (5 nodes), and all the rail/tab/scrollspy/push-relocate scripts.
@@ -161,9 +162,9 @@ From the content, extract:
 
 ```powershell
 $articleNum = "<N>"
-Copy-Item "<main_image_path>" -Destination "~/workspace/articles/images/article-$articleNum-main.jpg" -Force
+Copy-Item "<main_image_path>" -Destination "C:/Users/<user>/workspace/articles/images/article-$articleNum-main.jpg" -Force
 # Inside image (if provided)
-Copy-Item "<inside_image_path>" -Destination "~/workspace/articles/images/article-$articleNum-inside.jpg" -Force
+Copy-Item "<inside_image_path>" -Destination "C:/Users/<user>/workspace/articles/images/article-$articleNum-inside.jpg" -Force
 ```
 
 **Author photo is already in place at `images/author-vinny-new.jpg`, do NOT overwrite it.** The template references it in the rail operator card.
@@ -179,6 +180,7 @@ Build a single `<div class="article-body"> … </div>` containing, in this order
    - **Inside image** (if provided): `<figure class="article-image article-image-right"><img src="images/article-N-inside.jpg" alt="…"><figcaption>…</figcaption></figure>` (floats right, max 320px, same as all articles). Use `article-image-right` for right-float, plain `article-image` for full-width.
    - **Inside image placement + alt/figcaption, USE VISION:** look at the actual image and place it adjacent to the section its content matches (e.g. an image showing a GPU rack goes next to the GPU-utilization section). Write `alt` and `<figcaption>` from what is visibly IN the image only, describe, never invent article claims. This is formatting, not authoring. **Content match alone is NOT enough, placement must also satisfy the INSIDE-IMAGE PLACEMENT CHECK in Step 7: top of a section, fully wrapped by tall text below it, 1–2 line caption. Never the last element before the next `<h2>`.**
    - **Inject `id="sec-K"` on every `<h2>`** in order (K=1,2,3…). These ids are what the TOC links to.
+   - **Tables, MOBILE-SAFE RULE (mandatory):** every `<td>` carries a `data-label` equal to its column's `<th>` text, e.g. `<td data-label="Core finding">40.1% success</td>`. On phones `article.css` turns each row into a card and prints that label above the cell (`.article-body table:has(td[data-label])`); a bare `<td>` renders an unlabelled stacked row. Keep the `<thead>`, it is hidden visually on mobile but stays for screen readers. Do NOT add inline styles, wrapper divs or a scroll container to a table.
    - **Code blocks, MOBILE-SAFE RULE (mandatory):** always render as `<pre><code class="language-python">…</code></pre>`. NEVER put an inline `style=` on `<pre>` or `<code>`. The stylesheet `styles/article.css` is the single source of truth for code-block wrapping, it sets `white-space: pre-wrap` + `overflow-wrap: anywhere` on `.article-body pre code` and `min-width: 0` on `.console > *`, so long identifiers / import paths / URLs wrap instead of blowing out the CSS grid and breaking mobile scrolling. Inline styles bypass these rules and reintroduce the mobile scroll bug (see the `semantic-cache-revolution-llm-api-costs.html` incident). The ONLY exception is an ASCII-art / box-drawing diagram that must NOT wrap: render it as `<pre style="overflow-x: auto; white-space: pre;">…</pre>` (no `<code>` child) so it scrolls horizontally inside the viewport-confined box, the grid guard keeps it from breaking the page.
 3. **Email signup** block (see §STANDARD BLOCKS below)
 4. **Buy Me a Coffee CTA** block
@@ -235,7 +237,7 @@ Read `article-template-new.html`, then replace each `{{PLACEHOLDER}}`:
 
 **THEN VERIFY THE `.article-body` WRAPPER (MANDATORY, prevents the "looks like trash" bug).** This is the single most common build failure. The built file MUST contain exactly **ONE** `<div class="article-body">` that opens immediately after the top ad slot (`ad-slot-article-top`) and closes immediately before the bottom ad slot (`ad-slot-article-bottom`), wrapping the lead paragraph, ALL sections, and ALL standard blocks. If this wrapper is missing, NO body typography applies (`.article-body p` margins, `.article-body h2` `//` prefix + green border, `.article-body a` green links, `.article-body strong` white, `.article-body li` arrows) and the article renders as unstyled flat "trash." Run:
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 grep -c '<div class="article-body">' {slug}.html          # MUST be 1
 python -c "print(open('{slug}.html',encoding='utf-8').read().count('<div')-open('{slug}.html',encoding='utf-8').read().count('</div'))"   # MUST be 0 (balanced)
 ```
@@ -243,7 +245,7 @@ Confirm the `<div class="article-body">` appears right after the `<!-- CTA Slot 
 
 **INSIDE-IMAGE CLASS CHECK (MANDATORY, prevents the "image not wrapped on desktop" bug).** The inside article image MUST use `class="article-image article-image-right"` (floats right, max 320px on desktop, stacks full-width only at ≤680px). A bare `<figure class="article-image">` renders full-width and is WRONG, this is the regression that happened on the sovereign-compute article and got flagged by Vinny. Run:
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 grep -c '<figure class="article-image article-image-right">' {slug}.html   # MUST be 1 (your inside image)
 grep -c '<figure class="article-image">' {slug}.html                        # MUST be 0 (no bare full-width figure)
 ```
@@ -269,7 +271,7 @@ Use this order:
 
 **Verify placement visually before presenting** (mandatory, the class/height greps cannot catch an orphan):
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 # loading="lazy" does NOT fire in a headless full-page screenshot, so the figure renders as an EMPTY BOX.
 # Make a throwaway copy with lazy stripped, screenshot it, and eyeball the wrap:
 python -c "s=open('{slug}.html',encoding='utf-8').read();open('_tmp.html','w',encoding='utf-8').write(s.replace('loading=\"lazy\">','>'))"
@@ -298,7 +300,7 @@ Scan ALL article body text for improper punctuation and fix:
 
 ### Step 9: Save for Review
 
-Save to: `~/workspace/articles/{slug}.html`
+Save to: `C:/Users/<user>/workspace/articles/{slug}.html`
 
 ### Step 10: Update the Archive List in the Template (housekeeping)
 
@@ -309,7 +311,7 @@ The rail's "Archive" tab shows a static recent-notes list. After publishing arti
 ```
 ✅ Article built locally (NEW V1 design)
 
-**File:** ~/workspace/articles/{slug}.html
+**File:** C:/Users/<user>/workspace/articles/{slug}.html
 **Images:** article-N-main.jpg (+ article-N-inside.jpg if provided)
 **SEO:** meta + OG + Twitter + TechArticle JSON-LD (+ FAQ JSON-LD if FAQ) + canonical
 **Internals:** GA G-PDQCZE09E4, FCM web-push, email-signup, share-buttons, new footer, constellation, rail+TOC+archive, all intact.
@@ -427,7 +429,7 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 | **Title under 60 chars** | For the `<title>` tag (SERP truncation) |
 | **Description 120–160 chars** | For meta description |
 | **Footer is the NEW footer** | Already baked into the template (Network column: PhantomByte Services, Tutorials, Sovereign AI Blueprint, Vincent Sativa; Articles column; Social column; Buy Me a Coffee). Do NOT revert to the old `site-footer` with `../../index.html` Home link. |
-| **Outbound links (ONLY approved)** | Link outward ONLY to sources the keyword report/backlink research specifies or Vinny's prose directly names, descriptive anchor text, inline where the claim is made, `target="_blank" rel="noopener"`. **Never pad to hit a count.** See §NEW LINKING & CONTENT POLICY. |
+| **Outbound links (ONLY approved)** | Link outward ONLY to sources the keyword report/backlink research specifies or Vinny's prose directly names, descriptive anchor text, inline where the claim is made, `target="_blank" rel="noopener"`. **Never pad to hit a count.** **Link cap: no more than 8 outbound links per article, counting source citations plus internal article links; excludes Buy Me a Coffee and the creative blocks that must be there; the 8 must include some of Vinny's articles and some primary sources; none forced.** See §NEW LINKING & CONTENT POLICY. |
 | **Internal links to PhantomByte articles (ONLY referenced)** | Add internal links ONLY where Vinny's prose explicitly names a prior article (e.g. "PhantomByte #124, 'Your Agent's Harness Is Your Real Model'") or the keyword report names a slug, wrap the title in `<a href="<slug>.html">`. **Never sprinkle additional links to pad a count.** Check `articles-data.js` / `images/` for real slugs. See §NEW LINKING & CONTENT POLICY. |
 | **⛔ NEVER FABRICATE SECTIONS (HARD RULE)** | This is VINNY'S work, not yours. NEVER add, invent, or create any section, paragraph, heading, or sentence that is not in the article source text. If the source has no "Connection to Prior PhantomByte Notes" section, DO NOT create one. If the source has no FAQ, DO NOT add FAQ. If the source has no Related Articles, DO NOT add them. You format what Vinny wrote. You do NOT write new content for him. Any deviation must be explicitly approved by Vinny first. |
 | **⛔ NEVER add a SOURCES / References section (HARDEST RULE)** | NEVER append a "SOURCES", "References", "Citations", or "Bibliography" section. It is never Vinny's content. Do not create one even when the article mentions papers/reports inline. Do not fabricate arXiv IDs, paper titles, or news story references. This has been reported repeatedly. When in doubt, add nothing. **External source links go INLINE (per the new policy), never collected into a list at the end.** |
@@ -441,8 +443,10 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 | **Related articles** | Do NOT add a "Related Articles" section unless explicitly asked |
 | **Build locally first** | Always show user before deploying |
 | **Keep main.css + article.css** | The template loads them, they style the article body content. Do not remove. |
+| **Tables mobile-safe** | Every `<td>` must carry `data-label="<column header>"` so `article.css` stacks each row into a labelled card at ≤600px. No inline styles, no scroll wrappers on tables. |
 | **Code blocks mobile-safe** | Always `<pre><code class="language-x">…</code></pre>`. NEVER inline `style=` on `<pre>`/`<code>` (except ASCII-art diagrams: `<pre style="overflow-x:auto;white-space:pre">`). Inline styles bypass `article.css` and reintroduce the mobile horizontal-scroll blowout bug. |
-| **Mobile scroll guard (MANDATORY)** | The inline V1 console CSS in `article-template-new.html` now has `overflow-x:hidden` on BOTH `html` AND `.wrap`. This is the two-layer mobile scroll fix: `html{overflow-x:hidden}` prevents iOS Safari from allowing horizontal page scroll, and `.wrap{overflow-x:hidden}` catches any overflowing child content. **NEVER remove these.** If you add a new wrapper or container, give it `overflow-x:hidden` too. The `body{overflow-x:hidden}` alone is NOT sufficient on mobile browsers. |
+| **Mobile scroll guard (MANDATORY)** | The inline V1 console CSS in `article-template-new.html` has `overflow-x:hidden` on BOTH `html` AND `.wrap`. This is the two-layer mobile scroll fix: `html{overflow-x:hidden}` prevents iOS Safari from allowing horizontal page scroll, and `.wrap{overflow-x:hidden}` catches any overflowing child content. **NEVER remove these.** If you add a new wrapper or container, give it `overflow-x:hidden` too. The `body{overflow-x:hidden}` alone is NOT sufficient on mobile browsers. **Do NOT delete the `@media(min-width:1024px){html{overflow-x:visible}.wrap{overflow-x:visible}}` override that follows it:** any `overflow-x` other than `visible` on `html`/`.wrap` makes them scroll containers and silently kills `position:sticky`, which is what makes the article rail float beside the copy on desktop. Below 1024px the guard is untouched. |
+| **Rail sidebar, dropdowns, never tabs (Nov 2026, Vinny approved)** | The `/workspace/articles/article-template-new.html` rail keeps `position:sticky` + a desktop density block so the whole sidebar fits with no inner scrollbar, and the Contents/Archive panel is TWO collapsible `.acc-head` buttons (`#accContents` / `#accArchive`, `aria-expanded`, both `hidden` by default, one open at a time) over `.acc-panel` bodies. **NEVER reintroduce the old `.rt-tabs` / `.rt-tab` tab strip or the `.rt-panel` wrapper**, grep the output for `rt-tab` and `acc-head` (expect 2). On desktop the archive dropdown shows 5 single-line items (`#panel-archive .arch-item:nth-child(n+6){display:none}`) plus "Browse full archive"; all archive links stay in the DOM. Constellation CTA order is fixed: Articles Home, Author, Tip the ghost, Tutorials, Services. The header **Author** nav link points to `https://phantom-byte.com/about.html`. |
 
 ## SEO REQUIREMENTS (EVERY ARTICLE)
 
@@ -463,15 +467,15 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 
 | Path | Purpose |
 |------|---------|
-| `~/workspace/articles/article-template-new.html` | **THE template** (fill placeholders) |
-| `~/workspace/articles/{slug}.html` | Output article |
-| `~/workspace/articles/images/article-N-main.jpg` | Featured image |
-| `~/workspace/articles/images/article-N-inside.jpg` | Inside image |
-| `~/workspace/articles/images/author-vinny-new.jpg` | Author photo (in template, don't touch) |
-| `~/workspace/articles/styles/main.css` + `styles/article.css` | Body content styling (loaded by template) |
-| `~/workspace/articles/scripts/` | web-push-client.js, email-signup.js, ad-manager.js, share-buttons.js (loaded by template) |
-| `~/workspace/articles/convert-to-new-design.py` | Bulk legacy converter (already run June 27 2026, do NOT re-run; it's idempotent but unnecessary) |
-| `~/workspace/articles/seo-maintenance.py` | SEO generator (run during deploy via publish-article) |
+| `C:/Users/<user>/workspace/articles/article-template-new.html` | **THE template** (fill placeholders) |
+| `C:/Users/<user>/workspace/articles/{slug}.html` | Output article |
+| `C:/Users/<user>/workspace/articles/images/article-N-main.jpg` | Featured image |
+| `C:/Users/<user>/workspace/articles/images/article-N-inside.jpg` | Inside image |
+| `C:/Users/<user>/workspace/articles/images/author-vinny-new.jpg` | Author photo (in template, don't touch) |
+| `C:/Users/<user>/workspace/articles/styles/main.css` + `styles/article.css` | Body content styling (loaded by template) |
+| `C:/Users/<user>/workspace/articles/scripts/` | web-push-client.js, email-signup.js, ad-manager.js, share-buttons.js (loaded by template) |
+| `C:/Users/<user>/workspace/articles/convert-to-new-design.py` | Bulk legacy converter (already run June 27 2026, do NOT re-run; it's idempotent but unnecessary) |
+| `C:/Users/<user>/workspace/articles/seo-maintenance.py` | SEO generator (run during deploy via publish-article) |
 
 ## TOOLING NOTES
 
@@ -482,7 +486,7 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 
 ## BACKUP / ROLLBACK
 
-- Pre-redesign backup of every article HTML: `~/workspace/articles/backups/pre-redesign-2026-06-27/`
+- Pre-redesign backup of every article HTML: `C:/Users/<user>/workspace/articles/backups/pre-redesign-2026-06-27/`
 - Git backup branch: `backup/pre-redesign-2026-06-27` (the live state before the redesign)
 - To roll back one file: `cp backups/pre-redesign-2026-06-27/<slug>.html <slug>.html`
 - To roll back everything: `git checkout backup/pre-redesign-2026-06-27 -- *.html` then redeploy

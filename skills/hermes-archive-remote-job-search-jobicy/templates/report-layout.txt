@@ -1,0 +1,51 @@
+REMOTE JOBS FINDER REPORT
+<MONTH DD, YYYY>
+
+SOURCE
+
+    Live listings pulled from <boards and counts>, filtered against the resume
+    parameters, then each finalist checked on the employer's own system:
+    Greenhouse's board API, Ashby's posting API and the companies' career
+    pages. <Note any source that could not be scraped and what was used instead.>
+
+    Ten live roles, five full-time and five part-time or contract. Every entry
+    carries its own apply link; all links checked today.
+
+
+===============================================================
+TIER 2 - FULL-TIME, VERIFIED LIVE, $90K+
+===============================================================
+
+1. <Title> | <Company>
+   <$low - $high, quoted verbatim> | <location, quoted from the employer ATS>
+   Verified live <when> on <Company>'s <Greenhouse> board (job <id>,
+   updated <date>). <One line on why the role fits the resume.>
+
+   APPLY: <direct employer apply URL, HTTP 200>
+
+
+===============================================================
+TIER 1 - PART-TIME / 1099
+===============================================================
+
+1. <Title> | <Company>
+   <$/hr or /task or /mo, currency as listed> | <region as the employer
+   states it>, <freelance or contract>
+   Verified live <when> on <employer endpoint>. <One line on the work.>
+   <Closing date if shown.>
+
+   APPLY: <direct apply URL, HTTP 200>
+
+
+===============================================================
+KILLED DURING VERIFICATION
+===============================================================
+
+- <Company>, <Title> ($range): live and well paid, but <hybrid in X>.
+  Killed on the remote requirement, not on the money.
+
+- <Company>, <Title>: live and remote, but no published range, so the pay
+  floor could not be confirmed.
+
+- <Company>, <Title>: aggregator-only. <Employer page is JS-rendered and
+  returned no job page>, so employer-side status stays unconfirmed.

@@ -298,6 +298,46 @@
     "instructions": null
   },
   {
+    "name": "MONEY IDEAS DEEP DIVE (MONDAY)",
+    "schedule": {
+      "kind": "cron",
+      "expr": "30 18 * * 1",
+      "display": "every monday at 6:30pm"
+    },
+    "schedule_display": "every monday at 6:30pm",
+    "enabled": true,
+    "runner": "agent-prompt",
+    "no_agent": false,
+    "script": null,
+    "model": "deepseek-v4.1-flash:1017",
+    "provider": "ollama-com",
+    "skills": [
+      "email-sender"
+    ],
+    "deliver": "telegram",
+    "instructions": null
+  },
+  {
+    "name": "MONEY IDEAS REGISTRY REVIEW (FRIDAY)",
+    "schedule": {
+      "kind": "cron",
+      "expr": "30 18 * * 5",
+      "display": "every friday at 6:30pm"
+    },
+    "schedule_display": "every friday at 6:30pm",
+    "enabled": true,
+    "runner": "agent-prompt",
+    "no_agent": false,
+    "script": null,
+    "model": "deepseek-v4.1-flash:1017",
+    "provider": "ollama-com",
+    "skills": [
+      "email-sender"
+    ],
+    "deliver": "telegram",
+    "instructions": null
+  },
+  {
     "name": "MONEY MAKING IDEAS TO USE INSTABOX.SH",
     "schedule": {
       "kind": "cron",
@@ -309,7 +349,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "inkling-2-small",
+    "model": "deepseek-v4.1-flash:1017",
     "provider": "ollama-com",
     "skills": [
       "email-sender"
@@ -423,7 +463,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "glm-5.3",
+    "model": "deepseek-v4.1-flash:1017",
     "provider": "ollama-com",
     "skills": [
       "email-sender",
@@ -467,24 +507,6 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "pinterest_prune.py",
-    "model": "mimo-v2.6-flash",
-    "provider": "ollama-com",
-    "skills": [],
-    "deliver": "telegram",
-    "instructions": null
-  },
-  {
-    "name": "Reminder - Update WSL Hermes Agent (one-time 10:30PM)",
-    "schedule": {
-      "kind": "once",
-      "run_at": "2026-11-20T22:30:00-05:00",
-      "display": "once at 2026-11-20 22:30"
-    },
-    "schedule_display": "once at 2026-11-20 22:30",
-    "enabled": false,
-    "runner": "agent-prompt",
-    "no_agent": false,
-    "script": null,
     "model": "mimo-v2.6-flash",
     "provider": "ollama-com",
     "skills": [],
@@ -578,7 +600,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "inkling-2-small",
+    "model": "glm-5.4",
     "provider": "ollama-com",
     "skills": [
       "phantombyte-daily-outlines",

@@ -1,6 +1,6 @@
 ---
 name: update-wsl-hermes
-description: Update the Hermes agent that lives INSIDE WSL Ubuntu (user `<linux-user>`), NOT the Windows install. Use when the user says "update my WSL hermes agent", "update hermes", "update the WSL agent", or anything about updating the Hermes agent in WSL. Runs the full update to completion, snapshots local edits first, and truthfully reports whether upstream has new commits.
+description: Update the Hermes agent that lives INSIDE WSL Ubuntu (user `vincent`), NOT the Windows install. Use when the user says "update my WSL hermes agent", "update hermes", "update the WSL agent", or anything about updating the Hermes agent in WSL. Runs the full update to completion, snapshots local edits first, and truthfully reports whether upstream has new commits.
 ---
 
 # Update WSL Hermes Agent
@@ -9,9 +9,9 @@ description: Update the Hermes agent that lives INSIDE WSL Ubuntu (user `<linux-
 
 | | WSL (THE ONE THIS SKILL UPDATES) | Windows (DO NOT touch for WSL task) |
 |---|---|---|
-| **Who runs it** | user `<linux-user>` inside WSL Ubuntu | user `<windows-user>` on Windows |
-| **Agent home** | `~/.hermes` | `~\AppData\Local\hermes` |
-| **Source repo** | `~/.hermes/hermes-agent` | `~\AppData\Local\hermes\hermes-agent` |
+| **Who runs it** | user `vincent` inside WSL Ubuntu | user `<USER>` on Windows |
+| **Agent home** | `~/.hermes` | `C:\Users\<user>\AppData\Local\hermes` |
+| **Source repo** | `~/.hermes/hermes-agent` | `C:\Users\<user>\AppData\Local\hermes\hermes-agent` |
 | **Exe / entry** | `~/.local/bin/hermes` (venv: `hermes-agent/venv/bin/python`) | `hermes-agent\venv\Scripts\hermes.exe` |
 | **Services** | systemd user: `hermes-gateway`, `hermes-browser` | Scheduled Task `Hermes_Gateway` |
 | **Config** | `~/.hermes/config.yaml` | `AppData\Local\hermes\config.yaml` |
@@ -28,7 +28,7 @@ wsl.exe -d Ubuntu -- bash -lc '...'
 
 ## Overview
 
-1. Confirm which install (must be WSL/Ubuntu/`<linux-user>`).
+1. Confirm which install (must be WSL/Ubuntu/`vincent`).
 2. Check `hermes version` and whether upstream is actually ahead.
 3. Snapshot uncommitted local edits before updating (safety).
 4. Run `hermes update --yes --gateway` to completion (exit 0).
@@ -48,7 +48,7 @@ ls -la ~ | grep -i herm
 '
 ```
 
-Expected: user `<linux-user>`, home `~`, install `~/.hermes/hermes-agent`.
+Expected: user `vincent`, home `~`, install `~/.hermes/hermes-agent`.
 
 ## 2. Check version + whether an update exists
 

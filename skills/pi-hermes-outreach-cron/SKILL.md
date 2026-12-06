@@ -3,7 +3,7 @@ name: hermes-outreach-cron
 description: >-
   Find, read, and change Vinny's cold-outreach email sending schedule. The
   sender is NOT in the Windows pi workspace and NOT a system crontab, it is the
-  WSL Hermes agent's own cron (`~/.hermes`, user `<linux-user>`, jobs in
+  WSL Hermes agent's own cron (`~/.hermes`, user `vincent`, jobs in
   `~/.hermes/cron/jobs.json`). Use when Vinny says "change the 5am/7am cron",
   "the emails didn't send", "why are they scheduled for tomorrow", "make it send
   Monday-Friday / no weekends", "set the outreach time to 9pm/11pm", "stage N
@@ -31,14 +31,14 @@ this. It lives here:
 
 | Thing | Value |
 |---|---|
-| Hermes home | `~/.hermes` (user `<linux-user>`) |
+| Hermes home | `~/.hermes` (user `vincent`) |
 | Jobs file | `~/.hermes/cron/jobs.json` |
 | Cron CLI | `~/.local/bin/hermes cron {list,edit,run,runs,pause,resume}` |
 | Job scripts | `~/.hermes/scripts/*.sh` |
 | Workdir | `~/money_ideas` |
 | Version control | `github.com/vincentsativa/money_ideas`, **private**, branch `main`. Pushed from WSL via the stored git credential (the `gh` PAT is scoped and 404s on this repo; use `git push`). |
 | Credentials | `~/.config/phantombyte/mailer.env` (SMTP pass + postal address) |
-| Mailbox | `hello@example.com` (imap.ionos.com:993) |
+| Mailbox | `hello@phantom-byte.com` (imap.ionos.com:993) |
 | Queued mail | IONOS `Scheduled` folder (send time in `X-OX-Date-To-Send`) |
 
 ## The seven jobs
@@ -164,7 +164,7 @@ eligible partner addresses **19 -> 22**; nothing sent.
 ## Channel re-prioritisation, 2026-10-11 (Vinny), read before changing any rate
 
 **Buyer 100 -> 30/day. Agency 30 -> 50/day.** The evidence: the first real human
-reply in the mailbox arrived on the **agency** pitch (`user@example.com`,
+reply in the mailbox arrived on the **agency** pitch (`[REDACTED_EMAIL]`,
 Oct 11, "Re: A white-label email security fix for your agency") against roughly
 700 buyer sends and zero replies. 43 agencies had been mailed, so that is a 2.3%
 reply rate on the partner channel versus 0% on the buyer channel.
@@ -174,7 +174,7 @@ channel outright was better. It is not, for three reasons:
 
 1. It costs nothing to keep running at 30/day, same cron, same scripts, no
    attention. A pause saves no labour.
-2. It keeps `hello@example.com` sending every weekday, which is the
+2. It keeps `hello@phantom-byte.com` sending every weekday, which is the
    reputation the agency channel needs to stay warm. A silent domain is worse
    than a quiet one.
 3. The buyer pool is the raw material the partner list is filtered out of: it
@@ -232,13 +232,13 @@ spent it. Nothing runs the weekend, so nothing is queued for a weekend send.
   otherwise be thrown away, and a weekday run that re-verified the same
   addresses would spend them twice. Its stdout is delivered verbatim, so no model
   is involved and there is nothing to hallucinate.
-- **WEEKDAY VERIFIER PREFILL (10am Mon-Fri, `--no-agent`, added 2026-10-08)**, 
+- **WEEKDAY VERIFIER PREFILL (10am Mon-Fri, `--no-agent`, added 2026-10-08)** -
   the same idea for weekdays: spend the day's free verifier credits on the pool
   at 10am (after the 09:00 send, well before the next 00:00 staging) so the
   staging run meets fewer UNKNOWNs and can actually fill `--limit`. Sends no
   mail.
 - **PARTNER OUTREACH REFILL (9:30am Mon-Fri, `--no-agent`, added 2026-10-09,
-  moved 10:30 -> 09:30 on 2026-10-11)**, 
+  moved 10:30 -> 09:30 on 2026-10-11)** -
   stages the partner/agency batch (`partner_outreach.py`) for a **same-day 13:00**
   send. It runs mid-morning, not overnight, on purpose: the buyer job's
   read-back counts the **whole** `Scheduled` folder, so a partner batch sitting
@@ -274,7 +274,7 @@ Scheduler, not a pi job, not n8n. Add one with:
 agent model often**, so an unpinned job fires on whatever model happens to be
 active at that moment, that is the exact failure this prevents. Every job in
 this project is pinned to `deepseek-v4.1-flash`. Vinny had to fix this by hand
-after a job was created without it (2026-10-09). Set it at creation, every time, 
+after a job was created without it (2026-10-09). Set it at creation, every time -
 do not rely on the default and do not make him babysit it.
 
 The script itself goes in `~/.hermes/scripts/` (outside every repo), must be LF
@@ -478,7 +478,7 @@ The invariant in one line: **clean text to the reader, tags in the href.**
 - **Never put a shell variable in a `wsl.exe ... bash -lc '...'` one-liner.**
   `D=$(mktemp -d) && ... --drafts "$D"` reaches WSL with `$D` *empty*, silently
   dropping `--drafts`. Write the script to `/mnt/c/...` and run
-  `wsl.exe -d Ubuntu -u vincent -- python3 /mnt~/<file>`.
+  `wsl.exe -d Ubuntu -u vincent -- python3 .../<user>/<file>`.
 
 - The sender is in **WSL Hermes cron**, not Windows. `hermes` from the pi shell
   hits the *Windows* install, always use the full `wsl.exe -d Ubuntu -- bash -lc`
@@ -488,4 +488,4 @@ The invariant in one line: **clean text to the reader, tags in the href.**
 - Editing jobs.json by hand is unnecessary; use `hermes cron edit`.
 - Quoting: running python heredocs through `wsl.exe ... bash -lc '...'` mangles
   nested quotes. Write the script to a file and run
-  `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash /mnt~/<file>`.
+  `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash .../<user>/<file>`.

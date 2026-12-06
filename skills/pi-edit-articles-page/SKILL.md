@@ -22,10 +22,10 @@ The homepage is generated, not hand-edited. Three files own it:
 
 | File | Role | Edit it when… |
 |------|------|---------------|
-| `~/workspace/articles/index-template.html` | The page design, all CSS, header, ticker, hero, featured/FEED markers, constellation, email capture, ad slot, footer, and the inline "console enhancer" JS. Has `<!--FEATURED-->` and `<!--FEED-->` markers. | You want to change the look/layout/CSS/sections/copy of the homepage. |
-| `~/workspace/articles/articles-data.js` | The article card list (`window.PB_ARTICLES`, `PB_AUTHORITY`, `PB_NETWORK`). | You want to add/remove/reorder articles, or change the constellation (network) nodes. (Normally `publish-article` adds articles here.) |
-| `~/workspace/articles/build-index.js` | Node script that reads `articles-data.js` + `index-template.html` and writes `index.html`. | Rarely edited. Run it after ANY change to the template or data. |
-| `~/workspace/articles/index.html` | **GENERATED OUTPUT, never edit directly.** | Never. It is rebuilt by `build-index.js`. |
+| `C:/Users/<user>/workspace/articles/index-template.html` | The page design, all CSS, header, ticker, hero, featured/FEED markers, constellation, email capture, ad slot, footer, and the inline "console enhancer" JS. Has `<!--FEATURED-->` and `<!--FEED-->` markers. | You want to change the look/layout/CSS/sections/copy of the homepage. |
+| `C:/Users/<user>/workspace/articles/articles-data.js` | The article card list (`window.PB_ARTICLES`, `PB_AUTHORITY`, `PB_NETWORK`). | You want to add/remove/reorder articles, or change the constellation (network) nodes. (Normally `publish-article` adds articles here.) |
+| `C:/Users/<user>/workspace/articles/build-index.js` | Node script that reads `articles-data.js` + `index-template.html` and writes `index.html`. | Rarely edited. Run it after ANY change to the template or data. |
+| `C:/Users/<user>/workspace/articles/index.html` | **GENERATED OUTPUT, never edit directly.** | Never. It is rebuilt by `build-index.js`. |
 
 **Golden rule:** Edit `index-template.html` (and/or `articles-data.js`), then run `node build-index.js` to regenerate `index.html`. Then test locally. Then deploy.
 
@@ -63,7 +63,7 @@ For article-list changes (add/remove/reorder articles, or change a card's title/
 ### Step 2: Rebuild
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 node build-index.js
 ```
 
@@ -71,14 +71,14 @@ Expected: `✅ index.html rebuilt` with article/authority counts and the feature
 
 ### Step 3: Test locally
 
-Open `~/workspace/articles/index.html` in a browser. Relative paths (`images/…`, `scripts/…`) resolve to the repo, so it renders fully (cards, images, GA, Firebase, web-push, email-signup, ad-manager). Verify the edit looks right on desktop and at ~390px mobile.
+Open `C:/Users/<user>/workspace/articles/index.html` in a browser. Relative paths (`images/…`, `scripts/…`) resolve to the repo, so it renders fully (cards, images, GA, Firebase, web-push, email-signup, ad-manager). Verify the edit looks right on desktop and at ~390px mobile.
 
 For a quick mobile check you can open the page and resize, or temporarily add `#rail-open` to the URL to pre-open the mobile category dropdown.
 
 ### Step 4: Run SEO maintenance (mandatory before deploy)
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 python seo-maintenance.py --all
 ```
 
@@ -99,7 +99,7 @@ Wait for YES / deploy / publish.
 ### Step 6: Git commit + deploy
 
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 
 git add index.html index-template.html articles-data.js build-index.js
 git add sitemap.xml rss.xml llms.txt      # if seo-maintenance changed them
@@ -134,20 +134,20 @@ If you change the `<header>`, keep `id`/classes the push-button relocation scrip
 
 | Path | Purpose |
 |------|---------|
-| `~/workspace/articles/index-template.html` | Homepage template (EDIT THIS for design changes) |
-| `~/workspace/articles/articles-data.js` | Article card list (EDIT THIS for article changes) |
-| `~/workspace/articles/build-index.js` | Rebuild script (run after edits) |
-| `~/workspace/articles/index.html` | Generated homepage (DO NOT edit) |
-| `~/workspace/articles/index-LEGACY-BACKUP.html` | Backup of the pre-redesign homepage (rollback reference) |
-| `~/workspace/articles/scripts/` | `web-push-client.js`, `email-signup.js`, `ad-manager.js`, etc. |
-| `~/workspace/articles/seo-maintenance.py` | SEO auto-generator (run on deploy) |
-| `~/workspace/articles/cloudbuild.yaml` | Cloud Build deploy config |
+| `C:/Users/<user>/workspace/articles/index-template.html` | Homepage template (EDIT THIS for design changes) |
+| `C:/Users/<user>/workspace/articles/articles-data.js` | Article card list (EDIT THIS for article changes) |
+| `C:/Users/<user>/workspace/articles/build-index.js` | Rebuild script (run after edits) |
+| `C:/Users/<user>/workspace/articles/index.html` | Generated homepage (DO NOT edit) |
+| `C:/Users/<user>/workspace/articles/index-LEGACY-BACKUP.html` | Backup of the pre-redesign homepage (rollback reference) |
+| `C:/Users/<user>/workspace/articles/scripts/` | `web-push-client.js`, `email-signup.js`, `ad-manager.js`, etc. |
+| `C:/Users/<user>/workspace/articles/seo-maintenance.py` | SEO auto-generator (run on deploy) |
+| `C:/Users/<user>/workspace/articles/cloudbuild.yaml` | Cloud Build deploy config |
 
 ## ROLLBACK
 
 If a deploy breaks, the previous homepage is in git history and `index-LEGACY-BACKUP.html`. To roll back:
 ```bash
-cd ~/workspace/articles
+cd C:/Users/<user>/workspace/articles
 git checkout HEAD~1 -- index.html          # or restore index-LEGACY-BACKUP.html over index.html
 gcloud builds submit --config cloudbuild.yaml
 ```

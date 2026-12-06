@@ -1,6 +1,6 @@
 ---
 name: update-windows-hermes
-description: Update the Windows-native Hermes agent (user `<windows-user>`, AppData\Local\hermes), the install accessible from the MSYS/Windows shell directly, WITHOUT WSL. Use when the user says "update my windows hermes agent", "update the windows hermes", or anything about updating the Hermes agent on Windows. Runs the full update, handles the hermes.exe file-lock problem, snapshots local edits, and repairs the "Telegram/agent stopped working after update" stale-venv ABI failure, then reports truthfully.
+description: Update the Windows-native Hermes agent (user `<USER>`, AppData\Local\hermes), the install accessible from the MSYS/Windows shell directly, WITHOUT WSL. Use when the user says "update my windows hermes agent", "update the windows hermes", or anything about updating the Hermes agent on Windows. Runs the full update, handles the hermes.exe file-lock problem, snapshots local edits, and repairs the "Telegram/agent stopped working after update" stale-venv ABI failure, then reports truthfully.
 ---
 
 # Update Windows Hermes Agent
@@ -9,10 +9,10 @@ description: Update the Windows-native Hermes agent (user `<windows-user>`, AppD
 
 | | Windows (THIS ONE) | WSL Ubuntu |
 |---|---|---|
-| **Who** | user `<windows-user>` on Windows | user `<linux-user>` in WSL |
-| **Agent home** | `~\AppData\Local\hermes` | `~/.hermes` |
-| **Source repo** | `~\AppData\Local\hermes\hermes-agent` | `~/.hermes/hermes-agent` |
-| **Exe / bin** | `~\AppData\Local\hermes\bin\hermes.exe` | `~/.local/bin/hermes` |
+| **Who** | user `<USER>` on Windows | user `vincent` in WSL |
+| **Agent home** | `C:\Users\<user>\AppData\Local\hermes` | `~/.hermes` |
+| **Source repo** | `C:\Users\<user>\AppData\Local\hermes\hermes-agent` | `~/.hermes/hermes-agent` |
+| **Exe / bin** | `C:\Users\<user>\AppData\Local\hermes\bin\hermes.exe` | `~/.local/bin/hermes` |
 | **Gateway** | Scheduled Task `Hermes_Gateway` (usually run manually) | systemd `hermes-gateway` |
 
 **The pi shell runs in MSYS/Windows by default**, so a bare `hermes` command here resolves to THIS (Windows) install. Use the full exe path. Do NOT confuse it with the WSL agent.
@@ -71,7 +71,7 @@ Upstream fixed the general case in PR #122161 (“never activate legacy venv”)
 ### Diagnose (quick)
 
 ```bash
-BASE="~/AppData/Local/hermes"
+BASE="/c/Users/<USER>/AppData/Local/hermes"
 # 1) Is the retired in-tree venv still present, and what ABI is it?
 ls -d "$BASE/hermes-agent/venv" 2>/dev/null && \
   find "$BASE/hermes-agent/venv" -iname "_pydantic_core*" 2>/dev/null
@@ -88,8 +88,8 @@ TOOLS_PY="$(ls -d "$BASE"/tools/python-*/ | head -1)python.exe"   # e.g. tools/p
 "$TOOLS_PY" -I -c "
 import os,sys
 from pathlib import Path
-root=r'~\AppData\Local\hermes\hermes-agent'
-sys.path.insert(0,root); os.environ['HERMES_HOME']=r'~\AppData\Local\hermes'
+root=r'C:\Users\<user>\AppData\Local\hermes\hermes-agent'
+sys.path.insert(0,root); os.environ['HERMES_HOME']=r'C:\Users\<user>\AppData\Local\hermes'
 from pm.environments import activate_dependencies; activate_dependencies(Path(root))
 import psutil; e=psutil.Process(int('$PID')).environ()
 print('VIRTUAL_ENV =', e.get('VIRTUAL_ENV'))
@@ -104,7 +104,7 @@ print('PYTHONPATH  =', e.get('PYTHONPATH'))
 Stop the gateway, then **quarantine** the retired in-tree venv (a `mv`, reversible), then restart:
 
 ```bash
-BASE="~/AppData/Local/hermes"
+BASE="/c/Users/<USER>/AppData/Local/hermes"
 HERMES="$BASE/bin/hermes.exe"
 
 "$HERMES" gateway stop 2>&1 | tail -6
@@ -128,7 +128,7 @@ No code edits, this is filesystem state, so future updates won't churn. If `herm
 ### Verify the fix
 
 ```bash
-BASE="~/AppData/Local/hermes"
+BASE="/c/Users/<USER>/AppData/Local/hermes"
 PID=$(grep -o '"pid": *[0-9]*' "$BASE/gateway.pid" | grep -o '[0-9]*')
 
 # A) gateway env clean (VIRTUAL_ENV unset; PYTHONPATH = hermes-agent;<managed site-packages>)
@@ -150,7 +150,7 @@ Success = `_pydantic_core.cp314-win_amd64.pyd` under the managed `installs\...` 
 ### 1. Locate the install (expected)
 
 ```bash
-HERMES="~/AppData/Local/hermes/bin/hermes.exe"
+HERMES="/c/Users/<USER>/AppData/Local/hermes/bin/hermes.exe"
 ls -la "$HERMES"
 ```
 
@@ -158,13 +158,13 @@ ls -la "$HERMES"
 
 ```bash
 "$HERMES" --version | head -7
-cd ~/AppData/Local/hermes/hermes-agent && git rev-parse --short HEAD
+cd /c/Users/<USER>/AppData/Local/hermes/hermes-agent && git rev-parse --short HEAD
 ```
 
 Note: `hermes update --check` can hit transient network errors (`✗ Network error`). `hermes --version` already reports "Update available: N commits behind", trust that, and `git fetch` to confirm:
 
 ```bash
-cd ~/AppData/Local/hermes/hermes-agent
+cd /c/Users/<USER>/AppData/Local/hermes/hermes-agent
 git fetch origin 2>&1 | tail -3
 echo "local: $(git rev-parse --short HEAD)  origin/main: $(git rev-parse --short origin/main)"
 ```
@@ -172,8 +172,8 @@ echo "local: $(git rev-parse --short HEAD)  origin/main: $(git rev-parse --short
 ### 3. Snapshot uncommitted edits (do NOT rely on autostash)
 
 ```bash
-cd ~/AppData/Local/hermes/hermes-agent
-D=~/AppData/Local/hermes/updates-preupdate-snapshot-$(date +%Y%m%d-%H%M)
+cd /c/Users/<USER>/AppData/Local/hermes/hermes-agent
+D=/c/Users/<USER>/AppData/Local/hermes/updates-preupdate-snapshot-$(date +%Y%m%d-%H%M)
 mkdir -p "$D"
 git diff > "$D/local-changes.diff"
 git status --short > "$D/status.txt"
@@ -195,7 +195,7 @@ powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object
 ### 5. Run the update
 
 ```bash
-cd ~/AppData/Local/hermes/hermes-agent
+cd /c/Users/<USER>/AppData/Local/hermes/hermes-agent
 timeout 900 "$HERMES" update --yes --gateway
 echo "EXIT: $?"
 ```
@@ -207,7 +207,7 @@ Expect: deps installed, web UI rebuilt, "✓ Already up to date! [main @ <hash>]
 A Python upgrade leaves the retired in-tree venv behind. Confirm it is absent (or quarantine it per failure mode #2):
 
 ```bash
-BASE="~/AppData/Local/hermes"
+BASE="/c/Users/<USER>/AppData/Local/hermes"
 ls -d "$BASE/hermes-agent/venv" 2>/dev/null && echo "⚠ stale in-tree venv present, quarantine it (failure mode #2)"
 ```
 
@@ -216,7 +216,7 @@ ls -d "$BASE/hermes-agent/venv" 2>/dev/null && echo "⚠ stale in-tree venv pres
 ```bash
 "$HERMES" --version | head -7
 "$HERMES" gateway status 2>&1 | head -8
-cd ~/AppData/Local/hermes/hermes-agent && git status --short && echo "HEAD: $(git rev-parse --short HEAD)"
+cd /c/Users/<USER>/AppData/Local/hermes/hermes-agent && git status --short && echo "HEAD: $(git rev-parse --short HEAD)"
 ```
 
 Success = version shows the right Python + "Up to date", gateway process running, **gateway log free of `pydantic_core` / `hosted_room_worker died` errors**, clean tree.

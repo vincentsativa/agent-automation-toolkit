@@ -225,12 +225,12 @@ n8n settings are stored in `config\n8n.env`:
 
 ## FILE PATHS
 
-- **Skill directory:** `~\.pi\agent\skills\blogwatcher\`
-- **Database:** `~\.pi\agent\skills\blogwatcher\data\blogwatcher.db`
-- **Log file:** `~\.pi\agent\skills\blogwatcher\data\blogwatcher.log`
-- **n8n config:** `~\.pi\agent\skills\blogwatcher\config\n8n.env`
-- **Command reference:** `~\.pi\agent\skills\blogwatcher\references\commands.md`
-- **Schema reference:** `~\.pi\agent\skills\blogwatcher\references\feed-schema.md`
+- **Skill directory:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\`
+- **Database:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\data\blogwatcher.db`
+- **Log file:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\data\blogwatcher.log`
+- **n8n config:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\config\n8n.env`
+- **Command reference:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\references\commands.md`
+- **Schema reference:** `C:\Users\<user>\.pi\agent\skills\blogwatcher\references\feed-schema.md`
 
 ## REFERENCE POINTERS
 

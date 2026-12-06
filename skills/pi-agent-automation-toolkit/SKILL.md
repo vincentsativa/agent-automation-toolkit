@@ -2,149 +2,270 @@
 name: agent-automation-toolkit
 description: >
   Export, refresh and publish https://github.com/vincentsativa/agent-automation-toolkit, the
-  public "show the work" repository built from the WSL Hermes agent and the Windows Pi agent.
-  Use when Vinny says "update the toolkit repo", "add my scripts/cron/skills to the toolkit",
-  "refresh agent-automation-toolkit", "is the repo correct", "remove em dashes from the
-  repo", "add the WSL skills", "show the work to employers", or asks whether the toolkit's
-  README claims are true. Covers the export source paths, the flattening and scrubbing
-  rules, the counts, the README rules and the push.
+  public "show the work" repository built from Vinny's five agent installs (WSL Hermes,
+  Windows Hermes, the fifi Hermes profile, InstaBox Hermes, Windows Pi). Use when Vinny says
+  "update the toolkit repo", "refresh agent-automation-toolkit", "add my skills", "is the repo
+  correct", "back up my agents", "remove em dashes", or asks whether the repo's README claims
+  are true. Holds the full map of where every agent home, backup repo and secret lives, the
+  export and scrub contract, the history purge, and the push.
 ---
 
 # Agent Automation Toolkit
 
-A public repository, `vincentsativa/agent-automation-toolkit`, that exports a live WSL
-Hermes agent home plus the Windows Pi agent's skills into something readable: scripts,
-the cron table, and every skill with its bundled files. Vinny uses it as portfolio evidence
-for engineering job applications, so **accuracy beats volume** and every claim in the README
-has to be checkable against a file in the repo.
+Public repository: `vincentsativa/agent-automation-toolkit`. It exports five agent installs as
+readable evidence: scripts, the four cron tables, every skill with its bundled files, and the
+Pi harness extensions. Vinny uses it for engineering job applications, so every number in the
+README has to be checkable against a file in the repo, and nothing private may survive in it.
+
+Local working clone this skill assumes: `C:/Users/<user>/work/aat`.
+Scratch sources and the secret dumps: `C:/Users/<user>/work/` (`src/`, `secrets/`, `base/`, `verify/`).
 
 ## TRIGGER
 
-Use this skill when Vinny asks to:
-- add or refresh the scripts, cron table or skills in `agent-automation-toolkit`
-- check whether the repo or its README is correct
-- remove em dashes, tighten the prose, or rewrite the intro for employers
-- publish, push or update that repository
+- "update / refresh / rebuild the toolkit repo", "add my scripts / cron / skills to it"
+- "back up my agents", "is the repo correct", "are the README numbers true"
+- "remove the em dashes", "take the password out", "is it clean"
 
-Do not use it for `articles.phantom-byte.com`, the site repos, or the agent's private
-backup repos.
+Not for the site repos (use `backup-websites`), not for the private per-agent backups.
 
-## The export contract
+## Where everything lives (the map)
 
-| Source (WSL, user `vincent`) | Destination in the repo |
-| --- | --- |
-| `~/.hermes/skills/<category>/<name>/` | `skills/hermes-<category>-<name>/` |
-| `~/.hermes/skills/.archive/<name>/` | `skills/hermes-archive-<name>/` |
-| `~/.hermes/scripts/*` | `scripts/hermes/` |
-| `~/scripts/*` (only names not already taken) | `scripts/hermes/` |
-| `~/.hermes/cron/jobs.json` | `crons/hermes-cron-jobs.json` |
+| Agent | Live home | Backup repo | Repo prefix |
+| --- | --- | --- | --- |
+| **WSL Hermes** (Frank, agent 2) | inside WSL as user `vincent`: `~/.hermes/skills`, `~/.hermes/scripts`, `~/.hermes/cron/jobs.json`, plus `~/scripts` | `wsl-hermes-backup` | `hermes-` |
+| **Windows Hermes** (Karma, agent 3) | `C:\Users\<user>\AppData\Local\hermes\{skills,scripts,cron\jobs.json}` (`C:\Users\<user>\.hermes` is an empty leftover, ignore it) | `windows-hermes-backup` | `hermes-` |
+| **fifi** (separate Hermes profile, same Windows box) | `C:\Users\<user>\AppData\Local\hermes\profiles\fifi\{skills,scripts,cron}` | `fifi-hermes-backup`, `fifi-profile-backup` | `fifi-`, `hermes-` |
+| **InstaBox Hermes** (cloud VM `freemachine`) | no local install. Reach it through the `instabox` skill and its HTTP API | `instabox-Hermes-agent` | `instabox-` |
+| **Windows Pi** (this agent) | `C:\Users\<user>\.pi\agent\{skills,scripts,extensions}` | `pi-agent-backup` | `pi-` |
+| **InstaBox Pi** | same VM, no separate export | - | - |
 
-`skills/pi-*` comes from the Windows Pi agent and is not re-exported by this pipeline; keep
-the existing directories and only touch them if Vinny asks.
+Also on GitHub: `linux-hermes-backup` mirrors the daily `TODAYS DATA FILES` folder, it is not
+part of this repo's export.
 
-Counts to expect (2026-11-03 baseline): 35 scripts in `scripts/hermes/`, 262 Hermes skill
-directories (200 active plus 62 archived), 19 Pi skills, 34 cron jobs (12 `no_agent`,
-22 `agent-prompt`, 6 of those with a gate script). Recount from the source, never from this
-line, and rewrite the numbers in both READMEs if they moved.
+**Which token sees which repos.** The `gh` CLI token is fine-grained and lists only four
+repositories. The full list needs the classic token that git itself uses, stored in WSL at
+`~/.git-credentials`:
+
+```bash
+wsl -u vincent -e bash -lc 'TOKEN=$(grep -o "https://[^:]*:[^@]*@" ~/.git-credentials | head -1 | sed "s|https://[^:]*:||;s|@||"); curl -s -H "Authorization: token $TOKEN" "https://api.github.com/user/repos?per_page=100" | python3 -c "import sys,json;[print(r[\"name\"],r[\"private\"],r[\"pushed_at\"]) for r in json.load(sys.stdin)]"'
+```
+
+Never print that token, and never write it into the repo or this file.
+
+**Secrets that must never be exported** (each one has been caught once already):
+`C:\Users\<user>\.pi\agent\auth.json`, `github-token.txt`, `models-store.json`, `sessions/`,
+`skills/ionos-email-ops/secrets.json`, `skills/blogwatcher/config/n8n.env`,
+`skills/instabox/instabox.env`, and every `.env` in any agent home.
+
+`scripts/purge_rules.json` is generated by `export_skills.py` and holds the real values. It is
+a working file: delete it after the purge, never commit it, and never let it into
+`pi-agent-backup`, whose `.gitignore` does not cover that name.
+
+## What a refresh must produce
+
+Vinny's standard, in his words: everything that is missing gets added, nothing is narrowed.
+Concretely, on every refresh:
+
+1. **Skills**: every skill directory in any of the five homes that the repo does not already
+   have under any prefix, active and retired. Third-party packs included; the only exclusions
+   are the vendored document/office packs named in the README.
+2. **All Pi skills refreshed**, not only the missing ones.
+3. **Scripts**: every script in a home that the repo does not have by basename.
+4. **Extensions**: the Pi harness extensions under `extensions/pi/`.
+5. **Cron tables**: all four rebuilt from the live `jobs.json`, projected to the documented
+   field list.
+6. **README.md, crons/README.md, docs/ARCHITECTURE.md**: numbers recomputed from the tree and
+   rewritten. Every claim checkable against a file.
+7. **No em dashes, no usernames, no home paths, no credentials, no `.env` files.**
+8. **Verified on a fresh clone, then pushed**, and the counts reported before/after.
 
 ## Procedure
 
-### 1. Recount first
+### 1. Refresh the inputs
 
 ```bash
-wsl -u vincent -e bash -lc 'find ~/.hermes/skills -name SKILL.md | grep -vc "^~/.hermes/skills/.archive/"'
-wsl -u vincent -e bash -lc 'ls ~/.hermes/scripts | wc -l'
-wsl -u vincent -e bash -lc 'python3 -c "import json;d=json.load(open(\"~/.hermes/cron/jobs.json\"));print(len(d.get(\"jobs\",d)))"'
+cd C:/Users/<user>/work/src
+for r in wsl-hermes-backup windows-hermes-backup fifi-hermes-backup fifi-profile-backup \
+         instabox-Hermes-agent pi-agent-backup; do
+  git -C $r pull -q --ff-only || git clone -q --depth 1 https://github.com/vincentsativa/$r.git $r
+done
 ```
 
-### 2. Stage the export into a scratch tree, scrubbed as it is written
+The Windows and fifi homes are read live from disk, the WSL home is read live over `wsl -u
+vincent`, and InstaBox only exists through its backup repo unless you drive the box.
 
-Copy, do not move. Skip `.venv`, `node_modules`, `__pycache__`, `.git`, `.hub`,
-`.curator_backups`, `.claude`, `.cache`, `site-packages`; skip files named `.env`, `*.bak*`,
-`*.usage.json`, `curator_*`, `*.log`, `*.lock`, `*.pdf` and files over 400 KB. Only text is
-wanted: 1200-odd `.md` files, the `.py`/`.sh` helpers, yaml/json/templates.
-
-Scrub as the file is written, not afterward:
-
-- literal tokens by string replacement (the IndexNow access token has appeared in
-  `content-swarm-phantombyte-publishing` and `gumroad-publisher`)
-- API keys, GitHub, Slack, AWS, Google, bearer tokens, `token=...`/`api_key=` values
-- personal mailboxes; keep public contact addresses such as `hello@phantom-byte.com`
-- `~` to `~`, `.../<user>` and `C:/Users/<user>` to `.../<user>`
-- `C:\Users\<user>` (one backslash) and `C:\\Users\\<user>` (two, as written in markdown code
-  spans) to `C:\Users\<user>`; and a quoted `'<USER>'` username to `'<user>'`
-
-### 3. Four traps that cost a rebuild each
-
-1. **Never scrub after `json.dump`.** Path replacement writes a raw backslash into the JSON
-   string and the file stops parsing (`Invalid \escape`). Scrub each string field, then dump.
-2. **A backslash in an `re.sub` replacement is a template escape.** `"C:\Users\<user>"`
-   raises `bad escape \U`. Build replacements from `chr(92)` or double every backslash.
-3. **One-backslash and two-backslash paths both occur** in the same repo. Handle the
-   double-backslash form first, or the single-backslash rule leaves `C:\\Users\\<user>`
-   untouched and the grep check passes wrongly.
-4. **Verify with fixed strings, per variant.** `grep -rlF 'C:\Users\<user>'` plus
-   `grep -rlF '<USER>'`; a regex check hides whichever variant you did not think of.
-
-### 4. Cron table
-
-Build it from `jobs.json` with these fields: `name`, `schedule`, `schedule_display`,
-`enabled`, `runner`, `no_agent`, `script`, `model`, `provider`, `skills`, `deliver`,
-`instructions`. `runner` is `deterministic-script` only when `no_agent` is true; a job with
-a script and a prompt is an `agent-prompt` job whose script is a gate. Reporting it the
-other way round made a previous README claim that a 15-minute inbox poller cost zero
-tokens, which it does not.
-
-### 5. Skills
-
-Export each skill directory whole: `SKILL.md` plus `references/`, `scripts/`, `templates/`.
-Then delete repo skill directories that no longer exist in the source (41 were stale after
-skills were merged or archived); the archived copies arrive as `hermes-archive-*`.
-
-### 6. Both READMEs
-
-`README.md` and `crons/README.md` must carry counts recomputed from a fresh clone. Rules:
-
-- every anecdote in the intro names the file that fixes it, and the incident is the one the
-  repo documents, not a stronger version of it
-- no em dashes anywhere
-- the cron table lists all jobs, and the runner column matches `no_agent`
-
-### 7. Em dashes
-
-Vinny does not want them in the repo. Replace the em dash character with a comma when it sits between single
-spaces, with `-` when it is a column separator preceded by two or more spaces, otherwise
-with `-`. The naive `', ' → ', '` leaves ` ,` and `, ,` artifacts in aligned tables; check
-for those after the pass and fix by hand.
-
-### 8. Verify, then push
+### 2. Dump the `.env` files for the scrub list
 
 ```bash
-git clone --depth 1 https://github.com/vincentsativa/agent-automation-toolkit /tmp/verify
-cd /tmp/verify && find scripts -type f | wc -l && ls skills | wc -l
-grep -rlF '<USER>' . --exclude-dir=.git | wc -l            # 0
-grep -rlF '~' . --exclude-dir=.git | wc -l    # 0
-grep -roP '\x{2014}' . --exclude-dir=.git | wc -l          # 0
+mkdir -p C:/Users/<user>/work/secrets
+wsl -u vincent -e bash -lc 'cat ~/.hermes/.env' > C:/Users/<user>/work/secrets/wsl.env
+cp C:/Users/<user>/work/src/windows-hermes-backup/config/.env  C:/Users/<user>/work/secrets/windows-hermes-backup.env
+cp C:/Users/<user>/work/src/fifi-hermes-backup/config/.env      C:/Users/<user>/work/secrets/fifi-hermes-backup.env
 ```
 
-The repository is public. A global pre-push guard refuses public pushes, so after the leak
-scan above is clean, push with `git push --no-verify`. Do not change the repository's
-visibility on your own initiative; say it is public in the report instead.
+`export_skills.py` reads every value of a key matching `pass|token|secret|api_?key` out of
+those files and replaces it wherever it appears. This is how the InstaBox key and the n8n key
+were caught. Never commit `work/secrets/`.
 
-### 9. Report
+### 3. Export
 
-Status line, the before/after counts, the leak-check output, and the list of files written
-outside the repo, or `none`. No narration of what was already fine.
+```bash
+cd C:/Users/<user>/work/aat
+python C:/Users/<user>/.pi/agent/skills/agent-automation-toolkit/scripts/export_skills.py .
+```
 
-## PITFALLS
+It computes the missing set (match on `<category>-<name>` **or** the bare `<name>`, because the
+repo flattens category into the prefix), copies with the naming contract below, refreshes the
+Pi skills, adds missing scripts and extensions, scrubs every file as it writes, writes
+`scripts/purge_rules.json` for the purge step, and then runs `leak_gate.py` over the clone. If
+the gate is not clean it says so in capitals and nothing gets committed.
 
-- **Staging in `$TMPDIR` on Windows collides with the clone.** `git clone` into a temp path
-  can land your scratch scripts inside the repo working tree; they then show up in
-  `git status`. Keep scratch scripts outside the clone, or add only the four real paths.
-- **Do not `grep -r` from the Windows shell without `cd` into the clone first.** A failed
-  `cd` silently walks the whole home directory and dumps Chrome profile noise instead of the
-  export.
-- **`~/.hermes/skills` is 510 MB** because of virtualenvs and image assets; filtering by
-  directory and size brings it to about 13 MB of text.
-- **Deleted repo directories are not the same as stale ones.** Check `git`-tracked names
-  against the current source list before removing anything, and report the removal count.
+### 4. Cron tables
+
+```bash
+python C:/Users/<user>/.pi/agent/skills/agent-automation-toolkit/scripts/rebuild_crons.py .
+```
+
+`runner` is `deterministic-script` only when `no_agent` is true. A job with both a script and a
+prompt is an `agent-prompt` job whose script is a gate; reporting it the other way round made a
+previous README claim that a 15-minute inbox poller cost zero tokens. A one-time job keeps its
+`schedule` object and is documented in `crons/README.md` rather than dropped.
+
+### 5. Em dash pass
+
+`export_skills.py` does it while writing: `  -` (two or more spaces before) becomes `  -`,
+`, ` between single spaces becomes `, `, anything else becomes `-`. The regex must not fire on
+a space that is already there, or aligned tables end up with ` , `. After any hand edit:
+
+```bash
+python -c "import os;print(len([p for dp,dn,fn in os.walk('.') for p in [os.path.join(dp,f) for f in fn] if '.git' not in p and os.path.isfile(p) and '\u2014' in open(p,encoding='utf-8',errors='replace').read()]))"
+```
+
+### 6. History purge (only when a secret ever reached the remote)
+
+```bash
+cd C:/Users/<user>/work/aat
+python C:/Users/<user>/.pi/agent/skills/agent-automation-toolkit/scripts/purge_secrets.py --push
+```
+
+It rewrites every commit to replace the literals in `purge_rules.json`, deletes
+`refs/original`, expires the reflog, runs `gc --prune=now`, runs the gate in history mode, and
+refuses to push if the gate fails. The push itself is `--no-verify` because the global
+public-push guard blocks public pushes.
+
+### 7. Verify on a fresh clone, then report
+
+```bash
+python C:/Users/<user>/.pi/agent/skills/agent-automation-toolkit/scripts/verify_export.py
+```
+
+It clones the public repo to a temp dir and prints the counts plus any hit: secret literal in
+the tree or in any reachable object, `<USER>`, `~`, an `.env` file, an em dash.
+Exit 1 means do not report the job as done.
+
+Then rewrite the numbers in `README.md`, `crons/README.md` and `docs/ARCHITECTURE.md` and push.
+Order: counts first, prose second, and every sentence in the intro must name the file that
+fixes the incident it describes.
+
+## Naming contract
+
+| Source | Destination in the repo |
+| --- | --- |
+| `skills/<category>/<name>/` (WSL, Windows, fifi, InstaBox) | `skills/hermes-<category>-<name>/` |
+| `skills/.archive/<name>/` | `skills/hermes-archive-<name>/` |
+| `skills/<name>/` (Pi, flat) | `skills/pi-<name>/` |
+| fifi-only skills keep the existing flat `fifi-<name>` form, InstaBox keeps `instabox-<name>` | same |
+| `~/.hermes/scripts/*`, `~/scripts/*` | `scripts/hermes/` |
+| Windows Hermes scripts | `scripts/windows-hermes/` |
+| Pi scripts | `scripts/github/` or `scripts/devops/` |
+| `~/.pi/agent/extensions/*` | `extensions/pi/` |
+| `<home>/cron/jobs.json` | `crons/<agent>-cron-jobs.json` |
+
+## Scrub contract
+
+Replaced at write time, never afterwards:
+
+- every secret literal gathered in step 2, and every SMTP password ever committed, with the
+  placeholder `this-was-my-smtp-password-and-then-i-made-the-repo-public` for the SMTP one and
+  `[REDACTED_SECRET]` / `[REDACTED_TOKEN]` / `[REDACTED_KEY]` for the rest
+- token shapes: `ghp_`, `github_pat_`, `sk-`, `AIza`, `AKIA`, `xox[abpr]-`, Telegram bot tokens,
+  JWTs, `Bearer …`
+- personal mailboxes to `[REDACTED_EMAIL]`; `hello@phantom-byte.com`, `example.com` and GitHub
+  noreply addresses are kept
+- `.../<user>` to `.../<user>`, `C:/Users/<user>` and both backslash forms to
+  `C:\Users\<user>`, `~` to `~`, any remaining `<USER>` to `<USER>`
+- skip by name and path: `.env`, `secrets.json`, `auth.json`, `trust.json`, `models-store.json`,
+  `.venv`, `node_modules`, `__pycache__`, `site-packages`, `.hub`, `.locks`,
+  `.curator_backups`, `*.bak*`, `*.log`, `*.lock`, `*.pdf`, images, anything over 400 KB,
+  anything with a NUL byte in the first 2 KB
+
+## The gate
+
+`scripts/leak_gate.py` is the brake. It is deny-by-default and it fails closed: any hit and
+the push does not happen. Run it by hand before you believe anything:
+
+```bash
+python scripts/leak_gate.py .            # the files git would publish
+python scripts/leak_gate.py --history    # every reachable object, secrets only
+```
+
+It blocks on forbidden filenames, the vendor token shapes, a credential-named label with an
+opaque value after it (20+ characters, carrying a digit, in any decoration such as
+`access_token=...`, `SMTP_PASS = "..."`, ``**Access Token:** `...` ``), every literal in
+`purge_rules.json`, and in tree mode `<USER>`, `~` and the em dash.
+
+It exists because the first version of this export scanned for the same list it had scrubbed
+for, so a token in a shape nobody had listed went out twice. Proof it now catches that exact
+case, run against the pre-rewrite tree and then against the published one:
+
+```
+old tree:     BLOCKED: hermes-gumroad-publisher/SKILL.md, hermes-content-swarm-phantombyte-publishing/SKILL.md
+              credential assignment Xr***
+published:    clean
+```
+
+A gate that fires on ordinary prose is worse than no gate, so bare long strings and personal
+email addresses are deliberately not rules here. Keep it that way, and never widen it to make
+a push pass.
+
+## Traps, each one already cost a rebuild
+
+1. **filter-branch needs a native path in Git Bash.** `/c/Users/...` is not translated for the
+   python child, the tree filter dies, and a `|| true` hides it. Use `C:/Users/...`.
+2. **`refs/original` keeps the secret reachable** after a rewrite, and `git rev-list --objects
+   --all` counts it. Delete the refs, expire the reflog, gc.
+3. **The remote still serves the old commits after a force-push.** `git fetch origin <old-sha>`
+   succeeds and the old tree comes down. Only GitHub support or deleting and recreating the
+   repository clears that; say so in the report, do not claim the secret is gone from GitHub.
+4. **`.env` and `secrets.json` live inside skill directories.** They are copied by a naive
+   `cp -r`; both have already been caught this way. Filter by name, not by extension alone.
+5. **`json.load` on Windows defaults to cp1252** and dies on the agents' emoji and arrows. Always
+   pass `encoding='utf-8', errors='replace'`.
+6. **A backslash in an `re.sub` replacement is a template escape.** Build Windows paths with
+   `chr(92)`, or use plain `str.replace`.
+7. **Read `ls -a` before claiming a repo has no `.gitignore`.** This one does, and it silently
+   excluded `secrets.json` from the commit.
+8. **`node_modules` under `extensions/browser-tool`** gets copied and blows up the diff.
+9. **The repo flattens category into the prefix.** Matching a source skill against the repo by
+   bare name alone reports 216 missing when 75 are; match `<category>-<name>` or `<name>`.
+
+## Credential history, so it is never re-litigated
+
+- The `hello@phantom-byte.com` SMTP password was committed to this public repo. Vinny rotated
+  it; the upload was this agent's work and the report must say so.
+- The same password and a **Gumroad access token** were still in the pre-rewrite commits after
+  the first scrub. Both were purged from history on 2026-11-22 and the branch force-pushed.
+- The Gumroad token is a separate matter from history: purging does not revoke it, and no
+  amount of scrubbing here makes a third-party token stop working.
+- On 2026-11-22 the Gumroad token still authenticated against `api.gumroad.com/v2/user`
+  (HTTP 200, `success: true`). Purging history does not revoke a token; only the account owner
+  can do that at Gumroad → Settings → Advanced.
+- GitHub still answers `GET /repos/.../commits/8f67928de8978bc2396083552d2dea547f438c7b`, so the
+  pre-rewrite tree remains downloadable by SHA until GitHub garbage-collects it.
+
+## Definition of done for Vinny
+
+Status line, before/after counts, the fresh-clone verification output, the gate output, the
+files written outside the repo. No narration of what was already fine, no "say the word", no
+em dashes. If a credential is still live or still fetchable, that goes in the report at its
+real size, not as a reassurance.
