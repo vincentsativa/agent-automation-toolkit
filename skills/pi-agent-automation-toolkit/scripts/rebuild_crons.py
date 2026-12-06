@@ -24,10 +24,21 @@ FIELDS = ['name', 'schedule', 'schedule_display', 'enabled', 'runner', 'no_agent
 
 PH = 'this-was-my-smtp-password-and-then-i-made-the-repo-public'
 RULES = dict(json.load(open(RULES))) if os.path.exists(RULES) else {}
+BS = chr(92)
+PATH_RULES = [
+    ('.../<user>', '.../<user>'),
+    ('C:/Users/<user>', 'C:/Users/<user>'),
+    ('C:' + BS + BS + 'Users' + BS + BS + '<USER>', 'C:' + BS + BS + 'Users' + BS + BS + '<user>'),
+    ('C:' + BS + 'Users' + BS + '<USER>', 'C:' + BS + 'Users' + BS + '<user>'),
+    ('~', '~'),
+    ('<USER>', '<USER>'),
+]
 
 
 def clean(v):
     if isinstance(v, str):
+        for a, b in PATH_RULES:
+            v = v.replace(a, b)
         for a, b in sorted(RULES.items(), key=lambda x: -len(x[0])):
             if a in v:
                 v = v.replace(a, b)
@@ -55,7 +66,7 @@ def main():
                 'no_agent': no_agent, 'script': j.get('script'),
                 'model': j.get('model'), 'provider': j.get('provider'),
                 'skills': j.get('skills') or [], 'deliver': j.get('deliver'),
-                'instructions': j.get('instructions'),
+                'instructions': j.get('instructions') or j.get('prompt'),
             }
             rows.append({k: clean(row.get(k)) for k in FIELDS})
         rows.sort(key=lambda r: (r['name'] or '').lower())
