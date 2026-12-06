@@ -23,6 +23,24 @@ That rule, *verify before you report*, is the design constraint behind most of t
 the cron jobs, and the skills. Jobs print nothing when healthy and something when not,
 because a status line that is always printed stops being read.
 
+## Live Output
+
+This toolkit runs a mostly automated publishing pipeline: articles, tutorials and pins are
+written and posted by agents, with the human making the big decisions. What that pipeline has
+produced:
+
+- [articles.phantom-byte.com](https://articles.phantom-byte.com) - published articles, the
+  agent system's primary output.
+- [dev.to/phantom-byte](https://dev.to/phantom-byte) - tutorials and scripts being developed
+  further.
+- [pinterest.com/PhantomByteAI/pins](https://www.pinterest.com/PhantomByteAI/pins/) - visual
+  distribution output, scripts under active work.
+- [phantom-byte.com/about.html](https://phantom-byte.com/about.html) - the skills and approach
+  behind this system.
+
+Which agent or script produces each of those is listed in
+[`docs/output-samples.md`](docs/output-samples.md).
+
 ## What is in here
 
 | Path | Contents |
