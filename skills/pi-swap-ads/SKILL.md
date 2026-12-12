@@ -5,6 +5,25 @@ description: Swaps ad/CTA creatives across all article pages, index.html, and th
 
 # Swap Ads Skill
 
+## CANONICAL CREATIVES (source of truth)
+
+Two different creatives live on every article. Do not confuse them, do not regenerate their markup, do not retype them from memory.
+
+| Slot | Creative |
+|------|----------|
+| `ad-slot-article-top` and `ad-slot-horizontal` (index) | Sovereign AI Stack, "⚠️ Exit the Cloud" / **The part the article left out.** / `Send me the blueprint` / `https://sovereign-ai-stack.phantom-byte.com?utm_source=article&utm_medium=card&utm_campaign=sovereign-stack` |
+| `ad-slot-article-bottom` | agent-automation-toolkit repo, "⚡ Open Source · MIT · Free" / **My Agent Wrote This. I Edited It.** / `Clone The Repo Free` / `https://github.com/vincentsativa/agent-automation-toolkit` |
+
+The reference page for the top creative is `https://articles.phantom-byte.com/agent-idea-basin-fork-and-flush.html`. Before any swap, curl that page, cut the `ad-slot-article-top` block out of the served HTML, and use it byte for byte. That page and `748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html` are the two files to diff against when something looks wrong.
+
+Hard rules learned on 2026-12-05:
+
+- Copy, never type. Retyping a creative from a skill file or from memory is how 24 pages ended up on a retired headline and 267 correct buttons were rewritten.
+- Edit text inside the existing block. Leave its classes, inline styles and indentation alone; the site carries at least four markup variants and a rebuilt block drops the styling on 13 of them.
+- Top and bottom are different offers. Writing the same copy into both slots is wrong by definition.
+- The article body is off limits. These scripts touch CTA blocks only; if a section looks moved, compare against the backup taken before the run, not against the last deploy.
+- No em dashes in copy. Banned site-wide.
+
 ## Overview
 
 Swaps the CTA/ad creative across:
@@ -16,18 +35,14 @@ Uses the `scripts/swap-ads-v2.py` script and regex-based replacement.
 
 ## WORKFLOW
 
-### Step 1: Gather New Ad Creative
+### Step 1: Get the creative from the live page, not from this file
 
-Get from the user:
-- **Label** (small eyebrow text, e.g., "⚠️ Exit the Cloud")
-- **Headline** (primary H4, e.g., "Own Your Weights. Own Your Data.")
-- **Body** (description paragraph)
-- **Button text** (CTA button copy)
-- **Link URL** (where the ad points to)
-- **Label color** (hex color for the eyebrow text, default: `#FF6B35`)
-- **Is it an owned/free resource?** → If yes, REMOVE all ad disclaimers. If it's an affiliate offer, keep `rel="nofollow sponsored"` and "Partner Offer" label.
+Fetch the reference page, extract its `ad-slot-article-top` block, and treat that HTML as the creative. If a NEW creative is being introduced, get from the user: label, headline, body, button text, link URL, and whether it is an owned/free resource. Then write it into one reference page first, verify it on that article, and only then roll it out.
 
-### Step 2: Update the Swap Script
+- Owned/free resource (this site's own offers, the toolkit repo) → no disclaimer, no `rel="nofollow sponsored"`, no "Partner Offer".
+- Affiliate offer → keep `rel="nofollow sponsored"` and a "Partner Offer" label.
+
+### Step 2: Never rebuild the block, edit inside it
 
 Edit `C:/Users/<user>/workspace/articles/scripts/swap-ads-v2.py`:
 
@@ -67,16 +82,20 @@ Each uses this template (update the `{PLACEHOLDERS}`):
 ```bash
 cd C:/Users/<user>/workspace/articles
 
-# Test on the reference template first
-python scripts/swap-ads-v2.py --file why-your-ai-agent-went-paralyzed.html
+# Walk each ad slot with a div-depth counter and compare it to the reference block
+python - <<'EOF'
+import glob
+for f in glob.glob("*.html"):
+    s = open(f, encoding="utf-8").read()
+    i = s.find('<div class="ad-slot ad-slot-article-top">')
+    if i == -1: continue
+    blk = s[i:s.find('</a>', i)]
+    if not ("The part the article left out." in blk and "Send me the blueprint" in blk and "utm_source=article" in blk):
+        print("MISMATCH", f)
+EOF
 ```
 
-Verify the output:
-- Ad copy matches what user specified
-- No old ad remnants (PerformCB, old labels, old links)
-- HTML is well-formed
-
-**Show the user the test result and wait for explicit approval before proceeding.**
+Expect no output. Anything printed is a page that will serve the wrong copy.
 
 ### Step 4: Run on All Files (After Approval)
 
@@ -86,19 +105,42 @@ cd C:/Users/<user>/workspace/articles
 python scripts/swap-ads-v2.py
 ```
 
-Expected: 70+ article files updated + index.html.
+Expected: every page that carries the slot. Count them first (`grep -l 'ad-slot-article-top' *.html | wc -l`) and expect the same number to change.
 
-### Step 5: Update Process-Article Skill Template
+### Step 5: Verify the article layout did not move
 
-Edit `C:/Users/<user>/.pi/agent/skills/process-article/SKILL.md`:
+The body must stay in this order, matching the reference page: last section → email signup → coffee CTA → tutorials/DEV CTA → share footer → `</div>` closing `.article-body` → bottom CTA slot.
 
-Replace the two ad slot sections:
-1. Find `<!-- Ad Slot (Top) -->` block → replace with the new `<!-- CTA Slot (Top) -->` block
-2. Find `<!-- Ad Slot (Bottom) -->...` → replace with the new `<!-- CTA Slot (Bottom) -->` block
+```bash
+cd C:/Users/<user>/workspace/articles
 
-Also verify `scripts/ad-manager.js` is NOT referenced at the bottom. If it is, remove it.
+python - <<'EOF'
+import glob, re
+def end(s, start):
+    d = 0
+    for m in re.finditer(r"<div\b|</div>", s[start:]):
+        d += 1 if m.group(0).startswith("<div") else -1
+        if d == 0: return start + m.end()
+for f in sorted(glob.glob("*.html")):
+    s = open(f, encoding="utf-8").read()
+    b = s.find('<div class="article-body">')
+    if b == -1: continue
+    be = end(s, b)
+    ft = s.find('class="article-footer"')
+    if not (b < ft < be): continue
+    tail = s[end(s, s.rfind("<div", 0, ft)):be]
+    if re.search(r"<h2|<p[ >]", tail):
+        print("ARTICLE TEXT AFTER FOOTER", f)
+EOF
+```
 
-### Step 6: Run SEO Maintenance
+Expect no output. A hit means a section was appended past the share buttons and renders outside the reading column; that is what happened to `748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html`, and the fix is to move that block back to just before `<div class="article-email-signup">`.
+
+### Step 6: Update the process-article skill template
+
+`C:/Users/<user>/.pi/agent/skills/process-article/SKILL.md` must carry the same two creatives and the same tail order, so new articles are born correct. Copy the blocks from the reference page rather than editing them from memory, and keep the two slots different.
+
+### Step 7: Run SEO Maintenance
 
 ```bash
 cd C:/Users/<user>/workspace/articles
@@ -111,7 +153,7 @@ This regenerates:
 - `rss.xml` (50 articles)
 - `llms.txt` (for AI crawlers)
 
-### Step 7: Git Commit
+### Step 8: Git Commit
 
 ```bash
 cd C:/Users/<user>/workspace
@@ -120,7 +162,7 @@ git add articles/*.html articles/index.html articles/sitemap.xml articles/rss.xm
 git commit -m "feat: swap ads to <new-ad-description> + SEO maintenance"
 ```
 
-### Step 8: Build & Deploy to Cloud Run
+### Step 9: Build & Deploy to Cloud Run
 
 ```bash
 cd C:/Users/<user>/workspace/articles
@@ -130,7 +172,7 @@ gcloud builds submit --config cloudbuild.yaml --timeout=300s
 
 Wait for build + deploy to complete (typically 1-3 minutes).
 
-### Step 9: Verify Live
+### Step 10: Verify Live
 
 ```bash
 sleep 15
@@ -144,11 +186,11 @@ curl -sI "https://articles.phantom-byte.com/why-your-ai-agent-went-paralyzed.htm
 # Check HSTS headers
 curl -sI "https://articles.phantom-byte.com/" | grep -i "strict-transport"
 
-# Check new ad present (adjust grep terms for your ad copy)
-curl -s "https://articles.phantom-byte.com/" | grep -c "YOUR_HEADLINE_KEYWORD"
+# Check new copy is served (top slot)
+curl -s "https://articles.phantom-byte.com/" | grep -c "The part the article left out."
 
-# Verify old ads gone
-curl -s "https://articles.phantom-byte.com/why-your-ai-agent-went-paralyzed.html" | grep -c "Partner Offer"  # should be 0
+# Verify the old creative is gone
+curl -s "https://articles.phantom-byte.com/748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html" | grep -c "Own Your Weights"  # should be 0
 
 # Verify sitemap/RSS
 curl -s https://articles.phantom-byte.com/sitemap.xml | grep -c '<loc>'  # 72+
@@ -161,7 +203,7 @@ Expected:
 - New ad text present, old ad text absent
 - 72+ sitemap URLs, 50 RSS articles
 
-### Step 10: Submit to Google
+### Step 11: Submit to Google
 
 ```bash
 cd C:/Users/<user>/workspace/articles
@@ -169,7 +211,7 @@ cd C:/Users/<user>/workspace/articles
 python seo-maintenance.py --submit-url="https://articles.phantom-byte.com/sitemap.xml"
 ```
 
-### Step 11: Report Success
+### Step 12: Report Success
 
 ```
 ✅ ADS SWAPPED & DEPLOYED
@@ -191,7 +233,8 @@ python seo-maintenance.py --submit-url="https://articles.phantom-byte.com/sitema
 | `C:/Users/<user>/workspace/articles/` | All article HTML files |
 | `C:/Users/<user>/workspace/articles/index.html` | Homepage with horizontal ad slot |
 | `C:/Users/<user>/.pi/agent/skills/process-article/SKILL.md` | Template for new article generation |
-| `C:/Users/<user>/workspace/articles/why-your-ai-agent-went-paralyzed.html` | Reference article to test on |
+| `C:/Users/<user>/workspace/articles/748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html` | Reference article to diff against |
+| `https://articles.phantom-byte.com/agent-idea-basin-fork-and-flush.html` | Live page carrying the canonical top creative |
 | `C:/Users/<user>/workspace/articles/seo-maintenance.py` | SEO auto-generator (run on every deploy) |
 | `C:/Users/<user>/workspace/articles/cloudbuild.yaml` | Cloud Build config for deployment |
 

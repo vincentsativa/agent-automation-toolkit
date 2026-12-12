@@ -8,6 +8,7 @@ Field projection is the contract documented in crons/README.md. `runner` follows
 object and are documented rather than dropped.
 """
 import json, os, sys
+import re
 
 REPO = sys.argv[1] if len(sys.argv) > 1 else r'C:/Users/<user>/work/aat'
 WORK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +38,8 @@ PATH_RULES = [
 
 def clean(v):
     if isinstance(v, str):
+        v = re.sub(r'  +\u2014', '  -', v)
+        v = v.replace(' \u2014 ', ', ').replace('\u2014', '-')
         for a, b in PATH_RULES:
             v = v.replace(a, b)
         for a, b in sorted(RULES.items(), key=lambda x: -len(x[0])):

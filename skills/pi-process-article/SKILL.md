@@ -243,6 +243,15 @@ python -c "print(open('{slug}.html',encoding='utf-8').read().count('<div')-open(
 ```
 Confirm the `<div class="article-body">` appears right after the `<!-- CTA Slot (Top) -->` block and the matching `</div>` appears right before `<!-- CTA Slot (Bottom) -->`. Compare against a known-good recent article (e.g. `llm-inference-cost-energy-per-request.html`) if unsure.
 
+**TAIL ORDER (MANDATORY, prevents the "last section moved" bug).** Inside `.article-body` the closing order is fixed and must read exactly: last content section → `article-email-signup` → `coffee-cta` → `tutorials-cta` (the DEV field-notes CTA) → `article-footer` share block → the `</div>` that closes `.article-body` → bottom CTA slot. No `<h2>` or `<p>` may appear after `class="article-footer"` and before that closing `</div>`. On 2026-12-05 a finished article shipped with its final section ("THE UNCOMFORTABLE QUESTION") appended after the share buttons, so it rendered outside the reading column. Run:
+```bash
+cd C:/Users/<user>/workspace/articles
+python -c "s=open('{slug}.html',encoding='utf-8').read(); print('BAD' if s.rfind('<h2',0,s.find('class=\"article-footer\"')) < s.rfind('<h2') else 'OK')"
+```
+`BAD` means a section sits past the share footer: move that block back to just before `<div class="article-email-signup">`, never delete it.
+
+**CREATIVE SOURCE OF TRUTH.** Never retype a CTA from this file. Fetch `https://articles.phantom-byte.com/agent-idea-basin-fork-and-flush.html`, take its `ad-slot-article-top` block as the top creative, and take the toolkit block from `748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html` as the bottom creative. The two slots advertise different things; filling both with the same copy is wrong by definition. If the served page and this skill disagree, the served page wins and this skill gets updated in the same turn.
+
 **INSIDE-IMAGE CLASS CHECK (MANDATORY, prevents the "image not wrapped on desktop" bug).** The inside article image MUST use `class="article-image article-image-right"` (floats right, max 320px on desktop, stacks full-width only at ≤680px). A bare `<figure class="article-image">` renders full-width and is WRONG, this is the regression that happened on the sovereign-compute article and got flagged by Vinny. Run:
 ```bash
 cd C:/Users/<user>/workspace/articles
@@ -325,17 +334,35 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 
 ```html
 <div class="ad-slot ad-slot-article-top">
-  <a href="https://sovereign-ai-stack.phantom-byte.com" target="_blank" rel="noopener">
+  <a href="https://sovereign-ai-stack.phantom-byte.com?utm_source=article&utm_medium=card&utm_campaign=sovereign-stack" target="_blank" rel="noopener">
     <div class="ad-creative">
       <p class="k">⚠️ Exit the Cloud</p>
-      <h4>Own Your Weights. Own Your Data.</h4>
+      <h4>The part the article left out.</h4>
       <p>The cloud AI era is a data-harvesting trap. Stop being the product and start being the owner. Build your local sovereign stack today.</p>
-      <span class="btn">Download The Blueprint</span>
+      <span class="btn">Send me the blueprint</span>
     </div>
   </a>
 </div>
 ```
-(For the bottom slot use `ad-slot-article-bottom` as the second class.) If the swap-ads skill has changed the creative, use whatever the swap-ads skill says is current, check an existing recent article (e.g. `verifying-agents-is-now-harder-than-generating-them.html`) for the latest creative before filling.
+
+The bottom slot carries a DIFFERENT creative: the free MIT-licensed agent-automation-toolkit repo (current as of 2026-12-05). Use `ad-slot-article-bottom` as the second class:
+
+```html
+<div class="ad-slot ad-slot-article-bottom">
+  <a href="https://github.com/vincentsativa/agent-automation-toolkit" target="_blank" rel="noopener">
+    <div class="ad-creative">
+      <p class="k">⚡ Open Source · MIT · Free</p>
+      <h4>My Agent Wrote This. I Edited It.</h4>
+      <p>The exact MIT-licensed toolkit that shipped every word on this site. Five AI agents, one human editor, your own hardware. Free forever.</p>
+      <span class="btn">Clone The Repo Free</span>
+    </div>
+  </a>
+</div>
+```
+
+If a swap script has changed either creative, use whatever it says is current, check an existing recent article (e.g. `748b-deepseek-v4-1-flash-one-rtx-4090-vram-not-the-wall.html`) for the live creative before filling.
+
+**NO EM DASHES.** Never use the em dash character in copy, CTAs, or body text. Use a comma, a period, a colon, or a rewrite instead.
 
 **Alignment (desktop):** Only the article body is centered. `.article-body` is `max-width:760px; margin:0 auto` so the reading text has equal dead space on both sides of the ~968px main column. The `.article-title` and `.article-deck` stay left-aligned as designed (do NOT add `margin:0 auto` to them). The product CTA slot (`.ad-slot`) is full-width (`max-width:none`) with `text-align:center`, and `.ad-creative` has `text-align:center`. Do NOT change `.ad-slot` to `max-width:728px`, remove `text-align:center`, or add `margin:0 auto` to the title/deck.
 
@@ -366,15 +393,17 @@ NOTE: this is NOT an "ad." It is Vinny's own product, the **Sovereign AI Stack b
 **Tutorials CTA** (optional, engineering/infra articles):
 ```html
 <div class="tutorials-cta">
-  <h3>Build Real AI Infrastructure</h3>
-  <p>PhantomByte teaches you to build real AI infrastructure yourself: local AI stacks, autonomous agents, multi-agent orchestration, web scraping, and custom tools. Step-by-step PDF tutorials you download, follow, and deploy. No subscriptions. No fluff. Just skills that ship.</p>
-  <div style="text-align:center"><a class="tbtn" href="https://phantom-byte.com/tutorials" target="_blank" rel="noopener">Browse Tutorials →</a></div>
+  <h3>AI Agent Engineering, Tested On Real Hardware</h3>
+  <p>The engineer's notebook behind this site lives on DEV Community: local LLM inference benchmarks, AI agent architecture, model weight audits, RAG and memory design, LLM security, and self-hosted AI stacks, written from runs, not press releases. Free to read, no email gate, no fluff.</p>
+  <div style="text-align:center"><a class="tbtn" href="https://dev.to/phantom-byte" target="_blank" rel="noopener">Read The Field Notes On DEV →</a></div>
 </div>
 ```
 
+**Gap above the share section:** the share footer sits directly under this CTA and its default 60px margin plus 30px padding reads as dead space. Keep the tighter spacing by writing the footer tag as `<div class="article-footer" style="margin-top:0;padding-top:18px">` on every article that carries the tutorials CTA.
+
 **Share section** (keep the `share-btn-*` classes so `scripts/share-buttons.js` binds):
 ```html
-<div class="article-footer">
+<div class="article-footer" style="margin-top:0;padding-top:18px">
   <div class="share-section">
     <h3>Share this article</h3>
     <div class="share-buttons">

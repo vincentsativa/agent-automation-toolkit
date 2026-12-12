@@ -30,6 +30,12 @@ ENV_FILES = [
     r'C:/Users/<user>/work/secrets/windows-hermes-backup.env',
     r'C:/Users/<user>/work/secrets/fifi-hermes-backup.env',
 ]
+CRON_FILES = [
+    r'C:/Users/<user>/work/src/wsl-hermes-backup/cron/jobs.json',
+    r'C:/Users/<user>/AppData/Local/hermes/cron/jobs.json',
+    r'C:/Users/<user>/AppData/Local/hermes/profiles/fifi/cron/jobs.json',
+    r'C:/Users/<user>/work/src/instabox-Hermes-agent/cron/jobs.json',
+]
 PI_SCRIPTS = r'C:/Users/<user>/.pi/agent/scripts'
 WIN_SCRIPTS = r'C:/Users/<user>/AppData/Local/hermes/scripts'
 PI_EXTS = r'C:/Users/<user>/.pi/agent/extensions'
@@ -63,6 +69,35 @@ def env_secrets():
     return out
 
 
+def cron_passwords():
+    """Plaintext SMTP passwords written into cron prompts as `pass <value>`.
+
+    The gate only sees `label = value` shapes, so a password in prose (`pass X`)
+    slipped out once. Read it from the live jobs.json and scrub it like any other.
+    """
+    pat = re.compile(r'(?i)\bpass(?:word)?\b[\s:=]*([^\s"\'`,;)]{8,})')
+    vals = set()
+    for f in CRON_FILES:
+        if not os.path.exists(f):
+            continue
+        try:
+            d = json.load(open(f, encoding='utf-8', errors='replace'))
+        except Exception:
+            continue
+        jobs = d.get('jobs', d) if isinstance(d, dict) else d
+        for j in jobs:
+            if not isinstance(j, dict):
+                continue
+            txt = j.get('prompt') or j.get('instructions') or ''
+            for m in pat.finditer(txt):
+                v = m.group(1)
+                if (len(v) >= 10 and any(c.isdigit() for c in v)
+                        and not v.lower().startswith(('http', 'your_', 'replace', '<', '${'))
+                        and v != PW_PLACEHOLDER and 'REDACTED' not in v):
+                    vals.add(v)
+    return vals
+
+
 def skill_password():
     p = r'C:/Users/<user>/.pi/agent/skills/email-sender/SKILL.md'
     if not os.path.exists(p):
@@ -90,7 +125,8 @@ def history_passwords():
     return vals
 
 
-SECRETS = [(v, PW_PLACEHOLDER) for v in (skill_password() | history_passwords())]
+SECRETS = [(v, PW_PLACEHOLDER) for v in (skill_password() | history_passwords()
+                                          | cron_passwords())]
 SECRETS += [(v, '[REDACTED_SECRET]') for v in env_secrets()]
 SECRETS.sort(key=lambda x: -len(x[0]))
 

@@ -45,8 +45,8 @@ Which agent or script produces each of those is listed in
 
 | Path | Contents |
 | --- | --- |
-| [`scripts/`](scripts) | 110 runnable scripts (Python, Bash, Node), grouped by domain and by the agent that runs them |
-| [`skills/`](skills) | 420 skill definitions, 384 Hermes (273 active, 111 retired), 23 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
+| [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by the agent that runs them |
+| [`skills/`](skills) | 423 skill definitions, 385 Hermes (273 active, 112 retired), 25 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
 | [`crons/`](crons) | 53 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
@@ -134,7 +134,7 @@ rate-limit and their "Apply" links point back at themselves.
 | `probe_ats_slugs.py` | Probe Greenhouse / Lever / Ashby slugs in parallel before adding a company |
 | `seed_ledger_from_document.py` | Seed the cross-day ledger from a list delivered outside the pipeline |
 
-### Hermes agent home, `scripts/hermes/` (37 scripts)
+### Hermes agent home, `scripts/hermes/` (38 scripts)
 
 The scripts in the WSL agent's own `~/.hermes/scripts` directory: the cron workers, the
 pre-tool-call hooks, and the operational jobs the schedule calls. These are what the jobs
@@ -345,15 +345,15 @@ Briefs`. The other three agents get the same treatment in their own tables; see
 
 ## Skills, `skills/`
 
-420 skill definitions. A skill is what an agent loads before doing that class of work:
+423 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
 | `hermes-` | 273 | Active procedures shared by the four Hermes agents |
-| `hermes-archive-` | 111 | Retired procedures kept as reference rather than deleted |
-| `pi-` | 23 | Pi agent procedures: site deploys, repo maintenance, this toolkit's own pipeline |
+| `hermes-archive-` | 112 | Retired procedures kept as reference rather than deleted |
+| `pi-` | 25 | Pi agent procedures: site deploys, repo maintenance, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
