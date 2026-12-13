@@ -12,8 +12,8 @@ tables use the same format.
 
 The WSL table is the live one; it documents the full field set. In the WSL table two jobs
 are disabled and kept for reference: `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent
-Change Briefs`. Six of the Windows jobs are disabled the same way, the Windows profile
-having moved its work to the cloud model. Fifi has no disabled jobs: all seven run.
+Change Briefs`. Six of the ten Windows jobs are disabled the same way. Fifi has no
+disabled jobs: all seven run.
 
 Each entry:
 
