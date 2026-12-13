@@ -1,0 +1,19 @@
+{
+  "_comment": "SMTP transport for the outreach send. Runs on this Windows machine only, never on the box. No password in this file: the password is read at send time from password_file[password_key], so it exists in exactly one place.",
+  "from_address": "hello@phantom-byte.com",
+  "from_name": "Vinny Barreca",
+  "smtp_host": "smtp.ionos.com",
+  "smtp_port": 587,
+  "starttls": true,
+  "smtp_user": "hello@phantom-byte.com",
+  "password_file": "//wsl.localhost/Ubuntu~/.config/phantombyte/mailer.env",
+  "password_key": "PHANTOMBYTE_SMTP_PASS",
+  "reply_to": "hello@phantom-byte.com",
+  "daily_cap": 20,
+  "send_window": {
+    "_comment": "Local Eastern time. Chosen to sit clear of the Email Deliverability Rescue sends (buyer staged 00:00, sent 09:00; agency staged 09:30, sent 13:00) so the two campaigns never share a sending window or the IONOS meter.",
+    "start": "14:30",
+    "end": "16:30",
+    "weekdays": "Mon-Fri"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Named metros as [south, west, north, east] bounding boxes, in the order Overpass expects. Expansion order when the pool runs short is in SKILL.md.",
+  "metros": {
+    "suffolk_ny": [40.50, -73.60, 40.99, -71.85],
+    "nassau_ny": [40.55, -73.75, 40.92, -73.42],
+    "nyc_bronx": [40.78, -73.95, 40.92, -73.74],
+    "nyc_brooklyn": [40.55, -74.05, 40.74, -73.83],
+    "nyc_queens": [40.54, -73.96, 40.80, -73.70],
+    "nyc_manhattan": [40.70, -74.03, 40.88, -73.90]
+  },
+  "default_metro": "suffolk_ny",
+  "overpass_mirrors": [
+    "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+  ]
+}

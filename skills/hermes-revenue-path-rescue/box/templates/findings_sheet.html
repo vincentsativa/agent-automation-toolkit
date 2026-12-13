@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Findings sheet - {{business}}</title>
+<style>
+  @page { size: Letter; margin: 14mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 11.6px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #2c2521; background: #fff;
+  }
+  .brand { font: 800 10px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: .16em;
+           text-transform: uppercase; color: #7b2cbf; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; margin: 6px 0 2px; letter-spacing: -.02em; }
+  .meta { color: #6f655c; font-size: 11px; margin: 0 0 8px; }
+  .rule { height: 3px; background: #9d4edd; border-radius: 2px; margin: 8px 0 12px; }
+  h2 { font-family: Georgia, serif; font-size: 13px; margin: 10px 0 4px; }
+  .fail { border: 1px solid #f0c0b8; background: #fdecea; border-radius: 8px; padding: 7px 10px; margin: 0 0 6px; }
+  .fail b { color: #b42318; }
+  .measured { color: #6f655c; font-size: 10.5px; }
+  .shotwrap { display: flex; gap: 8px; margin: 6px 0 0; }
+  .shot { flex: 1; border: 1px solid #e9dfd2; border-radius: 6px; overflow: hidden; background: #fffdf9; }
+  .shot img { width: 100%; display: block; max-height: 250px; object-fit: contain; object-position: top; }
+  .shot span { display: block; font-size: 9.5px; color: #6f655c; padding: 3px 5px; }
+  .fix { border: 1px solid #e9dfd2; background: #fffdf9; border-radius: 8px; padding: 8px 10px; }
+  .fix p { margin: 0 0 6px; }
+  .fix p:last-child { margin: 0; }
+  .foot { border-top: 1px solid #e9dfd2; margin-top: 12px; padding-top: 7px; color: #6f655c; font-size: 10px; }
+  .price { font-family: Georgia, serif; font-weight: 700; color: #2c2521; }
+</style>
+</head>
+<body>
+  <div class="brand">PhantomByte</div>
+  <h1>{{business}} - revenue path findings</h1>
+  <p class="meta">Tested: {{tested_url}} &nbsp;|&nbsp; Measured: {{measured_at_et}} &nbsp;|&nbsp; Check: booking/contact path, desktop and mobile</p>
+  <div class="rule"></div>
+
+  <h2>What was observed</h2>
+  {{failures_html}}
+
+  <h2>What it looked like</h2>
+  <div class="shotwrap">{{screenshots_html}}</div>
+
+  <h2>The fix</h2>
+  <div class="fix">{{fixes_html}}</div>
+
+  <div class="foot">
+    <p><span class="price">${{price}}</span> flat fixes this one path, one location: the change itself, then the same check run again to prove the failure is gone. {{retest}}</p>
+    <p>{{change_sheet_note}}</p>
+    <p>Business data (c) OpenStreetMap contributors. This sheet states only what was measured on the date above.</p>
+  </div>
+</body>
+</html>

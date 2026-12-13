@@ -1,0 +1,11 @@
+{
+  "_comment": "The single source for the price. The website, the findings sheet and the outreach email all read repair_price from here. No other file holds a typed price.",
+  "repair_price": 495,
+  "monitoring_price": 75,
+  "currency": "USD",
+  "payment_link": "https://www.paypal.com/ncp/payment/W9RBRUWQWX43Y",
+  "subject": "A measured problem on your booking page",
+  "body_template": "Hi {business_name},\n\nYour {path_kind} path failed this specific check today: {measured_defect}\n\nThe attached sheet includes the screenshot and failed step. I fix one path for ${price} and retest it with the same check. No call is needed.\n\n{retest_promise}\n\nVinny Barreca\nPhantomByte\[REDACTED_EMAIL]\n\nIf this is not for you, reply \"stop\" and I will not contact you again.",
+  "retest_promise": "After the repair, the same check runs again and you get a before-and-after sheet. If the failure is still there, the ${price} is refunded.",
+  "change_sheet_note": "If you would rather keep your access, you get the exact change sheet instead: each failing step, the exact change, and the retest after your web person applies it."
+}

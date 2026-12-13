@@ -245,7 +245,7 @@ The HTML must include this exact V1 console footer (from `article-template-new.h
       <div class="foot-col">
         <h4>Articles</h4>
         <ul>
-          <li><a href="index.html#feed">Archive</a></li>
+          <li><a href="https://articles.phantom-byte.com/">Articles</a></li>
           <li><a href="rss.xml">RSS Feed</a></li>
           <li><a href="sitemap.xml">Sitemap</a></li>
         </ul>
@@ -276,7 +276,7 @@ The HTML must include this exact V1 console footer (from `article-template-new.h
 
 **Verify before deploy:**
 - ✅ Footer uses `foot-grid` / `foot-col` / `foot-brand` / `foot-bottom` classes (NOT `site-footer` / `footer-content` / `footer-links` / `footer-social`)
-- ✅ Articles column has Archive (`index.html#feed`), RSS Feed (`rss.xml`), Sitemap (`sitemap.xml`)
+- ✅ Articles column has Articles (`https://articles.phantom-byte.com/`, never `Archive`, never `index.html#feed`), RSS Feed (`rss.xml`), Sitemap (`sitemap.xml`)
 - ✅ Network column has PhantomByte Services, Tutorials, Sovereign AI Blueprint, Vincent Sativa (all with `target="_blank" rel="noopener"`)
 - ✅ Social column has X/Twitter and Pinterest
 - ✅ Buy Me a Coffee link → `https://buymeacoffee.com/DrVincentSativa`

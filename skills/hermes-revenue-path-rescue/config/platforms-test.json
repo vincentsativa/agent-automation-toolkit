@@ -1,0 +1,15 @@
+{
+  "_comment": "Fixture-only platform list. selftest.py points the scanner at this file, never at platforms.json.",
+  "platforms": {
+    "test": {
+      "name": "Test Platform",
+      "verified": true,
+      "host_patterns": ["127.0.0.1", "localhost"],
+      "widget_selectors": [
+        ".test-booking-widget",
+        "iframe[src*='booking-widget.js']"
+      ],
+      "placeholder_selectors": [".test-booking-embed"]
+    }
+  }
+}

@@ -33,6 +33,25 @@ cd C:/Users/<user>/workspace/phantom-byte-website
 
 This builds the Docker image, pushes to gcr.io, deploys to the `phantom-byte` Cloud Run service, and verifies the live site. Same workflow as the articles site (`deploy-article.sh`).
 
+### Docker Desktop down: use Cloud Build
+
+`deploy-site.sh` pipes every docker and gcloud command through `tail`, so a failed
+build still reaches "Deployment Complete". If Docker Desktop is not running the
+script prints a green success with nothing deployed. The reliable path when
+Docker is down is Cloud Build, which builds in Google's infrastructure:
+
+```bash
+cd C:/Users/<user>/workspace/phantom-byte-website
+gcloud builds submit --config cloudbuild.yaml .
+```
+
+That builds, pushes and deploys in one step (measured 2026-12-13, about 75 s).
+Verify afterwards with a cache buster, never by trusting the script's output:
+
+```bash
+curl -s "https://phantom-byte.com/revenue-path-rescue?cb=$(date +%s)" | grep -o "<title>[^<]*</title>"
+```
+
 ### Manual deploy (if script fails):
 ```bash
 cd C:/Users/<user>/workspace/phantom-byte-website
@@ -92,6 +111,10 @@ gcloud run deploy phantom-byte \
 8. **Tutorials**, 9 tutorial links with prices
 9. **Final CTA**, contact form (kept exactly as original)
 10. **Footer**, About | Articles | Tutorials | Sitemap + tagline
+
+### Footer
+- Every page ends with the same 4-column footer (brand + tagline + Buy Me a Coffee, Articles column, Network column, contact/legal).
+- **Articles link rule (fixed 2026-12-13):** the article link reads `Articles` and points at `https://articles.phantom-byte.com/`. Never label it `Archive`, never link `https://articles.phantom-byte.com/#feed` (that lands mid-page in the archives section). Present in `index.html`, `about.html`, `tutorials/index.html`, `email-deliverability-rescue.html`, `revenue-path-rescue.html`; a copied footer keeps this line. Verify with `grep -rn 'articles.phantom-byte.com/#feed' . --include=*.html`, no output means it holds.
 
 ### Contact Form (KEPT EXACTLY FROM ORIGINAL)
 - **Form ID:** `contactForm`

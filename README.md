@@ -46,9 +46,9 @@ Which agent or script produces each of those is listed in
 | Path | Contents |
 | --- | --- |
 | [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by the agent that runs them |
-| [`skills/`](skills) | 423 skill definitions, 385 Hermes (273 active, 112 retired), 25 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
+| [`skills/`](skills) | 434 skill definitions, 394 Hermes (282 active, 112 retired), 27 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
-| [`crons/`](crons) | 53 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
+| [`crons/`](crons) | 58 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
 
 Python 3.9+ with the standard library for most of it; `playwright`, `requests`, `scrapling`
@@ -63,16 +63,24 @@ skills, memories, cron scheduler and Telegram gateway) runs in four places:
 - **WSL Hermes** on the Linux dev box (the `frank` mailbox, agent 2). Its own home
   directory, a 38-job cron table and its own nightly backup.
 - **Windows Hermes** on the Windows workstation (the `karma` mailbox, agent 3). The
-  Windows-native twin: its own skills, its own 10-job cron table, its own backup.
+  Windows-native twin: its own skills, its own 10-job cron table, its own backup. It now
+  also runs its own skill library: `hermes-skill-library-management` audits which skills
+  were actually read, which never were, and disables the dead ones instead of deleting
+  them, with a curator ledger as the record.
 - **Fifi**, a separate Hermes profile on the same Windows machine with its own home,
-  skills and a two-job cron table (a daily remote-jobs finder and a nightly backup of the
-  profile itself).
+  skills and a seven-job cron table. Fifi's job is the Revenue Path Rescue campaign: a
+  nightly booking-path scan across a prospect list, the weekday outreach send, an hourly
+  customer-mail drafter, a weekday free-check request pull and an hourly PayPal watcher,
+  alongside the older daily remote-jobs finder and the nightly backup of the profile
+  itself. Its default model moved to `deepseek-v4.1-flash:1017` on `ollama-cloud`.
 - **InstaBox Hermes** on the InstaBox cloud VM (`freemachine`), the same harness running
   in the cloud with a three-job cron table.
 
 **Pi** (this coding agent) runs in two places:
 
-- **Windows Pi** on the workstation, handling the public sites and deployment work.
+- **Windows Pi** on the workstation, handling the public sites and deployment work. It is
+  also where new procedure is written first: the Revenue Path Rescue skills, their scanner
+  and the nightly scan script were authored here and then copied into the Fifi profile.
 - **InstaBox Pi** on the same cloud VM.
 
 Each agent keeps its own state and backs up to its own private git remote
@@ -104,6 +112,42 @@ aside so a legitimate write is not refused, one strips hard-wrapping from delive
 The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
+
+## What changed in the 2026-12-13 refresh
+
+Eleven skills, five cron jobs and one campaign arrived since the 2026-12-11 export. All of
+it is in the tree, none of it replaced what was already there.
+
+**Fifi the dog's profile became the campaign runner.** Five jobs were added to
+[`crons/fifi-cron-jobs.json`](crons/fifi-cron-jobs.json), taking it from two jobs to seven:
+
+| Job | Expression | Runner | What it does |
+| --- | --- | --- | --- |
+| `RPR NIGHTLY SCAN` | `0 21 * * 0-4` | script | Runs the booking-path scan over the next batch of prospects and writes the findings sheet |
+| `RPR OUTREACH SEND` | `30 14 * * 1-5` | script | Sends the staged outreach for the day, weekdays only |
+| `RPR CUSTOMER MAIL DRAFTS` | `15 * * * *` | agent | Turns inbound customer replies into drafts, hourly |
+| `RPR FREE CHECK REQUESTS` | `0 8 * * 1-5` | script | Pulls free-check form submissions and queues them as scan targets |
+| `RPR PAYPAL WATCH` | `0 * * * *` | script | Watches for the payment that turns a free check into the paid repair |
+
+The two older Fifi jobs, `Remote jobs finder` and `fifi-profile-daily-backup`, still run
+unchanged. Five of the seven make no model call at all.
+
+**Windows Hermes gained a skill library with an audit trail.**
+`hermes-software-development-hermes-skill-library-management` is new: it reads the curator
+ledger and the usage counters, reports which skills were loaded and which were never
+loaded, and disables the unused ones in a way that is reversible, so a 400-skill library
+stops costing load time without anything being thrown away.
+
+**Pi wrote the Revenue Path Rescue procedures.** `pi-revenue-path-rescue` and
+`pi-revenue-path-rescue-ops` are the scanner, the findings sheet, the box runner, the
+scoring config and the operating rules for the campaign Fifi runs.
+
+**The rest of the new skills:** `hermes-devops-hermes-cron-job-authoring`,
+`hermes-devops-hermes-skill-library-admin`, `hermes-devops-paypal-payment-link-builder`,
+`hermes-content-swarm-phantombyte-offer-pages`, `hermes-productivity-coding-agent-build-plan`,
+`hermes-research-osm-overpass`. Three of those exist because a job broke in a way that only
+happens in a 38-job table: authoring a job correctly, administering the library it loads
+from, and building a payment link that survives a test transaction.
 
 ## Scripts
 
@@ -293,7 +337,7 @@ Format parsers that turn structured plain text into HTML ready for WeasyPrint PD
 [`crons/hermes-cron-jobs.json`](crons/hermes-cron-jobs.json) is the WSL Hermes job table, exported
 with credentials and delivery targets removed: name, expression, enabled state, runner
 type, model, provider, preloaded skills and the full instruction. Three more tables ship
-alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (2 jobs) and
+alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (7 jobs) and
 `instabox-cron-jobs.json` (3 jobs), same format, one per agent.
 [`crons/README.md`](crons/README.md) documents every field and lists what each job runs.
 
@@ -316,7 +360,7 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `IronPulse 11am` | `0 11 * * *` | agent |
 | `MONEY IDEAS DEEP DIVE (MONDAY)` | `30 18 * * 1` | agent |
 | `MONEY IDEAS REGISTRY REVIEW (FRIDAY)` | `30 18 * * 5` | agent |
-| `MONEY MAKING IDEAS TO USE INSTABOX.SH` | `0 18 * * *` | agent |
+| `MONEY-MAKING OPPORTUNITY SCREEN - DAILY RUN` | `0 18 * * *` | agent |
 | `Ollama version check AM edition` | `0 9 * * *` | agent |
 | `PARTNER DIRECTORY REFILL` | `0 4,7 * * *` | script |
 | `PARTNER OUTREACH REFILL` | `30 9 * * 1-5` | script |
@@ -339,31 +383,32 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `x-algorithm repo update watcher` | `15 8 * * 0,3,6` | agent |
 
 `script` runs with no model attached; `agent` runs the instruction in a session with the
-listed skills preloaded. One job is disabled and kept for reference: `Weekly Agent Change
-Briefs`. The other three agents get the same treatment in their own tables; see
-[`crons/README.md`](crons/README.md).
+listed skills preloaded. Two jobs here are disabled and kept for reference:
+`TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. The other three agents
+get the same treatment in their own tables; see [`crons/README.md`](crons/README.md).
 
 ## Skills, `skills/`
 
-423 skill definitions. A skill is what an agent loads before doing that class of work:
+434 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 273 | Active procedures shared by the four Hermes agents |
+| `hermes-` | 282 | Active procedures shared by the four Hermes agents |
 | `hermes-archive-` | 112 | Retired procedures kept as reference rather than deleted |
-| `pi-` | 25 | Pi agent procedures: site deploys, repo maintenance, this toolkit's own pipeline |
+| `pi-` | 27 | Pi agent procedures: site deploys, repo maintenance, the Revenue Path Rescue scanner, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
-Largest groups: `mlops` (47) and `content-swarm` (46), the article pipeline from outline
-selection to publication, distribution, keyword research and platform-specific copy;
-`devops` (29), installation, config, backup, desktop app, containers, model routing;
-`research` (23); `productivity` (18); `behavioral` (15), the verification rules the agent
-applies to itself; `hermes` (14), the agent configuring its own install; `creative` (13);
-`autonomous-ai-agents` (10); `software-development` (9), debugging, planning, TDD, code
-review, subagent workflows; `prospecting` (7).
+Largest groups: `mlops` (47) and `content-swarm` (47), the article pipeline from outline
+selection to publication, distribution, keyword research, offer pages and
+platform-specific copy; `devops` (32), installation, config, backup, desktop app,
+containers, model routing, cron authoring, skill-library administration; `research` (24);
+`productivity` (19); `behavioral` (15), the verification rules the agent applies to itself;
+`hermes` (14), the agent configuring its own install; `creative` (13);
+`autonomous-ai-agents` (10); `software-development` (10), debugging, planning, TDD, code
+review, subagent workflows, skill-library management; `email` (9); `prospecting` (7).
 
 ## Sanitisation
 

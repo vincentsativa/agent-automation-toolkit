@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact - two layouts</title>
+<style>
+ .desk{display:block}.mob{display:none}
+ @media(max-width:600px){.desk{display:none}.mob{display:block}}
+</style></head>
+<body><h1>Contact</h1>
+<div class="desk"><form><input type="text" name="name"><button type="submit">Send</button></form></div>
+<div class="mob"><form><input type="tel" name="phone"><button type="submit">Send</button></form></div>
+<a href="tel:+15165550123">Call</a>
+</body></html>

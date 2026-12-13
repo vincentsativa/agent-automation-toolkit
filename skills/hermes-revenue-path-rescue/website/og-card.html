@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<style>
+  @page { size: 1200px 630px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(900px 420px at 88% -60px, rgba(157,78,221,.18), transparent 62%),
+      radial-gradient(700px 380px at -8% 100%, rgba(157,78,221,.12), transparent 60%),
+      #faf6ef;
+    color: #2c2521;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 58px 64px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+  .brand svg { width: 40px; height: 40px; }
+  .brand .p { color: #7b2cbf; }
+  .brand .b { color: #2c2521; }
+  .kicker { margin-top: 26px; color: #7b2cbf; font-size: 15px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 62px; line-height: 1.04; letter-spacing: -.03em; margin: 14px 0 0; max-width: 900px; }
+  h1 em { font-style: italic; font-weight: 400; color: #9d4edd; }
+  p { font-size: 22px; line-height: 1.45; color: #4a4038; margin: 18px 0 0; max-width: 860px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; border-top: 3px solid #9d4edd; padding-top: 18px; font-size: 18px; color: #6f655c; }
+  .foot b { color: #2c2521; }
+  .pill { background: #2c2521; color: #fffdf9; border-radius: 50px; padding: 12px 24px; font-weight: 700; font-size: 18px; }
+</style></head>
+<body>
+  <div>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9D4EDD"/><stop offset="100%" stop-color="#7B2CBF"/>
+        </linearGradient></defs>
+        <path fill="url(#g)" d="M50 5C25 5 10 25 10 50v35l8-8 8 8 8-8 8 8 8-8 8 8V50C66 25 60 5 50 5z"/>
+        <circle fill="#0a0a0a" cx="38" cy="42" r="6"/><circle fill="#0a0a0a" cx="62" cy="42" r="6"/>
+        <ellipse fill="#0a0a0a" cx="50" cy="58" rx="8" ry="6"/>
+      </svg>
+      <span><span class="p">Phantom</span><span class="b">Byte</span></span>
+    </div>
+    <div class="kicker">Revenue path rescue</div>
+    <h1>Your customer tapped Book. <em>Did the calendar actually open?</em></h1>
+    <p>Free live diagnostic of your website's booking and contact flow. The exact step where users get stuck, on desktop and on mobile.</p>
+  </div>
+  <div class="foot">
+    <span><b>phantom-byte.com/revenue-path-rescue</b> &nbsp;|&nbsp; measured, not guessed</span>
+    <span class="pill">Free check &rarr;</span>
+  </div>
+</body>
+</html>

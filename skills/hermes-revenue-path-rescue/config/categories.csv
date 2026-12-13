@@ -1,0 +1,5 @@
+name,osm_key,osm_value,expected
+hair_salons,shop,hairdresser,widget_or_form
+beauty_salons,shop,beauty,widget_or_form
+fitness,leisure,fitness_centre,widget_or_form
+auto_repair,shop,car_repair,form

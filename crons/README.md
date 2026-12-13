@@ -7,12 +7,13 @@ tables use the same format.
 | --- | --- | --- | --- |
 | `hermes-cron-jobs.json` | WSL Hermes | 38 | 12 |
 | `windows-hermes-cron-jobs.json` | Windows Hermes | 10 | 3 |
-| `fifi-cron-jobs.json` | fifi profile (Windows) | 2 | 1 |
+| `fifi-cron-jobs.json` | fifi profile (Windows) | 7 | 5 |
 | `instabox-cron-jobs.json` | InstaBox Hermes (cloud VM) | 3 | 1 |
 
-The WSL table is the live one; it documents the full field set. In the WSL table one job
-is disabled and kept for reference: `Weekly Agent Change Briefs`. Six of the Windows jobs
-are disabled the same way.
+The WSL table is the live one; it documents the full field set. In the WSL table two jobs
+are disabled and kept for reference: `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent
+Change Briefs`. Six of the Windows jobs are disabled the same way, the Windows profile
+having moved its work to the cloud model. Fifi has no disabled jobs: all seven run.
 
 Each entry:
 
@@ -69,7 +70,7 @@ gate script before the model sees anything.
 | `IronPulse 11am` | `0 11 * * *` | agent | The 30-story IronPulse report, emailed as an attachment |
 | `MONEY IDEAS DEEP DIVE (MONDAY)` | `30 18 * * 1` | agent | One money idea taken all the way to a sellable asset, delivered by email |
 | `MONEY IDEAS REGISTRY REVIEW (FRIDAY)` | `30 18 * * 5` | agent | Says what moved, what died and what is stuck in the ideas registry |
-| `MONEY MAKING IDEAS TO USE INSTABOX.SH` | `0 18 * * *` | agent | Seven Instabox business opportunities |
+| `MONEY-MAKING OPPORTUNITY SCREEN - DAILY RUN` | `0 18 * * *` | agent | Seven Instabox business opportunities |
 | `Ollama version check AM edition` | `0 9 * * *` | agent | Morning Ollama version check |
 | `PARTNER DIRECTORY REFILL` | `0 4,7 * * *` | script | `partner_directory_refill.sh` alone, no model call |
 | `PARTNER OUTREACH REFILL` | `30 9 * * 1-5` | script | `partner_refill.sh` alone, no model call |
@@ -82,7 +83,7 @@ gate script before the model sees anything.
 | `REPLY LIST FILER` | `15 22 * * *` | agent | `reply_lists.sh` gate: file replies and opt-outs to the right lists |
 | `SOCIAL MEDIA QUESTIONS - 5PM` | `50 16 * * *` | agent | Ten ranked social questions from the day's AI news |
 | `Social Media Questions Email Backstop` | `0 17 * * *` | script | `send_social_email.py` alone, no model call |
-| `TUTORIAL IDEAS USING THE DATA` | `0 22 * * *` | agent | Tutorial ideas from the day's data files |
+| `TUTORIAL IDEAS USING THE DATA` **(disabled)** | `0 22 * * *` | agent | Tutorial ideas from the day's data files |
 | `Three Outlines For Articles` | `45 16 * * *` | agent | Three fact-based article outlines |
 | `WEEKDAY VERIFIER PREFILL` | `0 10 * * 1-5` | script | `weekday_verifier_prefill.sh` alone, no model call |
 | `WEEKEND VERIFIER PREFILL` | `0 10 * * 0,6` | script | `weekend_verifier_prefill.sh` alone, no model call |
@@ -111,8 +112,17 @@ and the three panel jobs.
 
 ## The fifi profile jobs
 
+Fifi is the profile that runs the Revenue Path Rescue campaign. Five of its seven jobs are
+that campaign and five of the seven are `no_agent`, so the hourly and weekday cadence costs
+no model calls unless a human reply needs a draft.
+
 | Job | Expression | Runner | What runs |
 | --- | --- | --- | --- |
+| `RPR NIGHTLY SCAN` | `0 21 * * 0-4` | script | `rpr_nightly_scan.py` alone, no model call: scans the next prospect batch and writes the findings sheet |
+| `RPR OUTREACH SEND` | `30 14 * * 1-5` | script | Sends the staged RPR outreach, weekdays only, no model call |
+| `RPR CUSTOMER MAIL DRAFTS` | `15 * * * *` | agent | Reads the inbox and drafts a reply per customer message, hourly |
+| `RPR FREE CHECK REQUESTS` | `0 8 * * 1-5` | script | Pulls free-check form submissions into the scan queue, no model call |
+| `RPR PAYPAL WATCH` | `0 * * * *` | script | Watches for the incoming payment that converts a free check into a paid repair, no model call |
 | `Remote jobs finder` | `0 10 * * *` | agent | Ten remote jobs from the `remote-job-sources` skill, emailed |
 | `fifi-profile-daily-backup` | `30 3 * * *` | script | `hermes-backup-fifi.py` alone, no model call |
 

@@ -82,7 +82,7 @@ Two runner types, deliberately:
 
 A job that can be made deterministic is made deterministic. There is one live job table
 per agent, all exported in `crons/`: `hermes-cron-jobs.json` (38 jobs, WSL Hermes),
-`windows-hermes-cron-jobs.json` (10 jobs, Windows Hermes), `fifi-cron-jobs.json` (2 jobs,
+`windows-hermes-cron-jobs.json` (10 jobs, Windows Hermes), `fifi-cron-jobs.json` (7 jobs,
 fifi profile) and `instabox-cron-jobs.json` (3 jobs, InstaBox Hermes).
 
 Two cron jobs in the Windows table exist only to make another job reliable: `PANEL RE-ARM`

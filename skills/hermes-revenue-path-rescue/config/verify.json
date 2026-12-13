@@ -1,0 +1,16 @@
+{
+  "_comment": "Contact verification. The RCPT probe runs on this Windows machine because port 25 is blocked from WSL and from the InstaBox box. IPv4 port 25 is blocked from this host; IPv6 is open, so the probe tries every resolved address of every MX host, both families, before any verdict.",
+  "rcpt_from": "hello@phantom-byte.com",
+  "connect_timeout": 12,
+  "probe_concurrency": 6,
+  "catch_all_check": true,
+  "held_verdicts": ["UNKNOWN", "CATCH_ALL"],
+  "hold_unknown": false,
+  "hosted_verifier": {
+    "_comment": "Only for addresses the RCPT probe leaves UNKNOWN. Key lives in the same mailer.env. Sandbox endpoint is free.",
+    "key_file": "//wsl.localhost/Ubuntu~/.config/phantombyte/mailer.env",
+    "key_name": "QUICKEMAILVERIFICATION_API_KEY",
+    "url": "https://api.quickemailverification.com/v1/verify"
+  },
+  "suppression_file": "state/suppression.tsv"
+}

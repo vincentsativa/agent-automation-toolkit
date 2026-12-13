@@ -1,0 +1,35 @@
+{
+  "_comment": "Booking platforms. verified:false means the scanner does not use the entry. An entry becomes verified only after its host_patterns and widget_selectors are checked against at least one known-good live site, in the turn that flips the flag.",
+  "platforms": {
+    "square": {
+      "name": "Square",
+      "verified": true,
+      "host_patterns": ["squareup.com", "square.site", "squarecdn.com"],
+      "widget_selectors": [
+        "iframe[src*='squareup.com']",
+        "[data-square-booking]"
+      ],
+      "placeholder_selectors": ["#square-booking", ".square-booking-embed"]
+    },
+    "mindbody": {
+      "name": "Mindbody",
+      "verified": false,
+      "host_patterns": ["mindbodyonline.com", "mindbody.io", "mbstatic.site"],
+      "widget_selectors": [
+        "iframe[src*='mindbodyonline.com']",
+        "[data-mindbody]"
+      ],
+      "placeholder_selectors": ["#mindbody-widget", ".mindbody-embed"]
+    },
+    "boulevard": {
+      "name": "Boulevard",
+      "verified": true,
+      "host_patterns": ["dashboard.boulevard.io", "joinblvd.com", "static.joinboulevard.com"],
+      "widget_selectors": [
+        "iframe[src*='joinblvd.com']",
+        "[data-boulevard]"
+      ],
+      "placeholder_selectors": ["#blvd-booking", ".blvd-embed"]
+    }
+  }
+}

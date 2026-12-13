@@ -1,0 +1,67 @@
+{
+  "_comment": "One entry per defect code. evidence_required is the exact field that must exist in the named evidence file before the code may be printed on a sheet. No code prints without it.",
+  "codes": {
+    "PATH_HTTP_ERROR": {
+      "code": "PATH_HTTP_ERROR",
+      "test": "This link opens a page that returns an error instead of your booking or contact page.",
+      "proposed_fix": "This link opens a page that returns an error instead of your booking or contact page. The page needs to be restored at this address, or every Book and Contact button needs to point to the live page.",
+      "evidence_required": {
+        "file": "network.json",
+        "field": "passes.<pass>.status",
+        "note": "the main document status for the pass that carries the code"
+      }
+    },
+    "WIDGET_NOT_RENDERED": {
+      "code": "WIDGET_NOT_RENDERED",
+      "test": "Your online booking button is on the page, but the booking window does not open in a browser.",
+      "proposed_fix": "Your online booking button is on the page, but the booking window does not open in a browser. The booking company's embed code on the page needs to be replaced with its current version.",
+      "evidence_required": {
+        "file": "dom.json",
+        "field": "passes.<pass>.widget_count",
+        "note": "zero rendered widgets after the one allowed click"
+      }
+    },
+    "REQUIRED_REQUEST_FAILED": {
+      "code": "REQUIRED_REQUEST_FAILED",
+      "test": "The page asks your booking provider for the booking screen and that request fails.",
+      "proposed_fix": "The page asks your booking provider for the booking screen and that request fails. The site is blocking or losing the connection to the booking provider, and that connection needs to be restored.",
+      "evidence_required": {
+        "file": "network.json",
+        "field": "passes.<pass>.platform_failures",
+        "note": "at least one failed request on a verified platform host"
+      }
+    },
+    "FORM_NOT_FOUND": {
+      "code": "FORM_NOT_FOUND",
+      "test": "There is no contact form on this page.",
+      "proposed_fix": "There is no contact form on this page. The form needs to be put back, or the button needs to point to the page that has it.",
+      "evidence_required": {
+        "file": "dom.json",
+        "field": "passes.<pass>.form_count",
+        "note": "zero visible forms holding an input and a submit control"
+      }
+    },
+    "BAD_TEL_LINK": {
+      "code": "BAD_TEL_LINK",
+      "test": "The tap-to-call number on this page is written in a form phones cannot dial.",
+      "proposed_fix": "The tap-to-call number on this page is written in a form phones cannot dial. It needs to be saved as the full number with country code.",
+      "evidence_required": {
+        "file": "dom.json",
+        "field": "passes.<pass>.tel_bad",
+        "note": "the raw tel: value that fails the digit test"
+      }
+    },
+    "SCAN_FAILED": {
+      "code": "SCAN_FAILED",
+      "test": null,
+      "proposed_fix": null,
+      "evidence_required": {
+        "file": "dom.json",
+        "field": "passes.<pass>.error",
+        "note": "never printed on a sheet, never a lead"
+      }
+    }
+  },
+  "severity_rule": "high when the code is observed in both passes, medium when in one pass",
+  "qualified_rule": "qualified is true only when at least one of PATH_HTTP_ERROR, WIDGET_NOT_RENDERED, REQUIRED_REQUEST_FAILED, FORM_NOT_FOUND, BAD_TEL_LINK is present. A slow or unusual page alone sets no code."
+}
