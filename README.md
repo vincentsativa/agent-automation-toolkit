@@ -1,11 +1,8 @@
 # Agent Automation Toolkit
 
-Production scripts, scheduled cron jobs, and reusable skill definitions running six
-autonomous agents across two harnesses (**Hermes** and **Pi**). Built as a live multi-host
-automation runtime rather than a demo.
+Production scripts, scheduled cron jobs, and reusable skill definitions running six autonomous agents across two harnesses (Hermes and Pi). Built as a live multi-host automation runtime rather than a demo.
 
-Every piece of this repository exists because a previous run reported success that was not
-true.
+Every piece of this repository exists because a previous run reported success that was not true.
 
 - A keyword report went out with the attachment missing, because the send was handed a path
   Windows Python could not resolve. `scripts/email-ops/imap_readback.py` now re-reads the
