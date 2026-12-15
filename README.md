@@ -1,7 +1,8 @@
 # Agent Automation Toolkit
 
-Scripts, scheduled jobs and skill definitions that run six agents on two harnesses,
-**Hermes** and **Pi**, as a working automation system rather than a demo.
+Production scripts, scheduled cron jobs, and reusable skill definitions running six
+autonomous agents across two harnesses (**Hermes** and **Pi**). Built as a live multi-host
+automation runtime rather than a demo.
 
 Every piece of this repository exists because a previous run reported success that was not
 true.
