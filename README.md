@@ -23,6 +23,7 @@ because a status line that is always printed stops being read.
 
 ## Live Output
 
+Those checks are what let the publishing side run unattended without false success reports.
 This toolkit powers a production multi-agent publishing pipeline. Autonomous agents handle
 research, drafting, formatting, and cross-platform distribution for technical articles,
 tutorials, and pins, while deterministic verification hooks and human-in-the-loop gates
@@ -44,71 +45,70 @@ Which agent or script produces each of those is listed in
 
 | Path | Contents |
 | --- | --- |
-| [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by the agent that runs them |
-| [`skills/`](skills) | 434 skill definitions, 394 Hermes (282 active, 112 retired), 27 Pi, 6 Fifi and 7 InstaBox, each with its bundled `references/`, `scripts/` and `templates/` |
+| [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
+| [`skills/`](skills) | 434 skill definitions: 394 Hermes (282 active, 112 retired), 27 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
-| [`crons/`](crons) | 58 scheduled jobs across the four Hermes agents: expression, runner type, model, preloaded skills and the full instruction each one executes |
+| [`crons/`](crons) | 58 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
 
-Python 3.9+ with the standard library for most of it; `playwright`, `requests`, `scrapling`
-and `weasyprint` only where a script says so. Bash for the shell helpers, Node 18+ for the
-two `.mjs` files.
+Python 3.9+ and the standard library cover most of it; `playwright`, `requests`, `scrapling`
+and `weasyprint` appear only where a script requires them. Bash covers the shell helpers;
+Node 18+ covers the two `.mjs` files.
 
 ## How it fits together
 
 Two harnesses, six agents. **Hermes** (an open-source agent with its own home directory,
 skills, memories, cron scheduler and Telegram gateway) runs in four places:
 
-- **WSL Hermes** on the Linux dev box (the `frank` mailbox, agent 2). Its own home
-  directory, a 38-job cron table and its own nightly backup.
-- **Windows Hermes** on the Windows workstation (the `karma` mailbox, agent 3). The
-  Windows-native twin: its own skills, its own 10-job cron table, its own backup. It now
-  also runs its own skill library: `hermes-skill-library-management` audits which skills
-  were actually read, which never were, and disables the dead ones instead of deleting
-  them, with a curator ledger as the record.
-- **Fifi**, a separate Hermes profile on the same Windows machine with its own home,
-  skills and a seven-job cron table. Fifi's job is the Revenue Path Rescue campaign: a
-  nightly booking-path scan across a prospect list, the weekday outreach send, an hourly
+- **WSL Hermes** on the Linux dev box (`frank` mailbox, agent 2): its own home directory,
+  a 38-job cron table and a nightly backup.
+- **Windows Hermes** on the Windows workstation (`karma` mailbox, agent 3): the
+  Windows-native twin, with its own skills, a 10-job cron table and its own backup. It also
+  runs its own skill library: `hermes-skill-library-management` audits which skills were
+  actually read, disables the dead ones instead of deleting them, and records the result in
+  a curator ledger.
+- **Fifi**, a separate Hermes profile on the same Windows machine, with its own home, skills
+  and a seven-job cron table. Fifi runs the Revenue Path Rescue campaign: a nightly
+  booking-path scan across a prospect list, the weekday outreach send, an hourly
   customer-mail drafter, a weekday free-check request pull and an hourly PayPal watcher,
   alongside the older daily remote-jobs finder and the nightly backup of the profile
   itself. Its default model moved to `deepseek-v4.1-flash:1017` on `ollama-cloud`.
-- **InstaBox Hermes** on the InstaBox cloud VM (`freemachine`), the same harness running
-  in the cloud with a three-job cron table.
+- **InstaBox Hermes** on the InstaBox cloud VM (`freemachine`), the same harness running in
+  the cloud with a three-job cron table.
 
 **Pi** (this coding agent) runs in two places:
 
-- **Windows Pi** on the workstation, handling the public sites and deployment work. It is
-  also where new procedure is written first: the Revenue Path Rescue skills, their scanner
-  and the nightly scan script were authored here and then copied into the Fifi profile.
+- **Windows Pi** on the workstation, handling the public sites and deployment work. New
+  procedure is written here first: the Revenue Path Rescue skills, their scanner and the
+  nightly scan script were authored on Windows Pi and then copied into the Fifi profile.
 - **InstaBox Pi** on the same cloud VM.
 
 Each agent keeps its own state and backs up to its own private git remote
 (`hermes-backup.sh` in WSL, `hermes-backup.py` on Windows, `hermes-backup-fifi.py` for the
-fifi profile, a nightly job on the VM), and `agent-change-brief-collect.sh` turns the
-week's commits in the shared backup repository into a brief the agents read before they
-change anything.
+fifi profile, a nightly job on the VM). `agent-change-brief-collect.sh` turns the week's
+commits in the shared backup repository into a brief the agents read before changing
+anything.
 
 Three mechanisms do most of the work:
 
 **A scheduler that distinguishes scripts from prompts.** Every job in the four cron tables
 carries a `runner`. A `deterministic-script` job has `no_agent: true`: it runs its script
-and nothing else, so it makes no model call at all. That covers twelve of the thirty-eight
-WSL Hermes jobs, including both backups, the verifier prefills, the harvest and refill
-scripts and the post-update health check. An `agent-prompt` job runs its `instructions` in
-a session, and seven of those run a script first that states the verdict in its output, so
-the instruction can tell the agent to report one line and stop or go ahead and do the
+and nothing else, so it makes no model call. That covers twelve of the thirty-eight WSL
+Hermes jobs, including both backups, the verifier prefills, the harvest and refill scripts
+and the post-update health check. An `agent-prompt` job runs its `instructions` in a
+session, and seven of those run a script first that states the verdict in its output, so
+the instruction can tell the agent to report one line and stop, or go ahead and do the
 work. The cheap half of every job stays deterministic.
 
 **Silence as a signal.** Jobs print nothing when there is nothing to say. The cron treats
-empty output as a silent success, so the Telegram channel stays quiet and the one job that
-must always speak (`BRUSH FEFE'S TEETH`) is written to say so explicitly. That convention
-is what makes a 38-job schedule readable instead of a stream of "nothing happened"
-messages.
+empty output as a silent success, so the Telegram channel stays quiet, and the one job that
+must always speak (`BRUSH FEFE'S TEETH`) says so explicitly. That convention is what makes a
+38-job schedule readable instead of a stream of "nothing happened" messages.
 
 **Pre-tool-call hooks.** Three scripts in [`scripts/hermes/`](scripts/hermes) run before a
 tool executes: one enforces a per-turn tool-call ceiling, one moves a stale scratch file
-aside so a legitimate write is not refused, one strips hard-wrapping from delivered text.
-The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
+aside so a legitimate write is not refused, and one strips hard-wrapping from delivered
+text. The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
 
