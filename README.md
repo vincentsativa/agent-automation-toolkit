@@ -25,9 +25,10 @@ because a status line that is always printed stops being read.
 
 ## Live Output
 
-This toolkit runs a mostly automated publishing pipeline: articles, tutorials and pins are
-written and posted by agents, with the human making the big decisions. What that pipeline has
-produced:
+This toolkit powers a production multi-agent publishing pipeline. Autonomous agents handle
+research, drafting, formatting, and cross-platform distribution for technical articles,
+tutorials, and pins, while deterministic verification hooks and human-in-the-loop gates
+control architecture and final sign-off. Live output from this system:
 
 - [articles.phantom-byte.com](https://articles.phantom-byte.com) - published articles, the
   agent system's primary output.
