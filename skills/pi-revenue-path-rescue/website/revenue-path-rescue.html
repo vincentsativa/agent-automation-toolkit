@@ -180,6 +180,12 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
   .card.hi{border-color:#e3cdf8;background:linear-gradient(180deg,#fdfbff 0%,#faf4ff 100%);box-shadow:var(--shadow-lift)}
   .card h2{margin-top:0}
+  .start-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+  .start-alt{border-left:1px solid var(--line);padding-left:34px}
+  .start-alt-lead{font-size:19px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+  .start-alt .fine{margin-top:0;font-size:16px;line-height:1.55}
+  .start-alt .fine + .fine{margin-top:12px}
+  .start-alt .cta{margin-top:16px}
   .row{margin:0 0 14px}
   label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0 0 6px}
   input,textarea{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff}
@@ -278,6 +284,9 @@
     .hero-grid{grid-template-columns:1fr;gap:28px}
   }
   @media(max-width:820px){
+    .start-grid{grid-template-columns:1fr;gap:0}
+    .start-alt{border-left:0;padding-left:0}
+    .start-alt-lead{margin:18px 0 10px}
     .two{grid-template-columns:1fr}
     .sheet-sample{padding:20px 18px}
     .ss-title{font-size:21px}
@@ -477,22 +486,27 @@
 
   <h2 id="start">Start here. It costs nothing.</h2>
   <div class="card hi">
-    <form class="rpr-form" novalidate>
-      <div class="row"><label for="biz2">Business name</label><input id="biz2" name="name" type="text" required autocomplete="organization"></div>
-      <div class="row"><label for="site2">Website address</label><input id="site2" name="domain" type="text" required inputmode="url" placeholder="yourbusiness.com"></div>
-      <div class="row"><label for="mail2">Email address for the findings sheet</label><input id="mail2" name="email" type="email" required autocomplete="email"></div>
-      <input class="hp" name="company_website" tabindex="-1" autocomplete="off">
-      <button class="cta" type="submit">Send me my findings sheet</button>
-      <p class="status" role="status"></p>
-    </form>
-    <p style="margin:18px 0 6px">Or skip the free check and have it fixed:</p>
-    <a class="cta alt" href="https://www.paypal.com/ncp/payment/W9RBRUWQWX43Y" target="_blank" rel="noopener">Pay $495 and get started</a>
-    <p class="fine">The fix is finished within 24 hours of receiving the access I need. If you would rather keep your access, you get the exact change sheet instead: each failing step, the exact change, and the retest after your web person applies it.</p>
+    <div class="start-grid">
+      <form class="rpr-form" novalidate>
+        <div class="row"><label for="biz2">Business name</label><input id="biz2" name="name" type="text" required autocomplete="organization"></div>
+        <div class="row"><label for="site2">Website address</label><input id="site2" name="domain" type="text" required inputmode="url" placeholder="yourbusiness.com"></div>
+        <div class="row"><label for="mail2">Email address for the findings sheet</label><input id="mail2" name="email" type="email" required autocomplete="email"></div>
+        <input class="hp" name="company_website" tabindex="-1" autocomplete="off">
+        <button class="cta" type="submit">Send me my findings sheet</button>
+        <p class="status" role="status"></p>
+      </form>
+      <div class="start-alt">
+        <p class="start-alt-lead">Or skip the free check and have it fixed:</p>
+        <p class="fine">Broken scheduling widgets, dead Book buttons, and failed contact forms are repaired within 24 hours of receiving website access.</p>
+        <p class="fine">If you do not want to share login credentials, you get an actionable technical remediation sheet: each broken step, the exact fix for your web developer, and a verified before-and-after browser retest.</p>
+        <a class="cta alt" href="https://www.paypal.com/ncp/payment/W9RBRUWQWX43Y" target="_blank" rel="noopener">Pay $495 and get started</a>
+      </div>
+    </div>
   </div>
 
-  <h2>Guides, explanations, and new free tools</h2>
+  <h2>Booking Widget &amp; Contact Flow Diagnostics</h2>
   <div class="card">
-    <p>I publish technical write-ups on how small business websites, booking widgets, and contact forms fail in production, backed by real-world diagnostic data and free browser checkers like this one. Read the engineering notes, run a live check on your own site, or reach out if you want a broken flow fixed.</p>
+    <p>Read technical breakdowns of how embedded booking calendars, web forms, and mobile call links fail on live sites, backed by real browser measurements and free diagnostic checks.</p>
     <a class="cta alt" href="https://articles.phantom-byte.com" target="_blank" rel="noopener">Read the articles</a>
   </div>
 

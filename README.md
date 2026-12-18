@@ -46,9 +46,9 @@ Which agent or script produces each of those is listed in
 | Path | Contents |
 | --- | --- |
 | [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
-| [`skills/`](skills) | 434 skill definitions: 394 Hermes (282 active, 112 retired), 27 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
+| [`skills/`](skills) | 440 skill definitions: 399 Hermes (287 active, 112 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
-| [`crons/`](crons) | 58 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
+| [`crons/`](crons) | 59 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
 
 Python 3.9+ and the standard library cover most of it; `playwright`, `requests`, `scrapling`
@@ -68,11 +68,12 @@ skills, memories, cron scheduler and Telegram gateway) runs in four places:
   actually read, disables the dead ones instead of deleting them, and records the result in
   a curator ledger.
 - **Fifi**, a separate Hermes profile on the same Windows machine, with its own home, skills
-  and a seven-job cron table. Fifi runs the Revenue Path Rescue campaign: a nightly
+  and an eight-job cron table. Fifi runs the Revenue Path Rescue campaign: a nightly
   booking-path scan across a prospect list, the weekday outreach send, an hourly
   customer-mail drafter, a weekday free-check request pull and an hourly PayPal watcher,
   alongside the older daily remote-jobs finder and the nightly backup of the profile
-  itself. Its default model moved to `deepseek-v4.1-flash:1017` on `ollama-cloud`.
+  itself, plus the one-time toolkit-update reminder that ran on 2026-12-17. Its default
+  model moved to `deepseek-v4.1-flash:1214-cloud` on `ollama-cloud`.
 - **InstaBox Hermes** on the InstaBox cloud VM (`freemachine`), the same harness running in
   the cloud with a three-job cron table.
 
@@ -111,6 +112,43 @@ aside so a legitimate write is not refused, and one strips hard-wrapping from de
 text. The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
+
+## What changed in the 2026-12-17 refresh
+
+Six skills, one cron job and two Revenue Path Rescue scripts arrived since the 2026-12-13
+export, and every scheduled model rebound to the 1214 build. All of it is in the tree, none
+of it replaced what was already there.
+
+**Analytics came into the content swarm.**
+`hermes-content-swarm-google-search-console` reads what people search and where the site
+ranks; `hermes-content-swarm-google-analytics` reads what the click is worth once it lands.
+GSC is the pre-click half, GA4 the post-click half, and both feed the outline selection and
+keyword research skills.
+`hermes-content-swarm-linkedin-article-generator` turns an outline into a LinkedIn long-form
+article, the third destination beside the blog and dev.to.
+
+**The agents got model-selector, search-backend and repo-structure procedures.**
+`pi-agent-model-selectors` maps every model/provider selector across the four Hermes agents,
+the separate `custom_providers` rows, the comment-preserving edit and the read-back that
+proves the list landed. `hermes-devops-hermes-web-search-setup` records how a Hermes
+web-search backend (Keenable, Brave, Firecrawl, Exa, Parallel) is chosen and keyed.
+`hermes-agent-repo-structure` is the rule for deciding repo splits and reusable pieces.
+
+**Revenue Path Rescue outreach moved off direct SMTP.**
+`skills/pi-revenue-path-rescue/scripts/rpr_stage_ionos.py` stages each outreach packet into
+the IONOS Scheduled folder and reads it back off that folder before calling it staged, so
+staging is not a send and nothing leaves until IONOS fires the stored time.
+`outreach_ledger.py` keeps a once-per-recipient ledger keyed by address and domain, flushed
+after every staged message so a restart cannot queue the same person twice.
+
+**One model across the schedule.** Forty-two jobs rebound to
+`deepseek-v4.1-flash:1214-cloud` on `ollama-cloud`: 29 in the WSL Hermes table, 7 in the
+Fifi table, 5 in the Windows Hermes table and 1 in the InstaBox table. No job was added or
+removed in those four tables except the one-time Fifi reminder.
+
+**Fifi gained a one-time job.** `REMINDER: Update AGENT TOOLKIT On Github` is a `once`
+schedule object (ran 2026-12-17 18:30, disabled since) and took the Fifi table to eight
+jobs. It is the reminder for this refresh.
 
 ## What changed in the 2026-12-13 refresh
 
@@ -336,7 +374,7 @@ Format parsers that turn structured plain text into HTML ready for WeasyPrint PD
 [`crons/hermes-cron-jobs.json`](crons/hermes-cron-jobs.json) is the WSL Hermes job table, exported
 with credentials and delivery targets removed: name, expression, enabled state, runner
 type, model, provider, preloaded skills and the full instruction. Three more tables ship
-alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (7 jobs) and
+alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (8 jobs) and
 `instabox-cron-jobs.json` (3 jobs), same format, one per agent.
 [`crons/README.md`](crons/README.md) documents every field and lists what each job runs.
 
@@ -388,24 +426,26 @@ get the same treatment in their own tables; see [`crons/README.md`](crons/README
 
 ## Skills, `skills/`
 
-434 skill definitions. A skill is what an agent loads before doing that class of work:
+440 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 282 | Active procedures shared by the four Hermes agents |
+| `hermes-` | 287 | Active procedures shared by the four Hermes agents |
 | `hermes-archive-` | 112 | Retired procedures kept as reference rather than deleted |
-| `pi-` | 27 | Pi agent procedures: site deploys, repo maintenance, the Revenue Path Rescue scanner, this toolkit's own pipeline |
+| `pi-` | 28 | Pi agent procedures: site deploys, repo maintenance, model selectors, the Revenue Path Rescue scanner, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
-Largest groups: `mlops` (47) and `content-swarm` (47), the article pipeline from outline
-selection to publication, distribution, keyword research, offer pages and
-platform-specific copy; `devops` (32), installation, config, backup, desktop app,
-containers, model routing, cron authoring, skill-library administration; `research` (24);
+Largest groups: `content-swarm` (50) and `mlops` (47): the article pipeline from outline
+selection to publication, distribution, keyword research, offer pages, Search Console and
+Analytics reads, LinkedIn long-form articles and platform-specific copy; `devops` (33),
+installation, config, backup, desktop app, containers, model routing, cron authoring,
+skill-library administration, web-search backends; `research` (24);
 `productivity` (19); `behavioral` (15), the verification rules the agent applies to itself;
-`hermes` (14), the agent configuring its own install; `creative` (13);
+`hermes` (14) and `agent-repo-structure` (1), the agent configuring its own install and
+deciding repo splits; `creative` (13);
 `autonomous-ai-agents` (10); `software-development` (10), debugging, planning, TDD, code
 review, subagent workflows, skill-library management; `email` (9); `prospecting` (7).
 

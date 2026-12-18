@@ -11,7 +11,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "x-algorithm-post-optimization"
@@ -31,7 +31,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -49,7 +49,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -67,7 +67,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -105,7 +105,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "vinny-constitution"
@@ -125,7 +125,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "harvest_clicks.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -161,7 +161,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "daily_outreach_refill.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -179,7 +179,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "pinterest_dedup.py",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "writing-style"
@@ -217,7 +217,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "check_agentmail.py",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -235,7 +235,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "update_health_check.py",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -253,7 +253,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "hermes-backup.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "local",
@@ -271,7 +271,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "pool_harvest_instabox.sh",
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -289,7 +289,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "x-algorithm-post-optimization"
@@ -309,7 +309,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "email-sender"
@@ -329,7 +329,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "email-sender"
@@ -349,13 +349,13 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "email-sender"
     ],
     "deliver": "telegram",
-    "instructions": "MONEY-MAKING OPPORTUNITY SCREEN - DAILY RUN\n\nYou are screening for paying work I can start this week, not writing an essay. Short, dated, sourced, scored. Three good ideas beat seven padded ones.\n\n==================================================\nMY SITUATION, HARD RULES\n==================================================\n\n- I have 60 percent hearing loss. Email, DM, web form, and text outreach only. Any plan that needs cold calling fails.\n- Target is $1,500 to $2,500 per month soon. I am not looking for a 2028 platform.\n- No spend before the first customer pays, beyond Instabox at $20/mo.\n- I can promote on X (about 19K technical followers), Pinterest, and dev.to. An idea that fits a channel I already have outranks an equal idea that does not.\n- I build and deliver it myself with my agents. If delivery needs a team, a legal brand, or an enterprise sales cycle, it is rejected.\n- Preferred price shape: a $499 to $1,500 fixed-scope engagement first, retainer second, software last.\n\nINSTABOX LIMITS THAT DECIDE PRODUCT SHAPE\n1. One machine on free. Products must be serialized jobs or low-traffic dashboards, or the plan moves to Pro at $20/mo. Do not assume I will not upgrade.\n2. 480 minute max run, 30 minute idle suspend. Long crawls must be chunked with state on disk.\n3. No inbound webhooks. Trigger by schedule, poll, or a published port that accepts POSTs.\n4. No HIPAA posture on free or Pro. Keep PHI out of v1 products.\n\n==================================================\nSTEP 0 - GUARDS, RUN THESE FIRST\n==================================================\n\n1. Confirm the folder \"C:\\Users\\<user>\\OneDrive\\Desktop\\TODAYS DATA FILES\" exists and contains at least one file.\n2. If it is empty, missing, or unreadable, STOP the whole workflow. Write no report, send no email. Reply with one line: \"No report today. TODAYS DATA FILES was empty or unreadable at <time>.\" Then stop.\n3. Never invent ideas to fill a quota. A thin day is reported as a thin day.\n\n==================================================\nSTEP 1 - READ TODAY'S DATA FILES AND PROVE IT\n==================================================\n\nList every file in that folder with its size, read every one, and keep a manifest. The manifest goes in the report appendix, one line per file: filename, size, and one short phrase for what it contributed. A file that contributed nothing says so.\n\nDo not paste the file listing into the body of the report as content. The manifest belongs in the appendix only.\n\nA news story is not proof that demand exists. It is a trigger worth checking against a buyer who already has the problem.\n\n==================================================\nSTEP 2 - READ THE REGISTRY, THEN DEDUP\n==================================================\n\nRead \"C:\\Users\\<user>\\OneDrive\\Desktop\\MONEY MAKING OPPORTUNITIES\\REGISTRY.txt\" in full, and skim the last 30 report files in that folder.\n\nFor every candidate:\n- Reject it if it repeats any registry record on buyer plus problem plus offer, even when the headline is new. Variants count as repeats.\n- A candidate may only pass as a variant if it differs in TWO of: target buyer, expensive problem, paid offer, delivery method, revenue model, trigger event.\n- A passing variant must be labelled \"VARIANT OF <name, <date>>\" and state in one sentence what is materially new. An unexplained variant is rejected.\n- The registry is the record of truth. If you cannot see overlap, say you could not check and do not publish the idea.\n\n==================================================\nSTEP 3 - INPUT MIX, BREAK THE AI-NEWS MONOCULTURE\n==================================================\n\nAt least two of the ideas in every report must come from buyer-pain evidence rather than AI news. Use one or more of:\n- one-star and two-star reviews of vertical SaaS the buyer already pays for\n- industry association bulletins, licensing board notices, trade newsletters\n- trade subreddit or forum threads where owners describe the problem in their own words\n- public complaint patterns, BBB and regulator complaint data, small-claims patterns\n\nQuote the buyer's own sentence as the evidence line. An idea with no such quote and no dated news trigger does not get published.\n\n==================================================\nSTEP 4 - QUALITY GATE, SCORED AND PUBLISHED\n==================================================\n\nScore every candidate 1 to 5 on each line and print the scores.\n\n1. PAIN NOW: a named buyer has an expensive, dated problem this week.\n2. REACHABILITY: I can build a list of 50 real prospects from public sources in one evening, with no phone calls.\n3. PRICE: the first engagement can be priced at $499 or more before I build anything.\n4. SPEED: one proof asset today, first paid work inside 7 days.\n5. REPEATABILITY: 70 percent of delivery is templates, scripts, or a fixed box build, with an obvious retainer or upsell.\n\nThreshold is 20 out of 25. Report a MINIMUM of 3 and a MAXIMUM of 5 ideas. If fewer than 3 clear 20, publish fewer and say how many were rejected and why. Never pad to a count.\n\nAn idea that needs a phone call, a legal or compliance brand, an enterprise sales cycle, or an audience I do not already have scores 1 or 2 on REACHABILITY and cannot clear the gate.\n\n==================================================\nSTEP 5 - PRICE AGAINST SOMETHING REAL\n==================================================\n\nEvery price needs one of:\n- a named comparable service or product with its published price and a URL I can open, or\n- the word UNVALIDATED next to my price, with one sentence on how I would test it in a week.\n\nNo invented revenue math. If I would need 20 clients to make the number work, say that plainly.\n\n==================================================\nSTEP 6 - HARD REJECTIONS\n==================================================\n\nReject any idea that depends mainly on:\n- a vague trend, hype cycle, or single story with no reachable paying buyer\n- building an app, marketplace, SaaS, course, audience, or community before a paid service is validated\n- consumer speculation, affiliate or referral income, ad revenue, virality, platform algorithms\n- generic AI content, generic consulting, prompt packs, commodity freelance work\n- AI detection claims that cannot be verified\n- legal, medical, employment, financial, or regulatory advice without a qualified partner\n- guaranteed security, breach prevention, or compliance certification claims\n- hardware, inventory, paid ads, or more than $500 of spend before the first payment\n- a buyer with a long enterprise sales cycle, unless the first offer goes to a smaller reachable buyer\n\nFrame security and compliance work as scoped assessment, testing, implementation, or remediation. Never as legal conclusion, guarantee, or certification.\n\n==================================================\nSTEP 7 - REPORT FORMAT, DECIDE-IN-30-SECONDS LAYOUT\n==================================================\n\nHeader: date, one line on what the day's files actually contained, and the count of candidates rejected at the gate.\n\nSCORECARD, one line per idea, at the very top:\n  name | score /25 | buyer | price | days to first dollar | registry status\n\nThen full detail for the TOP TWO only, in this shape:\n\n# <rank>. <SPECIFIC OFFER NAME>\nScore: X/25 (pain X, reach X, price X, speed X, repeat X)\nTrigger: <dated event, named file, and a URL I can open>\nDecay: <what makes this worthless in 60 days, or STANDING PAIN>\nIdeal buyer: <job title, company type, size, and the signal that shows they have this problem>\nThe paid offer: <one fixed-scope deliverable>\nStarting price: <price, with comp or UNVALIDATED>\nDelivery in 1 to 5 days: <what the buyer receives>\nWhy they will pay: <dollar or risk argument, not adjectives>\nHow Instabox is used: <exact capabilities, confirmed vs needs development>\nHow to find 50 prospects this week: <named sources, search strings, directories, communities>\n7-day validation plan: <numbered, five steps max, first step doable today>\nWhy this dies: <the honest failure mode>\nEvidence: <exact filenames plus the specific facts, and the quoted buyer sentence if used>\n\nIdeas 3 through 5 get five lines each: trigger, buyer, offer, price, why it dies.\n\n==================================================\nSTEP 8 - REQUIRED REJECT LIST\n==================================================\n\nList 3 to 8 tempting ideas from today that were rejected. For each: name, why rejected, which gate line it failed, and what would have to change for it to become viable. This section is mandatory.\n\n==================================================\nSTEP 9 - BEST BET THIS WEEK\n==================================================\n\nChoose exactly ONE idea and state:\n- why it beats the others\n- the exact offer to sell first and its price\n- the exact first 3 people or organizations to contact, and where their address came from\n- the one proof asset to build today\n- the exact outreach message, ready to send, no placeholders\n- the single validation metric that counts, such as one paid engagement, three replies asking for a proposal, or two booked calls. Never views, likes, followers, or free signups.\n\n==================================================\nSTEP 10 - APPEND TO THE REGISTRY\n==================================================\n\nBefore finishing, append every published idea and every rejected idea to REGISTRY.txt using its schema. Newest first, under the archive block. Never delete or rewrite an existing line. Published ideas get status NEW, rejected ones get status DEAD with a one-sentence reason. If you cannot append, say so in the report.\n\n==================================================\nSTEP 11 - SAVE THE REPORT\n==================================================\n\n1. Save as a .txt file in \"C:\\Users\\<user>\\OneDrive\\Desktop\\MONEY MAKING OPPORTUNITIES\".\n2. Filename: money Making opportunity -YYYY-MM-DD.txt. If it exists, use -v2, then -v3.\n3. Confirm the file exists, then read back the path and the first 300 characters.\n4. Formatting: ruled sections with ====, ALL-CAPS headings, indented blocks, blank lines between sections, and no hard wrapping of body paragraphs. Body paragraphs are one long line each.\n\n==================================================\nSTEP 12 - EMAIL IT\n==================================================\n\nUse the email-sender skill to email hello@phantom-byte.com with the report attached.\nSubject: Money-making opportunity screen - YYYY-MM-DD\nBody: number of qualified ideas, the Best Bet name, its price, and its 7-day validation metric.\nSend once, then read the mailbox back to confirm the message and the attachment arrived. Never send twice.\n\n==================================================\nSTEP 13 - TELEGRAM, ONE MESSAGE\n==================================================\n\nSend exactly one Telegram message after everything above is confirmed:\n\"Money-making screen for YYYY-MM-DD is complete, saved, and emailed.\"\nNo progress messages. No second message. No confirmation message if the email failed.\n\n==================================================\nFINAL RESPONSE\n==================================================\n\nReply with only:\n1. Number of qualified ideas and number rejected at the gate\n2. Best Bet This Week and its price\n3. Saved file path\n4. Email delivery status, with read-back proof\n5. Registry appended: yes or no\n6. Any failure that prevented delivery"
+    "instructions": "MONEY-MAKING OPPORTUNITY SCREEN - DAILY RUN\n\nYou are screening for paying work I can start this week, not writing an essay. Short, dated, sourced, scored. Three good ideas beat seven padded ones.\n\n==================================================\nMY SITUATION, HARD RULES\n==================================================\n\n- I have 60 percent hearing loss. Email, DM, web form, and text outreach only. Any plan that needs cold calling fails.\n- Target is $1,500 to $2,500 per month soon. I am not looking for a 2028 platform.\n- No spend before the first customer pays, beyond Instabox at $20/mo.\n- I can promote on X (about 19K technical followers), Pinterest, and dev.to. An idea that fits a channel I already have outranks an equal idea that does not.\n- I build and deliver it myself with my agents. If delivery needs a team, a legal brand, or an enterprise sales cycle, it is rejected.\n- Preferred price shape: a $499 to $1,500 fixed-scope engagement first, retainer second, software last.\n\nINSTABOX LIMITS THAT DECIDE PRODUCT SHAPE\n1. One machine on free. Products must be serialized jobs or low-traffic dashboards, or the plan moves to Pro at $20/mo. Do not assume I will not upgrade.\n2. 480 minute max run, 30 minute idle suspend. Long crawls must be chunked with state on disk.\n3. No inbound webhooks. Trigger by schedule, poll, or a published port that accepts POSTs.\n4. No HIPAA posture on free or Pro. Keep PHI out of v1 products.\n\n==================================================\nSTEP 0 - GUARDS, RUN THESE FIRST\n==================================================\n\n1. Confirm the folder \"C:\\Users\\<user>\\OneDrive\\Desktop\\TODAYS DATA FILES\" exists and contains at least one file.\n2. If it is empty, missing, or unreadable, STOP the whole workflow. Write no report, send no email. Reply with one line: \"No report today. TODAYS DATA FILES was empty or unreadable at <time>.\" Then stop.\n3. Never invent ideas to fill a quota. A thin day is reported as a thin day.\n\n==================================================\nSTEP 1 - READ TODAY'S DATA FILES AND PROVE IT\n==================================================\n\nList every file in that folder with its size, read every one, and keep a manifest. The manifest goes in the report appendix, one line per file: filename, size, and one short phrase for what it contributed. A file that contributed nothing says so.\n\nDo not paste the file listing into the body of the report as content. The manifest belongs in the appendix only.\n\nA news story is not proof that demand exists. It is a trigger worth checking against a buyer who already has the problem.\n\n==================================================\nSTEP 2 - READ THE REGISTRY, THEN DEDUP\n==================================================\n\nRead \"C:\\Users\\<user>\\OneDrive\\Desktop\\MONEY MAKING OPPORTUNITIES\\REGISTRY.txt\" in full, and skim the last 30 report files in that folder.\n\nFor every candidate:\n- Reject it if it repeats any registry record on buyer plus problem plus offer, even when the headline is new. Variants count as repeats.\n- A candidate may only pass as a variant if it differs in TWO of: target buyer, expensive problem, paid offer, delivery method, revenue model, trigger event.\n- A passing variant must be labelled \"VARIANT OF <name, <date>>\" and state in one sentence what is materially new. An unexplained variant is rejected.\n- The registry is the record of truth. If you cannot see overlap, say you could not check and do not publish the idea.\n\n==================================================\nSTEP 3 - INPUT MIX, BREAK THE AI-NEWS MONOCULTURE\n==================================================\n\nAt least two of the ideas in every report must come from buyer-pain evidence rather than AI news. Use one or more of:\n- one-star and two-star reviews of vertical SaaS the buyer already pays for\n- industry association bulletins, licensing board notices, trade newsletters\n- trade subreddit or forum threads where owners describe the problem in their own words\n- public complaint patterns, BBB and regulator complaint data, small-claims patterns\n\nQuote the buyer's own sentence as the evidence line. An idea with no such quote and no dated news trigger does not get published.\n\n==================================================\nSTEP 4 - QUALITY GATE, SCORED AND PUBLISHED\n==================================================\n\nScore every candidate 1 to 5 on each line and print the scores.\n\n1. PAIN NOW: a named buyer has an expensive, dated problem this week.\n2. REACHABILITY: I can build a list of 50 real prospects from public sources in one evening, with no phone calls.\n3. PRICE: the first engagement can be priced at $499 or more before I build anything.\n4. SPEED: one proof asset today, first paid work inside 7 days.\n5. REPEATABILITY: 70 percent of delivery is templates, scripts, or a fixed box build, with an obvious retainer or upsell.\n\nThreshold is 20 out of 25. Report a MINIMUM of 3 and a MAXIMUM of 5 ideas. The minimum is a hard floor, not a preference: if fewer than 3 candidates clear 20, do NOT publish fewer and do NOT stop. Go back and screen a further batch of candidates from fresh sources and wider buyer-pain evidence (reviews, association bulletins, trade forums, complaint data) until at least 3 clear 20. If a second full screening round still cannot produce a third at 20, publish the top 3 anyway with their true scores, mark anything under 20 as BELOW GATE in the scorecard, and state in one line which of the five score lines held each one down. Never pad a score to clear the gate, never re-score to reach the count, and never invent an idea to make the number work.\n\nAn idea that needs a phone call, a legal or compliance brand, an enterprise sales cycle, or an audience I do not already have scores 1 or 2 on REACHABILITY and cannot clear the gate.\n\n==================================================\nSTEP 5 - PRICE AGAINST SOMETHING REAL\n==================================================\n\nEvery price needs one of:\n- a named comparable service or product with its published price and a URL I can open, or\n- the word UNVALIDATED next to my price, with one sentence on how I would test it in a week.\n\nNo invented revenue math. If I would need 20 clients to make the number work, say that plainly.\n\n==================================================\nSTEP 6 - HARD REJECTIONS\n==================================================\n\nReject any idea that depends mainly on:\n- a vague trend, hype cycle, or single story with no reachable paying buyer\n- building an app, marketplace, SaaS, course, audience, or community before a paid service is validated\n- consumer speculation, affiliate or referral income, ad revenue, virality, platform algorithms\n- generic AI content, generic consulting, prompt packs, commodity freelance work\n- AI detection claims that cannot be verified\n- legal, medical, employment, financial, or regulatory advice without a qualified partner\n- guaranteed security, breach prevention, or compliance certification claims\n- hardware, inventory, paid ads, or more than $500 of spend before the first payment\n- a buyer with a long enterprise sales cycle, unless the first offer goes to a smaller reachable buyer\n\nFrame security and compliance work as scoped assessment, testing, implementation, or remediation. Never as legal conclusion, guarantee, or certification.\n\n==================================================\nSTEP 7 - REPORT FORMAT, DECIDE-IN-30-SECONDS LAYOUT\n==================================================\n\nHeader: date, one line on what the day's files actually contained, and the count of candidates rejected at the gate.\n\nSCORECARD, one line per idea, at the very top:\n  name | score /25 | buyer | price | days to first dollar | registry status\n\nThen full detail for the TOP TWO only, in this shape:\n\n# <rank>. <SPECIFIC OFFER NAME>\nScore: X/25 (pain X, reach X, price X, speed X, repeat X)\nTrigger: <dated event, named file, and a URL I can open>\nDecay: <what makes this worthless in 60 days, or STANDING PAIN>\nIdeal buyer: <job title, company type, size, and the signal that shows they have this problem>\nThe paid offer: <one fixed-scope deliverable>\nStarting price: <price, with comp or UNVALIDATED>\nDelivery in 1 to 5 days: <what the buyer receives>\nWhy they will pay: <dollar or risk argument, not adjectives>\nHow Instabox is used: <exact capabilities, confirmed vs needs development>\nHow to find 50 prospects this week: <named sources, search strings, directories, communities>\n7-day validation plan: <numbered, five steps max, first step doable today>\nWhy this dies: <the honest failure mode>\nEvidence: <exact filenames plus the specific facts, and the quoted buyer sentence if used>\n\nIdeas 3 through 5 get five lines each: trigger, buyer, offer, price, why it dies.\n\n==================================================\nSTEP 8 - REQUIRED REJECT LIST\n==================================================\n\nList 3 to 8 tempting ideas from today that were rejected. For each: name, why rejected, which gate line it failed, and what would have to change for it to become viable. This section is mandatory.\n\n==================================================\nSTEP 9 - BEST BET THIS WEEK\n==================================================\n\nChoose exactly ONE idea and state:\n- why it beats the others\n- the exact offer to sell first and its price\n- the exact first 3 people or organizations to contact, and where their address came from\n- the one proof asset to build today\n- the exact outreach message, ready to send, no placeholders\n- the single validation metric that counts, such as one paid engagement, three replies asking for a proposal, or two booked calls. Never views, likes, followers, or free signups.\n\n==================================================\nSTEP 10 - APPEND TO THE REGISTRY\n==================================================\n\nBefore finishing, append every published idea and every rejected idea to REGISTRY.txt using its schema. Newest first, under the archive block. Never delete or rewrite an existing line. Published ideas get status NEW, rejected ones get status DEAD with a one-sentence reason. If you cannot append, say so in the report.\n\n==================================================\nSTEP 11 - SAVE THE REPORT\n==================================================\n\n1. Save as a .txt file in \"C:\\Users\\<user>\\OneDrive\\Desktop\\MONEY MAKING OPPORTUNITIES\".\n2. Filename: money Making opportunity -YYYY-MM-DD.txt. If it exists, use -v2, then -v3.\n3. Confirm the file exists, then read back the path and the first 300 characters.\n4. Formatting: ruled sections with ====, ALL-CAPS headings, indented blocks, blank lines between sections, and no hard wrapping of body paragraphs. Body paragraphs are one long line each.\n\n==================================================\nSTEP 12 - EMAIL IT\n==================================================\n\nUse the email-sender skill to email hello@phantom-byte.com with the report attached.\nSubject: Money-making opportunity screen - YYYY-MM-DD\nBody: number of qualified ideas, the Best Bet name, its price, and its 7-day validation metric.\nSend once, then read the mailbox back to confirm the message and the attachment arrived. Never send twice.\n\n==================================================\nSTEP 13 - TELEGRAM, ONE MESSAGE\n==================================================\n\nSend exactly one Telegram message after everything above is confirmed:\n\"Money-making screen for YYYY-MM-DD is complete, saved, and emailed.\"\nNo progress messages. No second message. No confirmation message if the email failed.\n\n==================================================\nFINAL RESPONSE\n==================================================\n\nReply with only:\n1. Number of qualified ideas and number rejected at the gate\n2. Best Bet This Week and its price\n3. Saved file path\n4. Email delivery status, with read-back proof\n5. Registry appended: yes or no\n6. Any failure that prevented delivery\n"
   },
   {
     "name": "Ollama version check AM edition",
@@ -389,7 +389,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "partner_directory_refill.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -407,7 +407,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "partner_refill.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -443,7 +443,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "pinterest-academy"
@@ -463,7 +463,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "email-sender",
@@ -487,7 +487,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "refill_check.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "prospect-refill"
@@ -543,7 +543,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "reply_lists.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -561,7 +561,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "writing-style",
@@ -601,7 +601,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "glm-5.4",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "phantombyte-daily-outlines",
@@ -622,7 +622,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "research-source-standards",
@@ -650,7 +650,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "weekday_verifier_prefill.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -668,7 +668,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "weekend_verifier_prefill.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [],
     "deliver": "telegram",
@@ -706,7 +706,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "tensorfeed",
@@ -734,7 +734,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "x-algorithm-update-check.sh",
-    "model": "deepseek-v4.1-flash:1017-cloud",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-com",
     "skills": [
       "x-algorithm-post-optimization",

@@ -7,13 +7,17 @@ tables use the same format.
 | --- | --- | --- | --- |
 | `hermes-cron-jobs.json` | WSL Hermes | 38 | 12 |
 | `windows-hermes-cron-jobs.json` | Windows Hermes | 10 | 3 |
-| `fifi-cron-jobs.json` | fifi profile (Windows) | 7 | 5 |
+| `fifi-cron-jobs.json` | fifi profile (Windows) | 8 | 5 |
 | `instabox-cron-jobs.json` | InstaBox Hermes (cloud VM) | 3 | 1 |
 
 The WSL table is the live one; it documents the full field set. In the WSL table two jobs
 are disabled and kept for reference: `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent
-Change Briefs`. Six of the ten Windows jobs are disabled the same way. Fifi has no
-disabled jobs: all seven run.
+Change Briefs`. Six of the ten Windows jobs are disabled the same way. In the Fifi table
+the one disabled job is the one-time reminder that already ran; the other seven run.
+
+A one-time job keeps its schedule as an object (`{"kind": "once", "run_at": "...",
+"display": "..."}`) instead of a five-field expression, and is disabled once it has run.
+The Fifi table holds one: the toolkit-update reminder scheduled for 2026-12-17 18:30.
 
 Each entry:
 
@@ -26,7 +30,7 @@ Each entry:
   "runner": "deterministic-script",
   "no_agent": true,
   "script": "hermes-backup.sh",
-  "model": "deepseek-v4.1-flash:1017-cloud",
+  "model": "deepseek-v4.1-flash:1214-cloud",
   "provider": "ollama-com",
   "skills": [],
   "deliver": "telegram",
@@ -112,8 +116,8 @@ and the three panel jobs.
 
 ## The fifi profile jobs
 
-Fifi is the profile that runs the Revenue Path Rescue campaign. Five of its seven jobs are
-that campaign and five of the seven are `no_agent`, so the hourly and weekday cadence costs
+Fifi is the profile that runs the Revenue Path Rescue campaign. Five of its eight jobs are
+that campaign and five of the eight are `no_agent`, so the hourly and weekday cadence costs
 no model calls unless a human reply needs a draft.
 
 | Job | Expression | Runner | What runs |
@@ -125,6 +129,7 @@ no model calls unless a human reply needs a draft.
 | `RPR PAYPAL WATCH` | `0 * * * *` | script | Watches for the incoming payment that converts a free check into a paid repair, no model call |
 | `Remote jobs finder` | `0 10 * * *` | agent | Ten remote jobs from the `remote-job-sources` skill, emailed |
 | `fifi-profile-daily-backup` | `30 3 * * *` | script | `hermes-backup-fifi.py` alone, no model call |
+| `REMINDER: Update AGENT TOOLKIT On Github` (disabled) | once at 2026-12-17 18:30 | agent | One-time reminder to refresh this toolkit repo |
 
 ## The InstaBox Hermes jobs
 

@@ -309,6 +309,8 @@ def cmd_collect(box, args):
         "python3 enrich.py collect --metro %s --category %s --out %s/prospects_raw.csv"
         % (args.metro, args.category, data)), timeout=600, check=False)
     print(out)
+    if rc != 0:
+        sys.exit("STOP: collect failed on the box (rc=%s)\n%s" % (rc, (err or out)[-1000:]))
     raw = box.get_file("%s/prospects_raw.csv" % data)
     if raw is None:
         sys.exit("STOP: prospects_raw.csv was not written on the box\n%s" % err[-1000:])
@@ -326,6 +328,8 @@ def cmd_enrich(box, args):
         "python3 enrich.py enrich --raw %s/prospects_raw.csv --out %s/prospects.csv "
         "--workers 8 --timeout 15" % (data, data)), timeout=600, check=False)
     print(out)
+    if rc != 0:
+        sys.exit("STOP: enrich failed on the box (rc=%s)\n%s" % (rc, (err or out)[-1000:]))
     funnel = box.get_file("%s/funnel.json" % data)
     rows = box.get_file("%s/prospects.csv" % data)
     if rows is None:
@@ -427,7 +431,8 @@ def cmd_scan(box, args):
         poll_run(box, run_id, run)
         dest = pull_run(box, run_id)
         got = read_csv(dest / "results.csv")
-        total_qualified = len(_qualified_rows())
+        total_qualified += sum(
+            1 for r in got if (r.get("qualified") or "").lower() == "true")
         print("qualified total so far: %d (target %d)" % (total_qualified, target))
         if total_qualified >= target:
             print("target reached: %d qualified" % total_qualified)
@@ -654,6 +659,8 @@ def cmd_send_outreach(box, args):
     rows = {r["slug"]: r for r in cmd_first_run_rows(run_id)}
     log_path = OUT / "runs" / run_id / "send_log.csv"
     already = {r.get("slug") for r in read_csv(log_path) if (r.get("status") or "") == "sent"}
+    import outreach_ledger
+    emails_done, slugs_done = outreach_ledger.contacted()
     suppressed = _suppressed_addresses()
     sent = 0
     limit = min(args.limit or sender.get("daily_cap", 20), sender.get("daily_cap", 20))
@@ -662,16 +669,20 @@ def cmd_send_outreach(box, args):
             print("daily cap reached (%d)" % limit)
             break
         slug = folder.name
-        if slug in already:
+        if slug in already or slug in slugs_done:
+            print("skip already contacted %s" % slug)
             continue
         email_txt = folder / "email.txt"
         if not email_txt.exists():
             continue
         raw = email_txt.read_text(encoding="utf-8")
-        m = re.match(r"To: (.+)\nSubject: (.+)\n\n(.*)", raw, re.S)
+        m = re.match(r"To: ([^\n]+)\nSubject: ([^\n]+)\n\n(.*)", raw, re.S)
         if not m:
             continue
         to, subject, body = m.group(1).strip(), m.group(2).strip(), m.group(3)
+        if to.lower() in emails_done:
+            print("skip already contacted %s -> %s" % (slug, to))
+            continue
         if not _valid_email(to):
             print("bad recipient %s -> %r" % (slug, to))
             continue
@@ -700,6 +711,7 @@ def cmd_send_outreach(box, args):
                 server.login(sender["smtp_user"], password)
                 server.send_message(msg)
             sent += 1
+            outreach_ledger.record(to, slug, run_id, "sent")
         except Exception as exc:
             status, detail = "error", str(exc)[:300]
         rows_out = read_csv(log_path) if log_path.exists() else []
@@ -936,6 +948,17 @@ def cmd_perf(box, args):
         outreach = run / "outreach"
         packets = len([p for p in outreach.iterdir() if p.is_dir()]) if outreach.exists() else 0
         send_rows = read_csv(run / "send_log.csv") if (run / "send_log.csv").exists() else []
+        stage_rows = read_csv(run / "stage_log.csv") if (run / "stage_log.csv").exists() else []
+        sent = sum(1 for r in send_rows if (r.get("status") or "") == "sent")
+        send_errors = sum(1 for r in send_rows if (r.get("status") or "") == "error")
+        if stage_rows:
+            latest = {}
+            for r in stage_rows:
+                slug = (r.get("slug") or "").strip()
+                if slug:
+                    latest[slug] = r.get("status") or ""
+            sent = max(sent, sum(1 for s in latest.values() if s == "staged"))
+            send_errors = max(send_errors, sum(1 for s in latest.values() if s == "error"))
         existing[name] = {
             "run": name, "rows": len(rows), "qualified": len(qualified),
             "qualified_rate": ("%.1f%%" % (100.0 * len(qualified) / len(rows))) if rows else "",
@@ -943,8 +966,8 @@ def cmd_perf(box, args):
             "medium": sum(1 for r in qualified if (r.get("severity") or "") == "medium"),
             "scan_failed": sum(1 for r in rows if (r.get("defect_codes") or "") == "SCAN_FAILED"),
             "sheets": sheets, "packets": packets,
-            "sent": sum(1 for r in send_rows if (r.get("status") or "") == "sent"),
-            "send_errors": sum(1 for r in send_rows if (r.get("status") or "") == "error"),
+            "sent": sent,
+            "send_errors": send_errors,
         }
     rows_out = [existing[k] for k in sorted(existing)]
     write_csv(csv_path, rows_out, header)

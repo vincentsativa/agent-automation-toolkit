@@ -11,11 +11,14 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "check_outlines.py",
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
-    "skills": [],
+    "skills": [
+      "google-search-console",
+      "daily-outline-selection"
+    ],
     "deliver": "telegram",
-    "instructions": "This is the ARTICLE OUTLINE PANEL launcher. The check_outlines.py output is injected above. Read the FIRST line of it and obey exactly one branch:\n\n- OUTLINES_NOT_READY ... -> reply with exactly [SILENT]\n- READY_FOR_WRITEUP -> do the writeup now: read the three OUTLINE files, pick one and give the publishing order for the rest, write the selection to the REPORT_TO_WRITE path printed below, then run: python C:\\Users\\<user>\\AppData\\Local\\hermes\\scripts\\push_panel_to_instabox.py\n  Reply with the pick and the order, plus the push result. This is the one and only panel message for the day.\n- REPORT_WRITTEN -> the selection was already produced in an earlier run today, so do not repeat it. Run: python C:\\Users\\<user>\\AppData\\Local\\hermes\\scripts\\push_panel_to_instabox.py and reply with exactly [SILENT], or with the push error if it fails.\n- PANEL_PUSHED -> reply with exactly [SILENT]\n- PANEL_COMPLETE -> reply with exactly [SILENT]. This job pauses itself from check_outlines.py.\n- PANEL_STALLED -> one short alert: box folder, minutes since push, marker seen, trigger output. Nothing else.\n- WRITEUP_MISSING -> one short alert that the writeup run did not write its report file, with the elapsed minutes and the path. Do not redo the pick, do not pick a second time.\n\nRules: never produce a second panel pick in the same day; never edit this job, its schedule or its script from inside a run; never create another cron job."
+    "instructions": "This is the ARTICLE OUTLINE PANEL launcher. The check_outlines.py output is injected above. Read the FIRST line of it and obey exactly one branch:\n\n- OUTLINES_NOT_READY ... -> reply with exactly [SILENT]\n- READY_FOR_WRITEUP -> do the writeup now: read the three OUTLINE files, then load the daily-outline-selection and google-search-console skills and pull the Search Console signal BEFORE picking (last 28 days, dimensions page and query, through the google-search-console API helper; see its SKILL.md). Weigh the outlines on the four GEO/architecture lenses first and use the GSC demand evidence (existing impressions, positions 8-20 striking distance, high-impression zero-click pages) as the tiebreak; state the GSC numbers used in the pick message. Pick one and give the publishing order for the rest, write the selection to the REPORT_TO_WRITE path printed below, then run: python C:\\Users\\<user>\\AppData\\Local\\hermes\\scripts\\push_panel_to_instabox.py\n  Reply with the pick and the order, plus the push result. This is the one and only panel message for the day.\n- REPORT_WRITTEN -> the selection was already produced in an earlier run today, so do not repeat it. Run: python C:\\Users\\<user>\\AppData\\Local\\hermes\\scripts\\push_panel_to_instabox.py and reply with exactly [SILENT], or with the push error if it fails.\n- PANEL_PUSHED -> reply with exactly [SILENT]\n- PANEL_COMPLETE -> reply with exactly [SILENT]. This job pauses itself from check_outlines.py.\n- PANEL_STALLED -> one short alert: box folder, minutes since push, marker seen, trigger output. Nothing else.\n- WRITEUP_MISSING -> one short alert that the writeup run did not write its report file, with the elapsed minutes and the path. Do not redo the pick, do not pick a second time.\n\nRules: never produce a second panel pick in the same day; never edit this job, its schedule or its script from inside a run; never create another cron job."
   },
   {
     "name": "BRUSH FEFE'S TEETH",
@@ -47,7 +50,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": null,
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
     "skills": [
       "vinny-constitution"
@@ -88,7 +91,7 @@
     "runner": "agent-prompt",
     "no_agent": false,
     "script": "check_agentmail.py",
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
     "skills": [],
     "deliver": "telegram",
@@ -126,7 +129,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "panel_rearm.py",
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
     "skills": [],
     "deliver": "telegram",
@@ -183,7 +186,7 @@
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "hermes-backup.py",
-    "model": "deepseek-v4.1-flash:1017",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
     "skills": [],
     "deliver": "telegram",
