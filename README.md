@@ -46,7 +46,7 @@ Which agent or script produces each of those is listed in
 | Path | Contents |
 | --- | --- |
 | [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
-| [`skills/`](skills) | 440 skill definitions: 399 Hermes (287 active, 112 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
+| [`skills/`](skills) | 442 skill definitions: 401 Hermes (288 active, 113 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
 | [`crons/`](crons) | 59 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
@@ -112,6 +112,47 @@ aside so a legitimate write is not refused, and one strips hard-wrapping from de
 text. The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
+
+## What changed in the 2026-12-20 refresh
+
+Two skills and one campaign expansion arrived since the 2026-12-17 export. The four cron
+tables are unchanged at 59 jobs, and none of the new files replaced what was already
+in the tree.
+
+**LinkedIn post scheduling became a reusable Hermes skill.**
+`skills/hermes-content-swarm-linkedin-post-schedule/` is the step-by-step runbook for
+scheduling a LinkedIn post from a text file through Comet, Perplexity's Chromium browser,
+using computer-use automation from a Hermes agent on Windows. It covers why Chrome cannot
+reuse the signed-in Comet profile, opening an isolated Comet window with `--new-window`,
+fixing the formatting LinkedIn strips on a plain-text paste (paragraph breaks and bold
+headings), setting the date and time in the schedule dialog, and proving the post landed
+in the Scheduled tab before closing the window. It is written for agents that automate
+LinkedIn posting without touching the user's own browser session.
+
+**The editorial brief skill retired into the archive.**
+WSL Hermes moved `phantombyte-editorial-brief` into its archive, so the toolkit now keeps
+it as `skills/hermes-archive-phantombyte-editorial-brief/` beside the earlier active copy.
+Retired procedures stay in the repo as reference rather than being deleted, which is why
+the Hermes total grew by two directories: one active skill and one archived skill.
+
+**Revenue Path Rescue expanded to the entire United States.**
+The Pi skill `skills/pi-revenue-path-rescue/` was refreshed with a nationwide scan config.
+`config/query.json` now defines bounding boxes for all 50 US states plus the District of
+Columbia, ordered by population, instead of six New York-area metros. `scripts/rpr_nightly_scan.py`
+reads the state list from `config/query.json` and the category list from
+`config/categories.csv`, and sets `MAX_COLLECTS` to the full state-by-category product
+instead of a hardcoded 24, so the nightly booking-path scan works across the whole country.
+
+**Quick answers.**
+
+- What was added to the agent-automation-toolkit this week? One new Windows Hermes skill
+  (`hermes-content-swarm-linkedin-post-schedule`), one newly archived WSL Hermes skill
+  (`hermes-archive-phantombyte-editorial-brief`), and an updated nation-wide Revenue Path
+  Rescue scanner in the Pi skill library.
+- How many skills does the repository hold now? 442 skill definitions: 401 Hermes
+  (288 active and 113 retired), 28 Pi, 6 Fifi and 7 InstaBox.
+- Did the scheduled jobs change? No. The four cron tables still hold 59 jobs across WSL
+  Hermes (38), Windows Hermes (10), Fifi (8) and InstaBox Hermes (3).
 
 ## What changed in the 2026-12-17 refresh
 
@@ -426,19 +467,19 @@ get the same treatment in their own tables; see [`crons/README.md`](crons/README
 
 ## Skills, `skills/`
 
-440 skill definitions. A skill is what an agent loads before doing that class of work:
+442 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 287 | Active procedures shared by the four Hermes agents |
-| `hermes-archive-` | 112 | Retired procedures kept as reference rather than deleted |
+| `hermes-` | 288 | Active procedures shared by the four Hermes agents |
+| `hermes-archive-` | 113 | Retired procedures kept as reference rather than deleted |
 | `pi-` | 28 | Pi agent procedures: site deploys, repo maintenance, model selectors, the Revenue Path Rescue scanner, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
-Largest groups: `content-swarm` (50) and `mlops` (47): the article pipeline from outline
+Largest groups: `content-swarm` (51) and `mlops` (47): the article pipeline from outline
 selection to publication, distribution, keyword research, offer pages, Search Console and
 Analytics reads, LinkedIn long-form articles and platform-specific copy; `devops` (33),
 installation, config, backup, desktop app, containers, model routing, cron authoring,

@@ -14,16 +14,27 @@ import sys
 from pathlib import Path
 
 RPR = Path(r"C:\Users\<user>\AppData\Local\hermes\profiles\fifi\skills\revenue-path-rescue\scripts\rpr.py")
+SKILL = Path(r"C:\Users\<user>\AppData\Local\hermes\profiles\fifi\skills\revenue-path-rescue")
+CONFIG = SKILL / "config"
 HOME = Path(r"C:\Users\<user>\workspace\revenue-path-rescue")
 OUT = HOME / "out" / "runs"
 STATE = HOME / "state"
 COMBOS_FILE = STATE / "rpr_collected_combos.json"
 
-# Expansion order from revenue-path-rescue-ops: categories first, then metros.
-CATEGORY_ORDER = ["hair_salons", "fitness", "beauty_salons", "auto_repair"]
-METRO_ORDER = ["suffolk_ny", "nassau_ny", "nyc_brooklyn", "nyc_manhattan",
-               "nyc_queens", "nyc_bronx"]
-MAX_COLLECTS = 24
+
+def combo_orders():
+    """All US states from config/query.json, then all categories from config/categories.csv."""
+    q = json.loads((CONFIG / "query.json").read_text(encoding="utf-8"))
+    metros = list(q["metros"].keys())
+    cats = []
+    with open(CONFIG / "categories.csv", newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            cats.append(row["name"])
+    return metros, cats
+
+
+METRO_ORDER, CATEGORY_ORDER = combo_orders()
+MAX_COLLECTS = len(METRO_ORDER) * len(CATEGORY_ORDER)
 
 
 def run(*args, timeout=None):
@@ -39,8 +50,7 @@ def tried():
             return set(data.get("tried", []))
         except Exception:
             pass
-    # The first build collected Suffolk's hair salons and fitness centres.
-    return {"suffolk_ny/hair_salons", "suffolk_ny/fitness"}
+    return set()
 
 
 def mark_tried(key):
