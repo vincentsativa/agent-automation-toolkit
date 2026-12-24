@@ -18,6 +18,10 @@ Load this skill when Vinny says "instabox", "my cloud box", "my server", "Hermes
 
 InstaBox gives each agent its own Linux machine (Firecracker microVM) in the cloud, reached only through the HTTP API at `https://api.instabox.sh`. There is no GUI for us and no CLI installed on this host. Everything below is REST via `curl`, already verified against Vinny's account.
 
+## Browser work in the box: real Google Chrome, headed on the desktop
+
+When Vinny says to do a browser task in the box, the default is real Google Chrome, headed on the box desktop (driven through the desktop/VNC session), never headless. Chromium and headless are fallback only, used when Chrome cannot run or fails. Reason recorded from Vinny: he uses that browser himself, so Chrome blends with his own traffic and looks normal to sites.
+
 ## Auth (already configured)
 
 The key lives in `~/.bashrc` as `export INSTABOX_API_KEY=ibk_...`, so every new shell and every `terminal()` call has it. Send it as `X-API-Key: $INSTABOX_API_KEY` or `Authorization: Bearer $INSTABOX_API_KEY`.
@@ -25,7 +29,7 @@ The key lives in `~/.bashrc` as `export INSTABOX_API_KEY=ibk_...`, so every new 
 Rules:
 - Never print, echo, log, or paste the key. Reference `$INSTABOX_API_KEY` only. Never put the literal key in a script, skill, file, or message.
 - Verify auth with `curl -s -o /dev/null -w '%{http_code}' -H "X-API-Key: $INSTABOX_API_KEY" https://api.instabox.sh/v1/machines` (200 = good).
-- `.bashrc` returns early for non-interactive shells, so `terminal()` does not inherit `$INSTABOX_API_KEY`. Export it in the same command: `export INSTABOX_API_KEY=$(grep 'INSTABOX_API_KEY=' ~/.bashrc | cut -d= -f2)`.
+- `.bashrc` returns early for non-interactive shells, so `terminal()` does not inherit `$INSTABOX_API_KEY`. Export it in the same command: `export INSTABOX_API_KEY=$(grep 'INSTABOX_API_KEY=' /home/vincent/.bashrc | cut -d= -f2)`.
 - A 401 has a reason in `error.code`: `missing_key`, `malformed_key`, `invalid_key`, `expired_key`, `revoked_key`. That means the env var is unset or the key was rotated or revoked; ask Vinny for a new one rather than guessing.
 
 ## Vinny's account (checked Oct 29, 2026; re-check with GET /v1/me and GET /v1/orgs)
@@ -189,3 +193,13 @@ curl -s -X DELETE https://api.instabox.sh/v1/machines/$ID \
 - Limits: https://instabox.sh/docs/limits.md. Pricing: https://instabox.sh/docs/pricing.md. Errors: https://instabox.sh/docs/errors.md
 - Machine-readable spec: https://api.instabox.sh/v1/openapi.json
 - Fetch docs with scrapling (Article 6), not curl-to-Google. The `.md` suffix on any docs URL returns Markdown.
+
+## Windows failover when the box is down (ARTICLE OUTLINE PANEL)
+
+The Windows Hermes agent owns the failover. The panel launcher and push script try Instabox first; only when the box API, exec, upload or trigger fails do they switch to local mode:
+
+- `push_panel_to_instabox.py` stages `PANEL <date>` in `TODAYS DATA FILES` with the selection report, the three outlines and `prompt.txt`, and writes `"mode": "local"` in `panel_<date>.json`.
+- `check_outlines.py` prints `LOCAL_PANEL_READY` with `LOCAL_FOLDER`, `OUTDIR`, `REPORT`, `PROMPT` and the outlines. It never calls the box in this mode.
+- The Windows Hermes agent runs the 5-bot panel with `computer_use` on Vinny's already-open, already-signed-in Chrome: gemini (`https://gemini.google.com/app`), chatgpt (`https://chatgpt.com/`), grok (`https://grok.com/`), muse (`https://muse.ai/`), deepseek (`https://chat.deepseek.com/`). Each answer is saved VERBATIM to `OUTDIR\<bot>.md`. Then the agent writes `PANEL REPORT <date>.txt` in `LOCAL_FOLDER`, emails it to hello@phantom-byte.com with the Windows email-sender skill, touches `.report-sent`, and Telegrams Vinny the winner and why.
+- Do not use CDP, a copied profile, or a new browser profile for the failover. Use the live Chrome window through `computer_use`.
+- `clear_stale_outlines.py` skips the box silently when it is down and also removes local `PANEL <date>` folders on Windows.
