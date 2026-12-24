@@ -32,8 +32,8 @@ import time
 import urllib.error
 import urllib.request
 
-STATE_DIR = r"C:\Users\Doter\AppData\Local\hermes\state"
-BOX_ENV = r"C:/Users/Doter/.pi/agent/skills/instabox/instabox.env"
+STATE_DIR = r"C:\Users\<user>\AppData\Local\hermes\state"
+BOX_ENV = r"C:/Users/<user>/.pi/agent/skills/instabox/instabox.env"
 MACHINE = "m_agqyslvrg433nydcum6oqxyadm"
 API = "https://api.instabox.sh"
 BOX_DESKTOP = "/data/home/Desktop"
@@ -169,7 +169,7 @@ def main(argv=None):
         pass
 
     try:
-        local_data = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\Doter\OneDrive\Desktop\TODAYS DATA FILES"
+        local_data = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES"
         local_stale = []
         if os.path.isdir(local_data):
             for name in os.listdir(local_data):

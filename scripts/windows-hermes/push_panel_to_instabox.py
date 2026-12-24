@@ -18,12 +18,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DATA = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\Doter\OneDrive\Desktop\TODAYS DATA FILES"
-STATE_DIR = os.environ.get("PANEL_STATE_DIR") or r"C:\Users\Doter\AppData\Local\hermes\state"
+DATA = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES"
+STATE_DIR = os.environ.get("PANEL_STATE_DIR") or r"C:\Users\<user>\AppData\Local\hermes\state"
 RUN_DIR = os.path.join(STATE_DIR, "chatbot-run")
-LOCAL_CHROME_PROFILE = os.environ.get("PANEL_CHROME_PROFILE") or r"C:\Users\Doter\AppData\Local\Google\Chrome\User Data"
+LOCAL_CHROME_PROFILE = os.environ.get("PANEL_CHROME_PROFILE") or r"C:\Users\<user>\AppData\Local\Google\Chrome\User Data"
 LOCAL_CDP_PORT = os.environ.get("PANEL_CDP_PORT", "9333")
-BOX_ENV = r"C:/Users/Doter/.pi/agent/skills/instabox/instabox.env"
+BOX_ENV = r"C:/Users/<user>/.pi/agent/skills/instabox/instabox.env"
 MACHINE = "m_agqyslvrg433nydcum6oqxyadm"
 API = "https://api.instabox.sh"
 BOX_CRON_NAME = "ARTICLE OUTLINE PANEL - 5 CHATBOTS"

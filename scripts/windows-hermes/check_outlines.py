@@ -20,14 +20,14 @@ import os
 import re
 import sys
 
-DATA = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\Doter\OneDrive\Desktop\TODAYS DATA FILES"
-STATE_DIR = os.environ.get("PANEL_STATE_DIR") or r"C:\Users\Doter\AppData\Local\hermes\state"
+DATA = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES"
+STATE_DIR = os.environ.get("PANEL_STATE_DIR") or r"C:\Users\<user>\AppData\Local\hermes\state"
 RUN_DIR = os.environ.get("PANEL_RUN_DIR") or os.path.join(STATE_DIR, "chatbot-run")
-BOX_ENV = r"C:/Users/Doter/.pi/agent/skills/instabox/instabox.env"
+BOX_ENV = r"C:/Users/<user>/.pi/agent/skills/instabox/instabox.env"
 MACHINE = "m_agqyslvrg433nydcum6oqxyadm"
 BOX_POINTS = "https://api.instabox.sh"
 STALL_MINUTES = 45
-HERMES = r"C:\Users\Doter\AppData\Local\hermes\bin\hermes.cmd"
+HERMES = r"C:\Users\<user>\AppData\Local\hermes\bin\hermes.cmd"
 SELF_JOB = "f0a3c8a37dfc"
 PAUSED_FLAG = os.environ.get("PANEL_PAUSED_FLAG") or os.path.join(STATE_DIR, "panel_paused.flag")
 
