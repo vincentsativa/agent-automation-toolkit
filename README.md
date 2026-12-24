@@ -46,7 +46,7 @@ Which agent or script produces each of those is listed in
 | Path | Contents |
 | --- | --- |
 | [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
-| [`skills/`](skills) | 442 skill definitions: 401 Hermes (288 active, 113 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
+| [`skills/`](skills) | 446 skill definitions: 405 Hermes (292 active, 113 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
 | [`crons/`](crons) | 59 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
@@ -94,7 +94,7 @@ Three mechanisms do most of the work:
 
 **A scheduler that distinguishes scripts from prompts.** Every job in the four cron tables
 carries a `runner`. A `deterministic-script` job has `no_agent: true`: it runs its script
-and nothing else, so it makes no model call. That covers twelve of the thirty-eight WSL
+and nothing else, so it makes no model call. That covers eleven of the thirty-eight WSL
 Hermes jobs, including both backups, the verifier prefills, the harvest and refill scripts
 and the post-update health check. An `agent-prompt` job runs its `instructions` in a
 session, and seven of those run a script first that states the verdict in its output, so
@@ -112,6 +112,39 @@ aside so a legitimate write is not refused, and one strips hard-wrapping from de
 text. The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
+
+## What changed in the 2026-12-24 refresh
+
+Four skills arrived since the 2026-12-20 export, one WSL cron job was added and one was
+removed, one Windows job was disabled, and five job instructions were revised. The four
+cron tables still hold 59 jobs, and no existing skill was replaced.
+
+**Four new Hermes skills.** `skills/hermes-ai-model-release-research/` is the checklist for
+answering questions about a newly announced AI model. `skills/hermes-content-swarm-vinny-positions-update/`
+updates both position files whenever Vinny adds a view. `skills/hermes-productivity-muse-app/`
+launches the Muse app on Windows. `skills/hermes-research-retail-availability-check/`
+looks up where a product is in stock or its ship date.
+
+**WSL cron table: one job out, one reminder in.** `Daily Data Files Backup` was removed, and
+the one-time `close-the-jars-reminder` (ran 2026-12-20 11:40, disabled since) was added, so
+the table stays at 38 jobs with 11 `no_agent` jobs. The `hermes-weekly-backup` job now
+delivers to Telegram. Instructions changed on `DAILY Pinterest Posts 5:45PM`, `IronPulse
+11am`, `MONEY-MAKING OPPORTUNITY SCREEN - DAILY RUN`, `PINTEREST PERFORMANCE FEEDBACK
+LOOP` and `SOCIAL MEDIA QUESTIONS - 5PM`, and on InstaBox's `ARTICLE OUTLINE PANEL - 5
+CHATBOTS`.
+
+**Windows Hermes disabled `PANEL RE-ARM 435PM`,** leaving seven of its ten jobs disabled
+and three live: the nightly backup, the Karma inbox processor and `PANEL STALE CLEANUP
+1130PM`.
+
+**Quick answers.**
+
+- What was added to the agent-automation-toolkit this week? Four Hermes skills: `hermes-ai-model-release-research`, `hermes-content-swarm-vinny-positions-update`, `hermes-productivity-muse-app` and `hermes-research-retail-availability-check`.
+- How many skills does the repository hold now? 446 skill definitions: 405 Hermes
+  (292 active and 113 retired), 28 Pi, 6 Fifi and 7 InstaBox.
+- Did the scheduled jobs change? The total is still 59 jobs across WSL Hermes (38), Windows
+  Hermes (10), Fifi (8) and InstaBox Hermes (3); one WSL job was swapped, one Windows job
+  disabled, and no job counts moved.
 
 ## What changed in the 2026-12-20 refresh
 
@@ -430,7 +463,7 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `Check scrapling and rotunda` | `0 21 * * 5` | agent |
 | `DAILY OUTREACH REFILL` | `0 0 * * 1-5` | agent |
 | `DAILY Pinterest Posts 5:45PM` | `45 17 * * *` | agent |
-| `Daily Data Files Backup` | `30 3 * * *` | script |
+| `close-the-jars-reminder` | once at 2026-12-20 11:40 | agent |
 | `Delete Daily Data Files` | `30 3 * * *` | agent |
 | `EMAIL TASK PROCESSOR (Frank/15min)` | `*/15 * * * *` | agent |
 | `Hermes Update Health Check` | `0 2 * * *` | script |
@@ -461,30 +494,30 @@ alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (
 | `x-algorithm repo update watcher` | `15 8 * * 0,3,6` | agent |
 
 `script` runs with no model attached; `agent` runs the instruction in a session with the
-listed skills preloaded. Two jobs here are disabled and kept for reference:
-`TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. The other three agents
+listed skills preloaded. Three jobs here are disabled and kept for reference:
+`close-the-jars-reminder`, `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. The other three agents
 get the same treatment in their own tables; see [`crons/README.md`](crons/README.md).
 
 ## Skills, `skills/`
 
-442 skill definitions. A skill is what an agent loads before doing that class of work:
+446 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 288 | Active procedures shared by the four Hermes agents |
+| `hermes-` | 292 | Active procedures shared by the four Hermes agents |
 | `hermes-archive-` | 113 | Retired procedures kept as reference rather than deleted |
 | `pi-` | 28 | Pi agent procedures: site deploys, repo maintenance, model selectors, the Revenue Path Rescue scanner, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
 
-Largest groups: `content-swarm` (51) and `mlops` (47): the article pipeline from outline
+Largest groups: `content-swarm` (52) and `mlops` (47): the article pipeline from outline
 selection to publication, distribution, keyword research, offer pages, Search Console and
 Analytics reads, LinkedIn long-form articles and platform-specific copy; `devops` (33),
 installation, config, backup, desktop app, containers, model routing, cron authoring,
-skill-library administration, web-search backends; `research` (24);
-`productivity` (19); `behavioral` (15), the verification rules the agent applies to itself;
+skill-library administration, web-search backends; `research` (25);
+`productivity` (20); `behavioral` (15), the verification rules the agent applies to itself;
 `hermes` (14) and `agent-repo-structure` (1), the agent configuring its own install and
 deciding repo splits; `creative` (13);
 `autonomous-ai-agents` (10); `software-development` (10), debugging, planning, TDD, code

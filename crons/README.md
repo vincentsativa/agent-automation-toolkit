@@ -5,19 +5,21 @@ tables use the same format.
 
 | File | Agent | Jobs | `no_agent` |
 | --- | --- | --- | --- |
-| `hermes-cron-jobs.json` | WSL Hermes | 38 | 12 |
+| `hermes-cron-jobs.json` | WSL Hermes | 38 | 11 |
 | `windows-hermes-cron-jobs.json` | Windows Hermes | 10 | 3 |
 | `fifi-cron-jobs.json` | fifi profile (Windows) | 8 | 5 |
 | `instabox-cron-jobs.json` | InstaBox Hermes (cloud VM) | 3 | 1 |
 
-The WSL table is the live one; it documents the full field set. In the WSL table two jobs
-are disabled and kept for reference: `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent
-Change Briefs`. Six of the ten Windows jobs are disabled the same way. In the Fifi table
+The WSL table is the live one; it documents the full field set. In the WSL table three jobs
+are disabled and kept for reference: `close-the-jars-reminder` (the one-time reminder that
+already ran), `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. Seven of
+ the ten Windows jobs are disabled the same way. In the Fifi table
 the one disabled job is the one-time reminder that already ran; the other seven run.
 
 A one-time job keeps its schedule as an object (`{"kind": "once", "run_at": "...",
 "display": "..."}`) instead of a five-field expression, and is disabled once it has run.
-The Fifi table holds one: the toolkit-update reminder scheduled for 2026-12-17 18:30.
+The WSL and Fifi tables each hold one: `close-the-jars-reminder` scheduled for 2026-12-20
+11:40 and the toolkit-update reminder scheduled for 2026-12-17 18:30.
 
 Each entry:
 
@@ -50,7 +52,7 @@ Each entry:
 | `deliver` | Delivery channel; every job here delivers to `telegram` |
 | `instructions` | The full prompt, including the delivery rule and the failure behaviour |
 
-Twelve of the WSL jobs are `no_agent`, twenty-six run a model, and seven of those run a
+Eleven of the WSL jobs are `no_agent`, twenty-seven run a model, and seven of those run a
 gate script before the model sees anything.
 
 ## The WSL jobs
@@ -64,9 +66,9 @@ gate script before the model sees anything.
 | `CLICK HARVEST` | `0 20 * * *` | script | `harvest_clicks.sh` alone, no model call |
 | `Check For the latest Ollama version` | `0 21 * * *` | agent | Latest stable and pre-release Ollama versions with links |
 | `Check scrapling and rotunda` | `0 21 * * 5` | agent | Weekly check and update for the scraping stack on both agents |
+| `close-the-jars-reminder` (disabled) | once at 2026-12-20 11:40 | agent | One-time reminder to close the jars |
 | `DAILY OUTREACH REFILL` | `0 0 * * 1-5` | agent | `daily_outreach_refill.sh` gate, then the instruction |
 | `DAILY Pinterest Posts 5:45PM` | `45 17 * * *` | agent | `pinterest_dedup.py` gate, then the instruction |
-| `Daily Data Files Backup` | `30 3 * * *` | script | `daily-data-backup.sh` alone, no model call |
 | `Delete Daily Data Files` | `30 3 * * *` | agent | Clears the dated desktop data folder |
 | `EMAIL TASK PROCESSOR (Frank/15min)` | `*/15 * * * *` | agent | `check_agentmail.py` gate, then the instruction |
 | `Hermes Update Health Check` | `0 2 * * *` | script | `update_health_check.py` alone, no model call |
@@ -98,8 +100,8 @@ gate script before the model sees anything.
 
 ## The Windows Hermes jobs
 
-Six of these ten are disabled; the live ones are the backup, the Karma inbox processor
-and the three panel jobs.
+Seven of these ten are disabled; the live ones are the backup, the Karma inbox processor
+and the panel stale cleanup.
 
 | Job | Expression | Runner | What runs |
 | --- | --- | --- | --- |
@@ -111,7 +113,7 @@ and the three panel jobs.
 | `Ollama version check AM edition` **(disabled)** | `0 9 * * *` | agent | Morning Ollama version check |
 | `EMAIL TASK PROCESSOR (Karma/15min)` | `*/15 * * * *` | agent | `check_agentmail.py` gate, then the instruction |
 | `ARTICLE OUTLINE PANEL LAUNCH 440PM` **(disabled)** | `*/5 16-18 * * *` | agent | `check_outlines.py` gate, then the launch instruction |
-| `PANEL RE-ARM 435PM` | `35 16 * * *` | script | `panel_rearm.py` alone, no model call |
+| `PANEL RE-ARM 435PM` **(disabled)** | `35 16 * * *` | script | `panel_rearm.py` alone, no model call |
 | `PANEL STALE CLEANUP 1130PM` | `30 23 * * *` | script | `clear_stale_outlines.py` alone, no model call |
 
 ## The fifi profile jobs

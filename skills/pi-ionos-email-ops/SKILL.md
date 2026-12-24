@@ -54,7 +54,7 @@ money. That is the whole lesson. Do not repeat it.
 | Webmail UI | https://email.ionos.com  (Open-Xchange; login = mailbox email+password) |
 | Control panel | https://my.ionos.com  (contract/customer login, Vinny only; **not** the mailbox password) |
 | Mailbox creds | `scripts/secrets.json` (chmod 600) or env `IONOS_MAIL_USER`/`IONOS_MAIL_PASS` |
-| Mailbox password | the same string as the `email-sender` skill's SMTP password; IMAP + SMTP both verified 2026-11-20. `this-was-my-smtp-password-and-then-i-made-the-repo-public` is **dead** (`b'authentication failed'`) and must never be used again. |
+| Mailbox password | the same string as the `email-sender` skill's SMTP password; IMAP + SMTP both verified 2026-11-20. `this-was-my-smtp-password-and-then-i-made-the-repo-public;` is **dead** (`b'authentication failed'`) and must never be used again. |
 | DNS provider | IONOS (hosting API, **not** the cloud API) |
 | DNS zone id | `f9a1e796-0c8f-11f1-8880-0a5864440f43` |
 | DNS API | `https://api.hosting.ionos.com/dns/v1/zones/<id>` with header `X-API-Key: <prefix>.<secret>` |

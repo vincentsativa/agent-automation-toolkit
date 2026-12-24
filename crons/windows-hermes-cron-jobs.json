@@ -125,7 +125,7 @@
       "display": "35 16 * * *"
     },
     "schedule_display": "35 16 * * *",
-    "enabled": true,
+    "enabled": false,
     "runner": "deterministic-script",
     "no_agent": true,
     "script": "panel_rearm.py",
