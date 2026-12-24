@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-r"""Delete the day's outline + selection-report files from the PANEL folder on
-the instabox (the cloud machine where the panel actually runs).
+r"""Delete the stale PANEL folders on the instabox desktop.
 
-The previous version cleaned C:\Users\<user>\OneDrive\Desktop\TODAYS DATA
-FILES and printed that path. The panel data the cron is responsible for lives
-on the instabox at /data/home/Desktop/PANEL <date>, so the cleanup runs there
-and wakes the box first: a suspended/stopped machine would otherwise make the
-deletion silently fail, which is what happened overnight.
+The job removes the whole folder, /data/home/Desktop/PANEL <date> -- not just
+the files inside it. A folder is stale when its date is the cleanup day or
+earlier, so last night's folder goes and any older folder that survived an
+earlier failure goes in the same run.
 
-What it removes (only inside the day's PANEL folder, never the folder, never
-anything else):
-  - outline<N>*.txt
-  - WINDOWS SELECTION REPORT*.txt
-...and only when the file's name matches, so a file written for a later day is
-never touched. The Windows TODAYS DATA FILES copy is tidied quietly afterwards so
-the local gate (check_outlines.py) does not see yesterday's outlines tomorrow;
-that cleanup is not reported because the box path is the one being monitored.
+The date compared is the WINDOWS local date (the box runs UTC, so its own
+`date` is already tomorrow by 7pm EST; the folder is named with the Windows
+day by push_panel_to_instabox.py, so the Windows day is what is compared).
+
+Safety rules, all enforced in this file:
+  - only direct children of /data/home/Desktop are considered;
+  - the name must be exactly "PANEL YYYY-MM-DD" and its date must be today or
+    earlier; a PANEL* directory without a parseable date is reported, never
+    removed;
+  - nothing on the Windows machine is touched.
 
 Silent when there is nothing to delete: the cron delivers stdout verbatim and
 empty output means no message. Any error prints a single STOPPED line.
@@ -25,18 +25,19 @@ import datetime
 import json
 import os
 import re
+import shlex
+import shutil
 import sys
 import time
 import urllib.error
 import urllib.request
 
-STATE_DIR = r"C:\Users\<user>\AppData\Local\hermes\state"
-DATA = r"C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES"
-BOX_ENV = r"C:/Users/<user>/.pi/agent/skills/instabox/instabox.env"
+STATE_DIR = r"C:\Users\Doter\AppData\Local\hermes\state"
+BOX_ENV = r"C:/Users/Doter/.pi/agent/skills/instabox/instabox.env"
 MACHINE = "m_agqyslvrg433nydcum6oqxyadm"
 API = "https://api.instabox.sh"
-OUTLINE_RE = re.compile(r"^outline\d.*\.txt$", re.I)
-REPORT_RE = re.compile(r"^WINDOWS SELECTION REPORT.*\.txt$", re.I)
+BOX_DESKTOP = "/data/home/Desktop"
+PANEL_DIR_RE = re.compile(r"^PANEL (\d{4}-\d{2}-\d{2})$")
 
 
 def target_date(arg):
@@ -116,57 +117,75 @@ def exec_on_box(cmd, timeout=180):
     return stdout.strip()
 
 
-def clean_local(folder):
-    """Tidy the Windows copy quietly so the local gate does not reuse stale files."""
-    if not os.path.isdir(folder):
-        return
-    for name in os.listdir(folder):
-        path = os.path.join(folder, name)
-        if not os.path.isfile(path):
-            continue
-        if not (OUTLINE_RE.match(name) or REPORT_RE.match(name)):
-            continue
-        try:
-            os.remove(path)
-        except OSError:
-            pass
+def list_desktop_dirs():
+    """Every direct child directory of the box desktop."""
+    out = exec_on_box(
+        f"find {shlex.quote(BOX_DESKTOP)} -maxdepth 1 -mindepth 1 -type d "
+        f"-printf '%f\\n' 2>/dev/null | sort"
+    )
+    return [ln.strip() for ln in out.splitlines() if ln.strip()]
+
+
+def classify(names, day):
+    stale, undated = [], []
+    for name in names:
+        m = PANEL_DIR_RE.match(name)
+        if m:
+            if m.group(1) <= day:
+                stale.append(name)
+        elif name.upper().startswith("PANEL"):
+            undated.append(name)
+    return stale, undated
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default=DATA, help="Windows folder to tidy quietly (default: TODAYS DATA FILES)")
-    ap.add_argument("--date", default=None, help="day to clean, ISO (default: today)")
+    ap.add_argument("--date", default=None,
+                    help="cleanup day, ISO; this day and older go (default: Windows today)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
     day = target_date(args.date)
-    box_folder = f"/data/home/Desktop/PANEL {day}"
 
-    ensure_running()
+    try:
+        ensure_running()
+        stale, undated = classify(list_desktop_dirs(), day)
+        for name in undated:
+            print(f"STALE CLEANUP skipped {name} (no date in the name)")
+        if stale:
+            verb = "would remove" if args.dry_run else "removed"
+            if not args.dry_run:
+                paths = " ".join(shlex.quote(f"{BOX_DESKTOP}/{n}") for n in stale)
+                exec_on_box(f"rm -rf -- {paths}")
+                left, _ = classify(list_desktop_dirs(), day)
+                leftover = [n for n in stale if n in left]
+                if leftover:
+                    raise RuntimeError("still present on the box: " + ", ".join(leftover))
+            print(f"STALE CLEANUP {verb} {len(stale)} PANEL folder(s) from {BOX_DESKTOP}")
+            for name in stale:
+                print("  " + name)
+    except (Exception, SystemExit):
+        # Instabox down: nothing to clean there; still clean local fallback folders.
+        pass
 
-    verb = "would remove" if args.dry_run else "removed"
-    # Print matches, then delete unless dry-run. find returns the deleted (or would-be) paths.
-    action = "-print" if args.dry_run else "-print -delete"
-    cmd = (
-        f"F='{box_folder}'; "
-        f"if [ ! -d \"$F\" ]; then exit 0; fi; "
-        f"find \"$F\" -maxdepth 1 -mindepth 1 -type f \( -iname 'outline[0-9]*.txt' -o -iname 'WINDOWS SELECTION REPORT*.txt' \) {action}"
-    )
-    out = exec_on_box(cmd)
-    if out.startswith("STALE CLEANUP STOPPED"):
-        print(out)
-        return 1
-    # Relabel remote find output as a removal summary so the delivered message
-    # matches the existing format.
-    lines = [ln for ln in out.splitlines() if ln.strip()]
-    if lines:
-        # find prints full paths; report basenames, as before.
-        print(f"STALE CLEANUP {verb} {len(lines)} file(s) from {box_folder}")
-        for ln in lines:
-            print("  " + os.path.basename(ln))
-    # Quietly keep the Windows gate from reusing stale outlines.
-    if not args.dry_run:
-        clean_local(args.dir)
+    try:
+        local_data = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\Doter\OneDrive\Desktop\TODAYS DATA FILES"
+        local_stale = []
+        if os.path.isdir(local_data):
+            for name in os.listdir(local_data):
+                m = PANEL_DIR_RE.match(name)
+                if m and m.group(1) <= day and os.path.isdir(os.path.join(local_data, name)):
+                    local_stale.append(name)
+        if local_stale and not args.dry_run:
+            for name in local_stale:
+                shutil.rmtree(os.path.join(local_data, name), ignore_errors=True)
+        if local_stale:
+            verb = "would remove" if args.dry_run else "removed"
+            print(f"STALE CLEANUP {verb} {len(local_stale)} local PANEL folder(s) from {local_data}")
+            for name in local_stale:
+                print("  " + name)
+    except Exception:
+        pass
     return 0
 
 

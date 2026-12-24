@@ -20,15 +20,16 @@ import os
 import re
 import sys
 
-DATA = r"C:\Users\<user>\OneDrive\Desktop\TODAYS DATA FILES"
-STATE_DIR = r"C:\Users\<user>\AppData\Local\hermes\state"
-BOX_ENV = r"C:/Users/<user>/.pi/agent/skills/instabox/instabox.env"
+DATA = os.environ.get("PANEL_DATA_DIR") or r"C:\Users\Doter\OneDrive\Desktop\TODAYS DATA FILES"
+STATE_DIR = os.environ.get("PANEL_STATE_DIR") or r"C:\Users\Doter\AppData\Local\hermes\state"
+RUN_DIR = os.environ.get("PANEL_RUN_DIR") or os.path.join(STATE_DIR, "chatbot-run")
+BOX_ENV = r"C:/Users/Doter/.pi/agent/skills/instabox/instabox.env"
 MACHINE = "m_agqyslvrg433nydcum6oqxyadm"
 BOX_POINTS = "https://api.instabox.sh"
 STALL_MINUTES = 45
-HERMES = r"C:\Users\<user>\AppData\Local\hermes\bin\hermes.cmd"
+HERMES = r"C:\Users\Doter\AppData\Local\hermes\bin\hermes.cmd"
 SELF_JOB = "f0a3c8a37dfc"
-PAUSED_FLAG = r"C:\Users\<user>\AppData\Local\hermes\state\panel_paused.flag"
+PAUSED_FLAG = os.environ.get("PANEL_PAUSED_FLAG") or os.path.join(STATE_DIR, "panel_paused.flag")
 
 
 def pause_self():
@@ -108,10 +109,36 @@ def main():
     os.makedirs(STATE_DIR, exist_ok=True)
     if not os.environ.get("FORCE_PANEL_CHECK") and (datetime.datetime.now().hour < 16 or (datetime.datetime.now().hour == 16 and datetime.datetime.now().minute < 40)):
         print("OUTLINES_NOT_READY before 16:40")
+        print('{"wakeAgent": false}')
         return
     files = outlines()
     st = load_state()
     rep = report_path()
+    if st.get("mode") == "local":
+        folder = st.get("local_folder", "")
+        marker = bool(folder) and os.path.exists(os.path.join(folder, ".report-sent"))
+        if marker and not os.path.exists(PAUSED_FLAG):
+            print("PANEL_COMPLETE")
+            print(f"LOCAL_FOLDER {folder}")
+            rc = pause_self()
+            print("LAUNCHER_PAUSED rc=" + str(rc) + " (re-armed daily at 16:35)")
+            print('{"wakeAgent": false}')
+            return
+        outdir = st.get("local_outdir", "")
+        status_path = os.path.join(outdir, "status.json") if outdir else ""
+        rep = st.get("report") or report_path()
+        locals_outs = st.get("outlines") or files
+        print("LOCAL_PANEL_READY")
+        print(f"LOCAL_FOLDER {folder}")
+        print(f"OUTDIR {outdir}")
+        print(f"STATUS {status_path}")
+        print(f"REPORT {rep}")
+        print(f"PROMPT {os.path.join(folder, 'prompt.txt')}")
+        for o in locals_outs:
+            print(f"OUTLINE {o}")
+        print("BOTS gemini chatgpt grok muse deepseek")
+        print("RUNNER computer_use on Vinny's already-signed-in Chrome")
+        return
     folder = st.get("box_folder", "")
     marker = box_marker(folder) if (st.get("pushed_at") and folder) else None
 
@@ -123,12 +150,14 @@ def main():
         print(f"BOX_FOLDER {folder}")
         rc = pause_self()
         print("LAUNCHER_PAUSED rc=" + str(rc) + " (re-armed daily at 16:35)")
+        print('{"wakeAgent": false}')
         return
 
     if len(files) < 3:
         print(f"OUTLINES_NOT_READY {len(files)}/3")
         for f in files:
             print(f"FOUND {f}")
+        print('{"wakeAgent": false}')
         return
 
     if not os.path.exists(rep) and not st.get("pushed_at"):
@@ -169,6 +198,7 @@ def main():
     if marker:
         print("PANEL_COMPLETE")
         print(f"BOX_FOLDER {folder}")
+        print('{"wakeAgent": false}')
         return
 
     try:
@@ -180,6 +210,7 @@ def main():
         print("PANEL_PUSHED")
         print(f"BOX_FOLDER {folder}")
         print(f"MINUTES_AGO {int(age)}")
+        print('{"wakeAgent": false}')
         return
 
     print("PANEL_STALLED")
