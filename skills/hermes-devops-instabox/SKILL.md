@@ -29,7 +29,7 @@ The key lives in `~/.bashrc` as `export INSTABOX_API_KEY=ibk_...`, so every new 
 Rules:
 - Never print, echo, log, or paste the key. Reference `$INSTABOX_API_KEY` only. Never put the literal key in a script, skill, file, or message.
 - Verify auth with `curl -s -o /dev/null -w '%{http_code}' -H "X-API-Key: $INSTABOX_API_KEY" https://api.instabox.sh/v1/machines` (200 = good).
-- `.bashrc` returns early for non-interactive shells, so `terminal()` does not inherit `$INSTABOX_API_KEY`. Export it in the same command: `export INSTABOX_API_KEY=$(grep 'INSTABOX_API_KEY=' /home/vincent/.bashrc | cut -d= -f2)`.
+- `.bashrc` returns early for non-interactive shells, so `terminal()` does not inherit `$INSTABOX_API_KEY`. Export it in the same command: `export INSTABOX_API_KEY=$(grep 'INSTABOX_API_KEY=' /home/<user>/.bashrc | cut -d= -f2)`.
 - A 401 has a reason in `error.code`: `missing_key`, `malformed_key`, `invalid_key`, `expired_key`, `revoked_key`. That means the env var is unset or the key was rotated or revoked; ask Vinny for a new one rather than guessing.
 
 ## Vinny's account (checked Oct 29, 2026; re-check with GET /v1/me and GET /v1/orgs)
