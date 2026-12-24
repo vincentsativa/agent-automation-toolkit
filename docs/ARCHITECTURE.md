@@ -90,6 +90,17 @@ arms a polling window that a later failure could leave disarmed, and `PANEL STAL
 clears state left behind by an interrupted run. Watchdog jobs are cheaper than diagnosing
 a silently dead schedule.
 
+The article-outline panel is the one automation that crosses machines. On a healthy
+InstaBox machine the Windows `push_panel_to_instabox.py` uploads the selection report and
+three outlines and triggers `ARTICLE OUTLINE PANEL - 5 CHATBOTS`, whose `prep_campaign.py`
+launches `scripts/instabox/chatbot-run/bots.mjs` against the box's logged-in Chrome and
+writes the 5 bot answers. When InstaBox returns 503 or cannot be reached, the same Windows
+script stages the same files locally and `check_outlines.py` prints `LOCAL_PANEL_READY`;
+the Windows Hermes agent then uses `computer_use` on Vinny's already-signed-in Chrome,
+writes the same `.md` answer files, builds the panel report, emails it and marks
+`.report-sent`. The box stays authoritative whenever it works; the Windows path only runs
+on failure.
+
 ## Backup and restore
 
 `scripts/devops/hermes-backup.py` snapshots an agent home to a private git remote on a

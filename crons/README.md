@@ -100,8 +100,10 @@ gate script before the model sees anything.
 
 ## The Windows Hermes jobs
 
-Seven of these ten are disabled; the live ones are the backup, the Karma inbox processor
-and the panel stale cleanup.
+Five of these ten are live: the backup, the Karma inbox processor, the panel launcher,
+the panel re-arm and the panel stale cleanup. The panel launcher has a Windows failover:
+when InstaBox fails, it stages the panel locally and the agent runs the 5 bots with
+`computer_use` on the signed-in Chrome.
 
 | Job | Expression | Runner | What runs |
 | --- | --- | --- | --- |
@@ -112,9 +114,9 @@ and the panel stale cleanup.
 | `Check For the latest Ollama version` **(disabled)** | `0 21 * * *` | agent | Latest stable and pre-release Ollama versions |
 | `Ollama version check AM edition` **(disabled)** | `0 9 * * *` | agent | Morning Ollama version check |
 | `EMAIL TASK PROCESSOR (Karma/15min)` | `*/15 * * * *` | agent | `check_agentmail.py` gate, then the instruction |
-| `ARTICLE OUTLINE PANEL LAUNCH 440PM` **(disabled)** | `*/5 16-18 * * *` | agent | `check_outlines.py` gate, then the launch instruction |
-| `PANEL RE-ARM 435PM` **(disabled)** | `35 16 * * *` | script | `panel_rearm.py` alone, no model call |
-| `PANEL STALE CLEANUP 1130PM` | `30 23 * * *` | script | `clear_stale_outlines.py` alone, no model call |
+| `ARTICLE OUTLINE PANEL LAUNCH 440PM` | `*/5 16-18 * * *` | agent | `check_outlines.py` gate; pushes to InstaBox or runs `LOCAL_PANEL_READY` with `computer_use` on the signed-in Chrome |
+| `PANEL RE-ARM 435PM` | `35 16 * * *` | script | `panel_rearm.py` alone, no model call |
+| `PANEL STALE CLEANUP 1130PM` | `30 23 * * *` | script | `clear_stale_outlines.py`: cleans InstaBox and local Windows PANEL folders, silent when InstaBox is down |
 
 ## The fifi profile jobs
 

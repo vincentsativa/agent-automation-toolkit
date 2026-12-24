@@ -45,7 +45,7 @@ Which agent or script produces each of those is listed in
 
 | Path | Contents |
 | --- | --- |
-| [`scripts/`](scripts) | 111 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
+| [`scripts/`](scripts) | 114 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
 | [`skills/`](skills) | 446 skill definitions: 405 Hermes (292 active, 113 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
 | [`crons/`](crons) | 59 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
@@ -53,7 +53,7 @@ Which agent or script produces each of those is listed in
 
 Python 3.9+ and the standard library cover most of it; `playwright`, `requests`, `scrapling`
 and `weasyprint` appear only where a script requires them. Bash covers the shell helpers;
-Node 18+ covers the two `.mjs` files.
+Node 18+ covers the four `.mjs` files.
 
 ## How it fits together
 
@@ -133,9 +133,13 @@ delivers to Telegram. Instructions changed on `DAILY Pinterest Posts 5:45PM`, `I
 LOOP` and `SOCIAL MEDIA QUESTIONS - 5PM`, and on InstaBox's `ARTICLE OUTLINE PANEL - 5
 CHATBOTS`.
 
-**Windows Hermes disabled `PANEL RE-ARM 435PM`,** leaving seven of its ten jobs disabled
-and three live: the nightly backup, the Karma inbox processor and `PANEL STALE CLEANUP
-1130PM`.
+**Windows Hermes panel failover is live.** `ARTICLE OUTLINE PANEL LAUNCH 440PM` and
+`PANEL RE-ARM 435PM` are enabled again, so five of the ten Windows jobs are live: the
+nightly backup, the Karma inbox processor, both panel jobs, and `PANEL STALE CLEANUP
+1130PM`. When InstaBox returns 503 or cannot be reached, `push_panel_to_instabox.py` stages
+the same 3 outlines + selection report in a local `PANEL <date>` folder and `check_outlines.py`
+prints `LOCAL_PANEL_READY`. The Windows Hermes agent then runs the 5 chatbots with
+`computer_use` on Vinny's already-signed-in Chrome and emails the panel report.
 
 **Quick answers.**
 
@@ -342,17 +346,17 @@ The Windows-native twin of the WSL agent, run by the Windows Hermes scheduler:
 | Script | What it does |
 | --- | --- |
 | `check_agentmail.py` | Cron gate for the inbox processor (Karma's mailbox): prints unread threads when there is mail, prints nothing when there is not |
-| `check_outlines.py` | Gate for the article-outline panel job: reports whether the three outline slots are filled |
-| `clear_stale_outlines.py` | Clears outline state left behind by an interrupted panel run |
+| `check_outlines.py` | Gate for the article-outline panel job: reports outline state, box state, or `LOCAL_PANEL_READY` when InstaBox failed and the panel runs on Windows |
+| `clear_stale_outlines.py` | Clears stale PANEL folders; skips the InstaBox VM silently when it is down and cleans local Windows PANEL folders too |
 | `panel_rearm.py` | Re-arms the panel polling window so a failed step cannot leave the panel dead until the next day |
-| `push_panel_to_instabox.py` | Pushes the panel folder to the InstaBox VM and starts the bot run there |
+| `push_panel_to_instabox.py` | Pushes the panel to the InstaBox VM; if the box API/exec/upload/trigger fails it stages the same panel locally with `mode: local` and the `computer_use` runner |
 | `format_keyword_report.py` | Builds the keyword report body from a research JSON file so the wording does not drift between runs |
 | `hermes-backup.py` | Nightly backup of the Windows Hermes home to a private git remote |
 | `repair-venv.cmd` | Rebuilds the Windows agent's virtual environment after a half-finished update leaves it on a stale ABI |
 | `set-chrome-default.py` | Registers the browser profile the automation uses as the default handler for its launch |
 | `take-owner-userchoice.ps1` | Takes ownership back from a user-choice prompt that blocks an unattended installer |
 
-### InstaBox Hermes agent, `scripts/instabox/` (2 scripts)
+### InstaBox Hermes agent, `scripts/instabox/` (2 scripts + panel runner)
 
 Run on the InstaBox cloud VM, referenced by its cron table:
 
@@ -360,6 +364,13 @@ Run on the InstaBox cloud VM, referenced by its cron table:
 | --- | --- |
 | `prep_campaign.py` | Gate and launcher for the article-outline panel cron: detects the folder on the box desktop, launches or resumes the bot run, prints a one-line status |
 | `disk_stale_cleanup.py` | Reclaims disk on the VM: pip and npm caches and stale Playwright builds, silent unless it frees enough to matter |
+| `chatbot-run/bots.mjs` | Runs the 5-bot outline panel (gemini, chatgpt, grok, muse, deepseek) through the logged-in Chrome profile and writes one `.md` per bot plus `status.json` |
+| `chatbot-run/cdp.mjs` | Minimal Chrome DevTools Protocol client used by `bots.mjs` |
+| `chatbot-run/panel_prompt.txt` | Prompt sent to each of the 5 bots with the 3 outlines attached |
+
+The Windows failover deliberately does not use the CDP path above: it drives the user's
+already-signed-in Chrome through `computer_use` because Chrome 136+ refuses remote debugging
+on the default profile and copying the profile loses its App-Bound-encrypted cookies.
 
 ### Fifi profile, `scripts/fifi/` (1 script)
 
