@@ -35,9 +35,28 @@ Not for the site repos (use `backup-websites`), not for the private per-agent ba
 | **WSL Hermes** (Frank, agent 2) | inside WSL as user `vincent`: `~/.hermes/skills`, `~/.hermes/scripts`, `~/.hermes/cron/jobs.json`, plus `~/scripts` | `wsl-hermes-backup` | `hermes-` |
 | **Windows Hermes** (Karma, agent 3) | `C:\Users\<user>\AppData\Local\hermes\{skills,scripts,cron\jobs.json}` (`C:\Users\<user>\.hermes` is an empty leftover, ignore it) | `windows-hermes-backup` | `hermes-` |
 | **fifi** (separate Hermes profile, same Windows box) | `C:\Users\<user>\AppData\Local\hermes\profiles\fifi\{skills,scripts,cron}` | `fifi-hermes-backup`, `fifi-profile-backup` | `fifi-`, `hermes-` |
-| **InstaBox Hermes** (cloud VM `freemachine`) | no local install. Reach it through the `instabox` skill and its HTTP API | `instabox-Hermes-agent` | `instabox-` |
+| **InstaBox Hermes** (cloud VM `freemachine`) | no local install. Reach it through the `instabox` skill and its HTTP API: Hermes home `/data/home/.hermes/{skills,scripts,cron/jobs.json}`, workspace `/data/workspace`, 5-panel automation `/data/workspace/chatbot-run/` | `instabox-Hermes-agent` (skills, cron, memories, no scripts dir; the live box is the script source) | `instabox-` |
 | **Windows Pi** (this agent) | `C:\Users\<user>\.pi\agent\{skills,scripts,extensions}` | `pi-agent-backup` | `pi-` |
 | **InstaBox Pi** | same VM, no separate export | - | - |
+
+**Every agent home, including the script directories the exporter does not copy:**
+
+| Agent | Live skills | Live scripts | Cron table |
+| --- | --- | --- | --- |
+| WSL Hermes | `~/.hermes/skills` | `~/.hermes/scripts`, `~/scripts` | `~/.hermes/cron/jobs.json` |
+| Windows Hermes | `C:\Users\<user>\AppData\Local\hermes\skills` | `C:\Users\<user>\AppData\Local\hermes\scripts` | `C:\Users\<user>\AppData\Local\hermes\cron\jobs.json` |
+| fifi | `C:\Users\<user>\AppData\Local\hermes\profiles\fifi\skills` | `C:\Users\<user>\AppData\Local\hermes\profiles\fifi\scripts` | `C:\Users\<user>\AppData\Local\hermes\profiles\fifi\cron\jobs.json` |
+| InstaBox Hermes | `/data/home/.hermes/skills` (box) | `/data/home/.hermes/scripts` (box) | `/data/home/.hermes/cron/jobs.json` (box) |
+| Windows Pi | `C:\Users\<user>\.pi\agent\skills` | `C:\Users\<user>\.pi\agent\scripts` | none (Pi has no cron table) |
+| InstaBox Pi | same VM, no separate export | - | - |
+
+**InstaBox 5-panel automation:** live at `/data/workspace/chatbot-run/` on `freemachine`,
+not in `instabox-Hermes-agent` (the backup repo has no scripts directory). Every `*.py`,
+`*.mjs` and `*.txt` there belongs in `scripts/instabox/chatbot-run/`; skip `*.bak*`, `*.png`,
+`logs/`, `out/`, `test-input/`, `current.json`, `node_modules/`. The box Hermes scripts live
+at `/data/home/.hermes/scripts` and map to `scripts/instabox/`; refresh an existing copy when
+the box version is newer (`prep_campaign.py` was). Read the box with the instabox skill:
+exec lists and tars `/data/workspace` and the files content endpoint reads individual files.
 
 Also on GitHub: `linux-hermes-backup` mirrors the daily `TODAYS DATA FILES` folder, it is not
 part of this repo's export.
@@ -174,6 +193,20 @@ Pi skills, adds missing scripts and extensions, scrubs every file as it writes, 
 `scripts/purge_rules.json` for the purge step, and then runs `leak_gate.py` over the clone. If
 the gate is not clean it says so in capitals and nothing gets committed.
 
+The exporter only auto-copies Pi and Windows Hermes scripts. Add the rest by basename with
+the same `scrub()` (import it from `export_skills.py`):
+
+| Source | Destination |
+| --- | --- |
+| WSL `~/.hermes/scripts`, `~/scripts` | `scripts/hermes/` |
+| fifi `...\profiles\fifi\scripts` (skip `.backup-token`, `.env`) | `scripts/fifi/` |
+| InstaBox `/data/home/.hermes/scripts` (box) | `scripts/instabox/` |
+| InstaBox `/data/workspace/chatbot-run/` (box) | `scripts/instabox/chatbot-run/` |
+
+Compare basenames against the repo; add what is missing and refresh an existing file when the
+live version is newer. `scripts/instabox/prep_campaign.py` is the newer sibling of the box's
+`chatbot-run/prep_campaign.py`, so keep the parent copy and skip the duplicate.
+
 ### 4. Cron tables
 
 ```bash
@@ -244,6 +277,9 @@ fixes the incident it describes.
 | fifi-only skills keep the existing flat `fifi-<name>` form, InstaBox keeps `instabox-<name>` | same |
 | `~/.hermes/scripts/*`, `~/scripts/*` | `scripts/hermes/` |
 | Windows Hermes scripts | `scripts/windows-hermes/` |
+| fifi scripts (`...\profiles\fifi\scripts/*`) | `scripts/fifi/` |
+| InstaBox Hermes scripts (`/data/home/.hermes/scripts/*` on the box) | `scripts/instabox/` |
+| InstaBox 5-panel scripts (`/data/workspace/chatbot-run/*` on the box) | `scripts/instabox/chatbot-run/` |
 | Pi scripts | `scripts/github/` or `scripts/devops/` |
 | `~/.pi/agent/extensions/*` | `extensions/pi/` |
 | `<home>/cron/jobs.json` | `crons/<agent>-cron-jobs.json` |
