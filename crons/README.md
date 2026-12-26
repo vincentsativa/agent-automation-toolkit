@@ -7,19 +7,17 @@ tables use the same format.
 | --- | --- | --- | --- |
 | `hermes-cron-jobs.json` | WSL Hermes | 38 | 11 |
 | `windows-hermes-cron-jobs.json` | Windows Hermes | 10 | 3 |
-| `fifi-cron-jobs.json` | fifi profile (Windows) | 8 | 5 |
+| `fifi-cron-jobs.json` | fifi profile (Windows) | 9 | 7 |
 | `instabox-cron-jobs.json` | InstaBox Hermes (cloud VM) | 3 | 1 |
 
 The WSL table is the live one; it documents the full field set. In the WSL table three jobs
 are disabled and kept for reference: `close-the-jars-reminder` (the one-time reminder that
-already ran), `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. Seven of
- the ten Windows jobs are disabled the same way. In the Fifi table
-the one disabled job is the one-time reminder that already ran; the other seven run.
+already ran), `TUTORIAL IDEAS USING THE DATA` and `Weekly Agent Change Briefs`. Six of
+the ten Windows jobs are disabled the same way. In the Fifi table all nine jobs run.
 
 A one-time job keeps its schedule as an object (`{"kind": "once", "run_at": "...",
 "display": "..."}`) instead of a five-field expression, and is disabled once it has run.
-The WSL and Fifi tables each hold one: `close-the-jars-reminder` scheduled for 2026-12-20
-11:40 and the toolkit-update reminder scheduled for 2026-12-17 18:30.
+The WSL table holds one: `close-the-jars-reminder` scheduled for 2026-12-20 11:40.
 
 Each entry:
 
@@ -100,10 +98,10 @@ gate script before the model sees anything.
 
 ## The Windows Hermes jobs
 
-Five of these ten are live: the backup, the Karma inbox processor, the panel launcher,
-the panel re-arm and the panel stale cleanup. The panel launcher has a Windows failover:
-when InstaBox fails, it stages the panel locally and the agent runs the 5 bots with
-`computer_use` on the signed-in Chrome.
+Four of these ten are live: the backup, the Karma inbox processor, the panel re-arm and
+the panel stale cleanup. The panel launcher has a Windows failover: when InstaBox fails,
+it stages the panel locally and the agent runs the Gemini backup with `computer_use` on
+the signed-in Chrome.
 
 | Job | Expression | Runner | What runs |
 | --- | --- | --- | --- |
@@ -114,14 +112,14 @@ when InstaBox fails, it stages the panel locally and the agent runs the 5 bots w
 | `Check For the latest Ollama version` **(disabled)** | `0 21 * * *` | agent | Latest stable and pre-release Ollama versions |
 | `Ollama version check AM edition` **(disabled)** | `0 9 * * *` | agent | Morning Ollama version check |
 | `EMAIL TASK PROCESSOR (Karma/15min)` | `*/15 * * * *` | agent | `check_agentmail.py` gate, then the instruction |
-| `ARTICLE OUTLINE PANEL LAUNCH 440PM` | `*/5 16-18 * * *` | agent | `check_outlines.py` gate; pushes to InstaBox or runs `LOCAL_PANEL_READY` with `computer_use` on the signed-in Chrome |
+| `ARTICLE OUTLINE PANEL LAUNCH 440PM` **(disabled)** | `*/5 16-18 * * *` | agent | `check_outlines.py` gate; pushes to InstaBox or runs `LOCAL_PANEL_READY` with `computer_use` on the signed-in Chrome |
 | `PANEL RE-ARM 435PM` | `35 16 * * *` | script | `panel_rearm.py` alone, no model call |
 | `PANEL STALE CLEANUP 1130PM` | `30 23 * * *` | script | `clear_stale_outlines.py`: cleans InstaBox and local Windows PANEL folders, silent when InstaBox is down |
 
 ## The fifi profile jobs
 
-Fifi is the profile that runs the Revenue Path Rescue campaign. Five of its eight jobs are
-that campaign and five of the eight are `no_agent`, so the hourly and weekday cadence costs
+Fifi is the profile that runs the Revenue Path Rescue campaign. Five of its nine jobs are
+that campaign and seven of the nine are `no_agent`, so the hourly and weekday cadence costs
 no model calls unless a human reply needs a draft.
 
 | Job | Expression | Runner | What runs |
@@ -132,8 +130,9 @@ no model calls unless a human reply needs a draft.
 | `RPR FREE CHECK REQUESTS` | `0 8 * * 1-5` | script | Pulls free-check form submissions into the scan queue, no model call |
 | `RPR PAYPAL WATCH` | `0 * * * *` | script | Watches for the incoming payment that converts a free check into a paid repair, no model call |
 | `Remote jobs finder` | `0 10 * * *` | agent | Ten remote jobs from the `remote-job-sources` skill, emailed |
+| `Meta App Wake - Pinterest file` | `55 17 * * *` | script | `muse_wake.py` alone, no model call: wakes the Muse app for the 5:55pm Pinterest posts file |
+| `Meta App Wake - X file` | `20 17 * * *` | script | `muse_wake.py` alone, no model call: wakes the Muse app for the 5:20pm X posts file |
 | `fifi-profile-daily-backup` | `30 3 * * *` | script | `hermes-backup-fifi.py` alone, no model call |
-| `REMINDER: Update AGENT TOOLKIT On Github` (disabled) | once at 2026-12-17 18:30 | agent | One-time reminder to refresh this toolkit repo |
 
 ## The InstaBox Hermes jobs
 

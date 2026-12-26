@@ -18,22 +18,40 @@
     "instructions": ""
   },
   {
-    "name": "REMINDER: Update AGENT TOOLKIT On Github",
+    "name": "Meta App Wake - Pinterest file",
     "schedule": {
-      "kind": "once",
-      "run_at": "2026-12-17T18:30:00-05:00",
-      "display": "once at 2026-12-17 18:30"
+      "kind": "cron",
+      "expr": "55 17 * * *",
+      "display": "55 17 * * *"
     },
-    "schedule_display": "once at 2026-12-17 18:30",
-    "enabled": false,
-    "runner": "agent-prompt",
-    "no_agent": false,
-    "script": null,
-    "model": "mimo-v2.6-flash",
+    "schedule_display": "55 17 * * *",
+    "enabled": true,
+    "runner": "deterministic-script",
+    "no_agent": true,
+    "script": "muse_wake.py",
+    "model": "deepseek-v4.1-flash:1214-cloud",
     "provider": "ollama-cloud",
     "skills": [],
     "deliver": "telegram",
-    "instructions": "This is a reminder ONLY, not a task I want you to do. \n\nReminder message for me: \"Update Agent Toolkit Public repo. Karma, Fifi, Frank, and Pi all have changes to push. Do one more backup on each, then tell Pi to push it all."
+    "instructions": "Wakes the Meta (Muse) app for the 5:55pm Pinterest posts file. Runs muse_wake.py; silent on success."
+  },
+  {
+    "name": "Meta App Wake - X file",
+    "schedule": {
+      "kind": "cron",
+      "expr": "20 17 * * *",
+      "display": "20 17 * * *"
+    },
+    "schedule_display": "20 17 * * *",
+    "enabled": true,
+    "runner": "deterministic-script",
+    "no_agent": true,
+    "script": "muse_wake.py",
+    "model": "deepseek-v4.1-flash:1214-cloud",
+    "provider": "ollama-cloud",
+    "skills": [],
+    "deliver": "telegram",
+    "instructions": "Wakes the Meta (Muse) app for the 5:20pm X posts file. Runs muse_wake.py; silent on success."
   },
   {
     "name": "Remote jobs finder",

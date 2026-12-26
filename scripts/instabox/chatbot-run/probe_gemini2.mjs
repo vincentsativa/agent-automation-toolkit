@@ -1,0 +1,22 @@
+import { connect, send, openTab, navigate, evaluate, sleep, waitEvent, screenshot } from '/data/workspace/chatbot-run/cdp.mjs';
+await connect();
+const { targetId, sessionId } = await openTab('https://gemini.google.com/app');
+await navigate(sessionId, 'https://gemini.google.com/app', 9000);
+const s = sessionId;
+await evaluate(s, `(() => { const b = document.querySelector('[aria-label^="Upload & tools"]'); if(b) b.click(); })()`);
+await sleep(1800);
+await evaluate(s, `(() => { const els=[...document.querySelectorAll('button[role=menuitem],[role=menuitem],gem-menu-item')];
+  const e=els.find(x=>/^upload files?\b/i.test(((x.innerText||'')+' '+(x.getAttribute('aria-label')||'')).trim()));
+  if(e) e.click(); })()`);
+await sleep(2200);
+const dlg = await evaluate(s, `(() => {
+  const out = [];
+  const d = [...document.querySelectorAll('[role=dialog],mat-dialog-container,.cdk-overlay-pane')].filter(e=>e.offsetParent!==null);
+  for (const e of d) out.push({html: e.outerHTML.slice(0,3000)});
+  const btns = [...document.querySelectorAll('button,[role=button]')].filter(e=>e.offsetParent!==null).map(e=>({label:e.getAttribute('aria-label'), text:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,60), testid:e.getAttribute('data-test-id')}));
+  return { dialogs: out, btns };
+})()`);
+console.log('DIALOG', JSON.stringify(dlg, null, 1));
+await screenshot(s, '/data/workspace/chatbot-run/gemini_dialog_probe.png');
+await send('Target.closeTarget', { targetId });
+process.exit(0);

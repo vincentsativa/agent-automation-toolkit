@@ -2,7 +2,7 @@
  * vision-proxy, lets non-vision models "see" images.
  *
  * When the active model has no image input (`input: ["text"]`), this extension
- * routes image blocks through a vision model (default: ollama/deepseek-v4.1-flash:cloud),
+ * routes image blocks through a vision model (default: ollama/deepseek-v4.1-flash:1214-cloud),
  * then substitutes a detailed text description back into the LLM context. The
  * conversation stays on the model you selected, only the seeing is delegated.
  *
@@ -18,7 +18,7 @@
  *
  * Config:
  *  - PI_VISION_MODEL env var: "provider/model-id" or bare model id
- *    (default: ollama/deepseek-v4.1-flash:cloud)
+ *    (default: ollama/deepseek-v4.1-flash:1214-cloud)
  *  - /visionproxy command: status, on/off toggle (in-memory, per session)
  */
 
@@ -27,7 +27,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 
-const DEFAULT_VISION_MODEL = "ollama/deepseek-v4.1-flash:cloud";
+const DEFAULT_VISION_MODEL = "ollama/deepseek-v4.1-flash:1214-cloud";
 
 const IMAGE_EXTENSIONS: Record<string, string> = {
   png: "image/png",

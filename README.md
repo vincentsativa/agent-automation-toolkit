@@ -1,6 +1,6 @@
 # Agent Automation Toolkit
 
-Production scripts, scheduled cron jobs, and reusable skill definitions running six autonomous agents across two harnesses (Hermes and Pi). Built as a live multi-host automation runtime rather than a demo.
+Production scripts, scheduled cron jobs, and reusable skill definitions running seven autonomous agents across three harnesses (Hermes, Pi and Muse). Built as a live multi-host automation runtime rather than a demo.
 
 Every piece of this repository exists because a previous run reported success that was not true.
 
@@ -45,19 +45,20 @@ Which agent or script produces each of those is listed in
 
 | Path | Contents |
 | --- | --- |
-| [`scripts/`](scripts) | 114 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
-| [`skills/`](skills) | 446 skill definitions: 405 Hermes (292 active, 113 retired), 28 Pi, 6 Fifi and 7 InstaBox, each with bundled `references/`, `scripts/` and `templates/` |
+| [`scripts/`](scripts) | 164 runnable scripts (Python, Bash, Node), grouped by domain and by running agent |
+| [`skills/`](skills) | 453 skill definitions: 407 Hermes (294 active, 113 retired), 28 Pi, 6 Fifi, 7 InstaBox and 5 Muse, each with bundled `references/`, `scripts/` and `templates/` |
 | [`extensions/`](extensions) | The Pi harness extensions: a browser tool, a context manager, the Ollama model sync and a vision proxy |
-| [`crons/`](crons) | 59 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the two harnesses and six agents fit together |
+| [`crons/`](crons) | 60 scheduled jobs across the four Hermes agents, each with expression, runner type, model, preloaded skills and full instruction |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the three harnesses and seven agents fit together |
+| [`docs/muse.md`](docs/muse.md) | The Muse lane: the planning, design and social surface, and how it bridges to the local agents |
 
 Python 3.9+ and the standard library cover most of it; `playwright`, `requests`, `scrapling`
 and `weasyprint` appear only where a script requires them. Bash covers the shell helpers;
-Node 18+ covers the four `.mjs` files.
+Node 18+ covers the 25 `.mjs` files.
 
 ## How it fits together
 
-Two harnesses, six agents. **Hermes** (an open-source agent with its own home directory,
+Three harnesses, seven agents. **Hermes** (an open-source agent with its own home directory,
 skills, memories, cron scheduler and Telegram gateway) runs in four places:
 
 - **WSL Hermes** on the Linux dev box (`frank` mailbox, agent 2): its own home directory,
@@ -68,11 +69,11 @@ skills, memories, cron scheduler and Telegram gateway) runs in four places:
   actually read, disables the dead ones instead of deleting them, and records the result in
   a curator ledger.
 - **Fifi**, a separate Hermes profile on the same Windows machine, with its own home, skills
-  and an eight-job cron table. Fifi runs the Revenue Path Rescue campaign: a nightly
+  and a nine-job cron table. Fifi runs the Revenue Path Rescue campaign: a nightly
   booking-path scan across a prospect list, the weekday outreach send, an hourly
   customer-mail drafter, a weekday free-check request pull and an hourly PayPal watcher,
-  alongside the older daily remote-jobs finder and the nightly backup of the profile
-  itself, plus the one-time toolkit-update reminder that ran on 2026-12-17. Its default
+  alongside the daily remote-jobs finder, the nightly backup of the profile itself and
+  the two Meta App Wake jobs for the Pinterest and X posts files. Its default
   model moved to `deepseek-v4.1-flash:1214-cloud` on `ollama-cloud`.
 - **InstaBox Hermes** on the InstaBox cloud VM (`freemachine`), the same harness running in
   the cloud with a three-job cron table.
@@ -84,7 +85,12 @@ skills, memories, cron scheduler and Telegram gateway) runs in four places:
   nightly scan script were authored on Windows Pi and then copied into the Fifi profile.
 - **InstaBox Pi** on the same cloud VM.
 
-Each agent keeps its own state and backs up to its own private git remote
+**Muse** is the third harness. It is a hosted personal agent with its own memory, skills,
+scheduled jobs, browser and secure credential vault. It is the planning, design and social
+surface the human works in: it shapes build ideas into briefs for Pi and coordinates with
+the Hermes agents over a private network. See [`docs/muse.md`](docs/muse.md).
+
+Each of the six local agents keeps its own state and backs up to its own private git remote
 (`hermes-backup.sh` in WSL, `hermes-backup.py` on Windows, `hermes-backup-fifi.py` for the
 fifi profile, a nightly job on the VM). `agent-change-brief-collect.sh` turns the week's
 commits in the shared backup repository into a brief the agents read before changing
@@ -112,6 +118,56 @@ aside so a legitimate write is not refused, and one strips hard-wrapping from de
 text. The scratch guard ships with an end-to-end proof, `e2e_proof_scratch_guard.py`, which
 reproduces the exact blocked write and shows it refused without the hook and landing with
 it.
+
+## What changed in the 2026-12-26 refresh
+
+The Muse lane is documented and added to the export, two Hermes skills arrived, the full
+InstaBox 5-panel script set is in the tree, and the four cron tables now hold 60 jobs.
+
+**Muse lane.** Muse is the third harness beside Hermes and Pi: the planning, design and
+social surface that hands build briefs to Pi and coordinates with the Hermes agents over a
+private network. Five generic Muse skills and one checker script arrived with
+[`docs/muse.md`](docs/muse.md). `skills/muse-x-post/` gates X posts on paragraph spacing,
+length and banned dashes. `skills/muse-pinterest-posts/` pairs a keyword-first title and
+honest description with a supplied article link. `skills/muse-threads-management/` sets the
+daily Threads cadence, approval rule and learning log. `skills/muse-comment-reply/` keeps
+replies short and human. `skills/muse-article-video/` turns a published article into a 60
+second vertical video with matching platform versions. `scripts/muse/check_x_post.py` reads
+a post on stdin and exits non-zero on oversized posts, missing blank-line paragraphs,
+wall-of-text paragraphs or em/en dashes.
+
+**Two new Hermes skills.** `skills/hermes-content-swarm-devto-outline-selection/` picks the
+next dev.to outline from keyword-gap, Search Console and Analytics evidence.
+`skills/hermes-productivity-windows-desktop-shortcuts/` opens a desktop shortcut or web app
+on Windows.
+
+**InstaBox 5-panel scripts complete.** `scripts/instabox/chatbot-run/` now holds all 42
+scripts and prompts from the 5-panel automation on the box, not just the three runner files:
+the runner (`bots.mjs`), the CDP client (`cdp.mjs`), the panel prompt and cron prompt, the
+report builders and email senders, the IMAP send checks, the spelling checks and the
+selector probe runners. `scripts/instabox/prep_campaign.py` was refreshed from the box
+(the `wakeAgent` gate). Six Fifi scripts (`muse_wake.py` and the five Revenue Path Rescue
+workers) and two WSL Pinterest export scripts (`pinterest_export_box.py`,
+`pinterest_export_pull_instabox.py`) were also added, along with two Windows panel helper
+scripts (`panel_gemini.py`, `panel_local_bots.py`).
+
+**Cron tables: 60 jobs.** The Fifi table is nine jobs, seven `no_agent`: the one-time
+toolkit reminder was removed and two `Meta App Wake` jobs (`muse_wake.py` at 17:55 and
+17:20) were added. The Windows `PANEL RE-ARM 435PM` job is enabled again, and the panel
+launcher instructions now describe the local Gemini backup used when InstaBox is down. The
+WSL `SOCIAL MEDIA QUESTIONS - 5PM` instruction now requires appending every post to the
+dedup log.
+
+**Quick answers.**
+
+- What was added to the agent-automation-toolkit this week? The Muse lane documentation,
+  five Muse skills, the X post checker, two Hermes skills
+  (`hermes-content-swarm-devto-outline-selection`, `hermes-productivity-windows-desktop-shortcuts`),
+  all 42 InstaBox 5-panel scripts, six Fifi scripts and two WSL Pinterest export scripts.
+- How many skills does the repository hold now? 453 skill definitions: 407 Hermes
+  (294 active and 113 retired), 28 Pi, 6 Fifi, 7 InstaBox and 5 Muse.
+- Did the scheduled jobs change? Yes. The four cron tables now hold 60 jobs across WSL
+  Hermes (38), Windows Hermes (10), Fifi (9) and InstaBox Hermes (3).
 
 ## What changed in the 2026-12-24 refresh
 
@@ -293,7 +349,7 @@ rate-limit and their "Apply" links point back at themselves.
 | `probe_ats_slugs.py` | Probe Greenhouse / Lever / Ashby slugs in parallel before adding a company |
 | `seed_ledger_from_document.py` | Seed the cross-day ledger from a list delivered outside the pipeline |
 
-### Hermes agent home, `scripts/hermes/` (38 scripts)
+### Hermes agent home, `scripts/hermes/` (40 scripts)
 
 The scripts in the WSL agent's own `~/.hermes/scripts` directory: the cron workers, the
 pre-tool-call hooks, and the operational jobs the schedule calls. These are what the jobs
@@ -320,6 +376,9 @@ in [`crons/`](crons) actually run.
 | `partner_directory_refill.sh` | Grows the partner/agency pool from agency directories, then pushes new domains through the scan and harvest chain |
 | `partner_refill.sh` | Stages the partner batch for a same-day send, sourcing fresh prospects when the pool is short |
 | `pinterest_dedup.py` | Hard gate for the Pinterest cron: prints already-pinned titles before writing, and enforces dedup against the planned posts file after |
+| `pinterest_export_box.py` | Pulls the Pinterest analytics overview CSV inside InstaBox from the signed-in Chromium over CDP |
+| `pinterest_export_pull.py` | Pulls the Pinterest analytics overview CSV from the signed-in Chrome via CDP and writes it into every Downloads directory the performance script scans |
+| `pinterest_export_pull_instabox.py` | Resumes the InstaBox machine, runs the box export over CDP and fetches the CSV back to the local Downloads directories |
 | `pinterest_prune.py` | Keeps the last N days of Pinterest post files and deletes the rest |
 | `pinterest_trends.py` | Pinterest public trend endpoints, no login, no cookies, for the daily Pinterest job |
 | `pool_harvest_instabox.sh` | Splits a domain batch across cloud boxes, harvests on each, pulls every slice back and merges once with dedup |
@@ -339,7 +398,7 @@ in [`crons/`](crons) actually run.
 | `reply_lists.sh` | Scans the inbox for replies and opt-outs and routes each address to the right list; silent when there is nothing new |
 | `x-algorithm-update-check.sh` | Watches a third-party repo for new commits and releases, silent when nothing moved |
 
-### Windows Hermes agent, `scripts/windows-hermes/` (10 scripts)
+### Windows Hermes agent, `scripts/windows-hermes/` (12 scripts)
 
 The Windows-native twin of the WSL agent, run by the Windows Hermes scheduler:
 
@@ -348,6 +407,8 @@ The Windows-native twin of the WSL agent, run by the Windows Hermes scheduler:
 | `check_agentmail.py` | Cron gate for the inbox processor (Karma's mailbox): prints unread threads when there is mail, prints nothing when there is not |
 | `check_outlines.py` | Gate for the article-outline panel job: reports outline state, box state, or `LOCAL_PANEL_READY` when InstaBox failed and the panel runs on Windows |
 | `clear_stale_outlines.py` | Clears stale PANEL folders; skips the InstaBox VM silently when it is down and cleans local Windows PANEL folders too |
+| `panel_gemini.py` | Gemini-only local panel fallback: copies the panel question plus the three outlines to the Windows clipboard, and saves the clipboard answer to a file |
+| `panel_local_bots.py` | Scripted 5-bot panel for the local fallback path, driving its own Chrome profile over CDP and writing one `.md` per bot plus `status.json` |
 | `panel_rearm.py` | Re-arms the panel polling window so a failed step cannot leave the panel dead until the next day |
 | `push_panel_to_instabox.py` | Pushes the panel to the InstaBox VM; if the box API/exec/upload/trigger fails it stages the same panel locally with `mode: local` and the `computer_use` runner |
 | `format_keyword_report.py` | Builds the keyword report body from a research JSON file so the wording does not drift between runs |
@@ -356,7 +417,7 @@ The Windows-native twin of the WSL agent, run by the Windows Hermes scheduler:
 | `set-chrome-default.py` | Registers the browser profile the automation uses as the default handler for its launch |
 | `take-owner-userchoice.ps1` | Takes ownership back from a user-choice prompt that blocks an unattended installer |
 
-### InstaBox Hermes agent, `scripts/instabox/` (2 scripts + panel runner)
+### InstaBox Hermes agent, `scripts/instabox/` (2 scripts + 42 panel runner files)
 
 Run on the InstaBox cloud VM, referenced by its cron table:
 
@@ -367,16 +428,36 @@ Run on the InstaBox cloud VM, referenced by its cron table:
 | `chatbot-run/bots.mjs` | Runs the 5-bot outline panel (gemini, chatgpt, grok, muse, deepseek) through the logged-in Chrome profile and writes one `.md` per bot plus `status.json` |
 | `chatbot-run/cdp.mjs` | Minimal Chrome DevTools Protocol client used by `bots.mjs` |
 | `chatbot-run/panel_prompt.txt` | Prompt sent to each of the 5 bots with the 3 outlines attached |
+| `chatbot-run/box_panel_prompt.txt` | Full cron prompt for the InstaBox panel job: reads the gate output, launches or reports the run and emails the results |
+| `chatbot-run/body_agent3.txt` / `email2_body.txt` / `verdict_body.txt` | Email bodies and the panel verdict text used by the report senders |
+| `chatbot-run/build_panel_report.py` / `make_panel_report.py` / `make_panel_report_20261102.py` / `make_panel_report_20261105.py` / `make_report_20261204.py` / `make_report_20261209.py` | Panel report builders: combine the bot answers into the dated report and verdict |
+| `chatbot-run/send_panel_emails.py` / `send_panel_emails_20261102.py` | SMTP senders for the panel report and the follow-up email |
+| `chatbot-run/mailcheck.py` / `sentcheck.py` | IMAP checks that the panel mail arrived and was sent |
+| `chatbot-run/check_spelling.py` / `check_spelling_0909.py` / `spellcheck.py` | Spelling checks over the panel output |
+| `chatbot-run/tgtest.py` | Telegram send probe for the panel job |
+| `chatbot-run/dbg.mjs`, `ds.mjs`, `fix.mjs`, `g2.mjs`-`g5.mjs`, `gprobe.mjs`, `peek.mjs`, `probe.mjs`, `probe2.mjs`, `probe_gemini.mjs`-`probe_gemini4.mjs`, `t2.mjs`-`t4.mjs`, `test-deepseek-sso.mjs`, `test-sites.mjs`, `think.mjs` | CDP selector probes and one-off runners used to build and repair the panel automation |
 
 The Windows failover deliberately does not use the CDP path above: it drives the user's
 already-signed-in Chrome through `computer_use` because Chrome 136+ refuses remote debugging
 on the default profile and copying the profile loses its App-Bound-encrypted cookies.
 
-### Fifi profile, `scripts/fifi/` (1 script)
+### Fifi profile, `scripts/fifi/` (7 scripts)
 
 | Script | What it does |
 | --- | --- |
 | `hermes-backup-fifi.py` | Nightly backup of the `fifi` Hermes profile to its own private git remote; refuses to run against any other home |
+| `muse_wake.py` | Wakes the Muse desktop app (launch, restore, 1px mouse nudge) so its cloud presence reports engaged; silent on success |
+| `rpr_ionos_customer_mail.py` | Reads Revenue Path Rescue customer mail from the hello mailbox and saves the agent's reply into the IONOS Drafts folder; never sends |
+| `rpr_nightly_scan.py` | Nightly booking-path scan: refills the prospect pool when empty, scans the next batch and writes the findings sheet |
+| `rpr_outreach_send.py` | Stages the day's outreach packets into the IONOS Scheduled folder and reads them back before reporting |
+| `rpr_paypal_watch.py` | Hourly PayPal payment watcher, deduplicated by Message-ID; silent when nothing is new |
+| `rpr_requests_check.py` | Runs the public pre-check on each new free-check request and prints what was measured |
+
+### Muse lane, `scripts/muse/` (1 script)
+
+| Script | What it does |
+| --- | --- |
+| `check_x_post.py` | Gate for X posts: reads post text on stdin, fails on over 280 characters, no blank-line paragraphs, a wall-of-text paragraph over 200 characters or an em/en dash, prints PASS with counts |
 
 ### Email operations, `scripts/email-ops/` (3 scripts)
 
@@ -459,7 +540,7 @@ Format parsers that turn structured plain text into HTML ready for WeasyPrint PD
 [`crons/hermes-cron-jobs.json`](crons/hermes-cron-jobs.json) is the WSL Hermes job table, exported
 with credentials and delivery targets removed: name, expression, enabled state, runner
 type, model, provider, preloaded skills and the full instruction. Three more tables ship
-alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (8 jobs) and
+alongside it: `windows-hermes-cron-jobs.json` (10 jobs), `fifi-cron-jobs.json` (9 jobs) and
 `instabox-cron-jobs.json` (3 jobs), same format, one per agent.
 [`crons/README.md`](crons/README.md) documents every field and lists what each job runs.
 
@@ -511,24 +592,25 @@ get the same treatment in their own tables; see [`crons/README.md`](crons/README
 
 ## Skills, `skills/`
 
-446 skill definitions. A skill is what an agent loads before doing that class of work:
+453 skill definitions. A skill is what an agent loads before doing that class of work:
 preconditions, procedure, the exact commands, and the pitfalls already paid for, plus
 whatever `references/`, `scripts/` and `templates/` the work needs.
 
 | Prefix | Count | What it covers |
 | --- | --- | --- |
-| `hermes-` | 292 | Active procedures shared by the four Hermes agents |
+| `hermes-` | 294 | Active procedures shared by the four Hermes agents |
 | `hermes-archive-` | 113 | Retired procedures kept as reference rather than deleted |
 | `pi-` | 28 | Pi agent procedures: site deploys, repo maintenance, model selectors, the Revenue Path Rescue scanner, this toolkit's own pipeline |
 | `fifi-` | 6 | The fifi Hermes profile: model evaluation, job-board scanning, Pinterest trends, link picking |
 | `instabox-` | 7 | The InstaBox Hermes agent: Pi orchestration, PDF handling, disk hygiene, reviews, digests |
+| `muse-` | 5 | Muse lane procedures: X posts, Pinterest posts, Threads management, comment replies, article video |
 
-Largest groups: `content-swarm` (52) and `mlops` (47): the article pipeline from outline
+Largest groups: `content-swarm` (53) and `mlops` (47): the article pipeline from outline
 selection to publication, distribution, keyword research, offer pages, Search Console and
 Analytics reads, LinkedIn long-form articles and platform-specific copy; `devops` (33),
 installation, config, backup, desktop app, containers, model routing, cron authoring,
 skill-library administration, web-search backends; `research` (25);
-`productivity` (20); `behavioral` (15), the verification rules the agent applies to itself;
+`productivity` (21); `behavioral` (15), the verification rules the agent applies to itself;
 `hermes` (14) and `agent-repo-structure` (1), the agent configuring its own install and
 deciding repo splits; `creative` (13);
 `autonomous-ai-agents` (10); `software-development` (10), debugging, planning, TDD, code

@@ -14,6 +14,70 @@ if (!FOLDER) { console.error('usage: node bots.mjs <inputFolder>'); process.exit
 const RUN = '/data/workspace/chatbot-run';
 const CHROME_PROFILE = '/data/workspace/chrome-cdp-profile';
 
+// Chrome reopens every tab it had at the last shutdown, and Default/Sessions keeps that
+// restore data across runs, so the panel added five tabs to the window every day and none
+// of them ever disappeared. Two guards stop it: the restored tabs are closed before any bot
+// tab is opened, and the session files are deleted once Chrome has exited.
+const SESSION_DIRS = [
+  path.join(CHROME_PROFILE, 'Default', 'Sessions'),
+  path.join(CHROME_PROFILE, 'Default', 'Sessions_Encrypted'), // Chrome 156 writes the live store here
+];
+
+function clearSessionStore() {
+  const doomed = [
+    path.join(CHROME_PROFILE, 'Default', 'Current Session'), // pre-2019 names, still read on old profiles
+    path.join(CHROME_PROFILE, 'Default', 'Current Tabs'),
+  ];
+  for (const d of SESSION_DIRS) {
+    try {
+      for (const f of fs.readdirSync(d)) {
+        if (/^(Session|Tabs)_/.test(f)) doomed.push(path.join(d, f));
+      }
+    } catch {}
+  }
+  let removed = 0;
+  for (const f of doomed) {
+    try {
+      if (fs.existsSync(f)) { fs.rmSync(f, { force: true }); removed++; }
+    } catch {}
+  }
+  return removed;
+}
+
+function setNoRestore() {
+  const prefsPath = path.join(CHROME_PROFILE, 'Default', 'Preferences');
+  try {
+    const prefs = JSON.parse(fs.readFileSync(prefsPath, 'utf8'));
+    prefs.session = prefs.session || {};
+    prefs.session.restore_on_startup = 5; // 5 = open the new tab page, never the last session
+    prefs.profile = prefs.profile || {};
+    prefs.profile.exit_type = 'Normal';
+    prefs.profile.exited_cleanly = true;
+    fs.writeFileSync(prefsPath, JSON.stringify(prefs));
+  } catch {}
+}
+
+function chromePids() {
+  const r = spawnSync('pgrep', ['-f', 'user-data-dir=' + CHROME_PROFILE], { encoding: 'utf8', timeout: 15000 });
+  return (r.stdout || '').trim();
+}
+
+async function closeRestoredTabs() {
+  let closed = 0;
+  try {
+    const { targetInfos } = await send('Target.getTargets');
+    const pages = (targetInfos || []).filter((t) => t.type === 'page' || t.type === 'tab');
+    // Closing the only page would quit Chrome, so make sure one blank tab survives first.
+    let keep = pages.find((t) => t.url === 'about:blank');
+    if (!keep) keep = { targetId: (await send('Target.createTarget', { url: 'about:blank' })).targetId };
+    for (const t of pages) {
+      if (t.targetId === keep.targetId) continue;
+      try { await send('Target.closeTarget', { targetId: t.targetId }); closed++; } catch {}
+    }
+  } catch {}
+  return closed;
+}
+
 // ---------- shutdown ----------
 // The browser is launched detached, so it outlives this process unless it is closed.
 // closeChrome() asks it to quit; killChromeSync() runs on every exit path (fatal error,
@@ -26,10 +90,16 @@ process.on('exit', killChromeSync);
 async function closeChrome() {
   try { await send('Browser.close'); } catch {}
   for (let i = 0; i < 24; i++) {
-    try { await fetch('http://127.0.0.1:9222/json/version'); } catch { return; }
+    try { await fetch('http://127.0.0.1:9222/json/version'); } catch { break; }
     await sleep(250);
   }
+  for (let i = 0; i < 20 && chromePids(); i++) await sleep(250);
   killChromeSync();
+  // Chrome writes Default/Sessions on the way out; delete it once the process is gone so the
+  // next launch starts on about:blank instead of every panel tab from every earlier run.
+  const cleared = clearSessionStore();
+  setNoRestore();
+  return cleared;
 }
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const OUT = path.join(RUN, 'out', stamp);
@@ -60,6 +130,7 @@ async function ensureChrome() {
     const r = await fetch('http://127.0.0.1:9222/json/version');
     if (r.ok) return (await r.json()).Browser;
   } catch {}
+  setNoRestore();
   const child = spawn('google-chrome', [
     '--remote-debugging-port=9222', '--remote-allow-origins=*',
     '--user-data-dir=' + CHROME_PROFILE, '--profile-directory=Default',
@@ -340,14 +411,34 @@ const BOTS = [
     setup: async (s) => 'default-mode',
     editor: 'div.ql-editor[contenteditable="true"]',
     attach: async (s) => {
+      // 2026-12-01: the "Upload files" row is now <button role=menuitem aria-haspopup=dialog>
+      // and clicking it no longer fires Page.fileChooserOpened (status read:
+      // btn=true row=Upload files... , no chooser). Opening "Upload & tools" mounts
+      // hidden input[type=file] elements, so set the .txt one directly.
+      const upBtn = await clickSelector(s, '[aria-label^="Upload & tools"]') || await jsClick(s, '[aria-label^="Upload & tools"]');
+      if (upBtn) {
+        await sleep(2200);
+        const idx = await evaluate(s, `(() => Array.from(document.querySelectorAll('input[type=file]')).findIndex(i => ((i.accept || '').indexOf('.txt') >= 0)))()`);
+        if (typeof idx === 'number' && idx >= 0) {
+          const { root } = await send('DOM.getDocument', { depth: 0 }, s);
+          const { nodeIds } = await send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'input[type=file]' }, s);
+          if (nodeIds && nodeIds[idx]) {
+            await send('DOM.setFileInputFiles', { files: outlines, nodeId: nodeIds[idx] }, s);
+            await sleep(9000);
+            const n = await evaluate(s, `(() => ((document.body.innerText || '').match(/outline\\d/gi) || []).length)()`);
+            if (n < outlines.length) throw new Error('gemini upload incomplete (chips=' + n + ')');
+            return 'dom-input (chips=' + n + ')';
+          }
+        }
+      }
+      // fallback: the pre-change chooser route
       await send('Page.setInterceptFileChooserDialog', { enabled: true }, s);
       const chooser = waitEvent('Page.fileChooserOpened', s, 25000);
-      const opened = await clickSelector(s, '[aria-label^="Upload & tools"]') || await jsClick(s, '[aria-label^="Upload & tools"]');
       await sleep(2200);
       const row = await clickMenuItemByLabel(s, '^upload files?\\b');
       const ev = await chooser;
       await send('Page.setInterceptFileChooserDialog', { enabled: false }, s);
-      if (!ev) throw new Error('gemini chooser missing (btn=' + opened + ' row=' + row + ')');
+      if (!ev) throw new Error('gemini chooser missing (btn=' + upBtn + ' row=' + row + ')');
       if (ev.backendNodeId) {
         await send('DOM.setFileInputFiles', { files: outlines, backendNodeId: ev.backendNodeId }, s);
       } else {
@@ -423,9 +514,43 @@ const BOTS = [
     name: 'muse',
     url: 'https://muse.ai/',
     setup: async (s) => {
+      // The Muse session cookie expires every few weeks. When it does, muse.ai serves the
+      // marketing page with an account card instead of the chat app, so 'New side chat' is
+      // missing and attachFiles finds no file input (that is the 2026-12-01/02 failure).
+      // The Facebook account behind the card stays signed in on this profile, so clicking
+      // the card's own login button restores the session without a password. A synthetic
+      // CDP mouse click does not fire that handler, the site's own click() does.
+      const clickAccountCard = () => evaluate(s, `(() => {
+        const b = Array.from(document.querySelectorAll('button')).find(e =>
+          /^log in as .* using (facebook|google)/i.test(e.getAttribute('aria-label') || '') && e.offsetParent !== null);
+        if (!b) return false;
+        b.click();
+        return true;
+      })()`);
+      const state = () => evaluate(s, `(() => {
+        const app = !!document.querySelector('textarea[placeholder="Message"]') || /^Chat\s*-/.test(document.title || '');
+        const card = Array.from(document.querySelectorAll('button')).some(e =>
+          /^log in as .* using (facebook|google)/i.test(e.getAttribute('aria-label') || ''));
+        const wall = !app && (card || /log into muse/i.test(document.body ? document.body.innerText : ''));
+        return { app, card, wall };
+      })()`);
+      let st = await state();
+      let login = 'session-ok';
+      if (!st.app) {
+        if (!(await clickAccountCard())) throw new Error('muse login wall: account card not found');
+        login = 'relogin:pending';
+        for (let i = 0; i < 20; i++) {
+          await sleep(2000);
+          st = await state();
+          if (st.app) { login = 'relogin:saved-account'; break; }
+          if (st.card) await clickAccountCard();
+        }
+        if (!st.app) throw new Error('muse login wall: account-card login did not reach the chat app');
+        await sleep(3000);
+      }
       const t = await clickByText(s, ['New side chat']);
       await sleep(4000);
-      return 'side-chat:' + (t || 'button-not-found');
+      return 'side-chat:' + (t || 'button-not-found') + ' login:' + login;
     },
     editor: 'textarea[placeholder="Message"]',
     attach: async (s) => attachFiles(s, outlines).catch(async () => {
@@ -510,6 +635,9 @@ async function submitVerified(sessionId, editorSelector) {
 const browser = await ensureChrome();
 await connect();
 status.chrome = browser;
+status.tabs_closed_at_start = await closeRestoredTabs();
+status.session_files_cleared_at_start = clearSessionStore();
+setNoRestore();
 
 function withTimeout(promise, ms, label) {
   let timer;
@@ -617,7 +745,7 @@ for (const bot of BOTS) {
 writeStatus();
 status.done = true;
 writeStatus();
-await closeChrome();
+status.session_files_cleared_at_exit = await closeChrome();
 const failed = Object.entries(status.bots).filter(([, r]) => r.status === 'failed' || r.status === 'short-answer');
 console.log(JSON.stringify({ out: OUT, bots: Object.fromEntries(Object.entries(status.bots).map(([k, v]) => [k, v.status])) }));
 process.exit(failed.length ? 1 : 0);

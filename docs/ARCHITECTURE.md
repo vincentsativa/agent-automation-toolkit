@@ -1,6 +1,6 @@
 # Architecture
 
-Two harnesses, six agents, one cron layer that makes them all do scheduled work without
+Three harnesses, seven agents, one cron layer that makes them all do scheduled work without
 a human in the loop.
 
 ```
@@ -31,9 +31,21 @@ a human in the loop.
                    │  scripts/ (this repo)     │
                    │  deterministic, no LLM    │
                    └───────────────────────────┘
+
+┌───────────────────────────────┐          ┌────────────────────────────────┐
+│  Muse harness (hosted)        │  private │  Local agents (Pi and Hermes)  │
+│  planning, design and social  │◄────────►│  build briefs to Pi,           │
+│  memory, skills, browser,     │  network │  coordinates with Hermes       │
+│  scheduled jobs, secure vault │          │                                │
+└───────────────────────────────┘          └────────────────────────────────┘
 ```
 
-Each of the six agents has its own home directory, skills and cron table. They share
+Muse is the third harness: a hosted personal agent with its own memory, skills, scheduled
+jobs, browser and secure credential vault. It is the planning, design and social surface
+that hands build briefs to Pi and coordinates with the Hermes agents over a private
+network. See `docs/muse.md`.
+
+Each of the six local agents has its own home directory, skills and cron table. They share
 conventions and this repository, not state. Each backs up to its own private git remote.
 
 ## The split that matters
@@ -80,10 +92,12 @@ Two runner types, deliberately:
 | `deterministic-script` | Backup, cleanup, re-arm | Runs a script. No tokens spent, no variance, a failure is an exit code |
 | `agent-prompt` | Inbox processing, content generation, research | Needs judgement; the prompt carries the procedure and the delivery rule |
 
-A job that can be made deterministic is made deterministic. There is one live job table
-per agent, all exported in `crons/`: `hermes-cron-jobs.json` (38 jobs, WSL Hermes),
-`windows-hermes-cron-jobs.json` (10 jobs, Windows Hermes), `fifi-cron-jobs.json` (8 jobs,
-fifi profile) and `instabox-cron-jobs.json` (3 jobs, InstaBox Hermes).
+A job that can be made deterministic is made deterministic. The four Hermes agents each
+have one live job table, all exported in `crons/`: `hermes-cron-jobs.json` (38 jobs, WSL
+Hermes), `windows-hermes-cron-jobs.json` (10 jobs, Windows Hermes),
+`fifi-cron-jobs.json` (9 jobs, fifi profile) and `instabox-cron-jobs.json` (3 jobs, InstaBox
+Hermes). Muse also runs scheduled social jobs, which prepare copy for human review and
+never post on their own.
 
 Two cron jobs in the Windows table exist only to make another job reliable: `PANEL RE-ARM`
 arms a polling window that a later failure could leave disarmed, and `PANEL STALE CLEANUP`
@@ -94,11 +108,13 @@ The article-outline panel is the one automation that crosses machines. On a heal
 InstaBox machine the Windows `push_panel_to_instabox.py` uploads the selection report and
 three outlines and triggers `ARTICLE OUTLINE PANEL - 5 CHATBOTS`, whose `prep_campaign.py`
 launches `scripts/instabox/chatbot-run/bots.mjs` against the box's logged-in Chrome and
-writes the 5 bot answers. When InstaBox returns 503 or cannot be reached, the same Windows
-script stages the same files locally and `check_outlines.py` prints `LOCAL_PANEL_READY`;
-the Windows Hermes agent then uses `computer_use` on Vinny's already-signed-in Chrome,
-writes the same `.md` answer files, builds the panel report, emails it and marks
-`.report-sent`. The box stays authoritative whenever it works; the Windows path only runs
+writes the 5 bot answers. The box holds the full 5-panel script set in
+`scripts/instabox/chatbot-run/`: the runner, the CDP client, the report builders, the email
+senders, the send checks and the selector probes. When InstaBox returns 503 or cannot be
+reached, the same Windows script stages the same files locally and `check_outlines.py`
+prints `LOCAL_PANEL_READY`; the Windows Hermes agent then uses `computer_use` on Vinny's
+already-signed-in Chrome, asks Gemini once through `panel_gemini.py`, builds the panel
+report, emails it and marks `.report-sent`. The box stays authoritative whenever it works; the Windows path only runs
 on failure.
 
 ## Backup and restore

@@ -230,3 +230,13 @@ curl -sS -H "X-API-Key: $INSTABOX_API_KEY" $BASE/v1/machines | head -c 400
 
 A `200` with `"name":"freemachine"` and `"state"` present means the key and the
 API are good. Anything else: read `error.code`, then `/docs/errors.md`.
+
+## Windows failover when the box is down (ARTICLE OUTLINE PANEL)
+
+The Windows Hermes agent owns the failover. The panel launcher and push script try Instabox first; only when the box API, exec, upload or trigger fails do they switch to local mode:
+
+- `push_panel_to_instabox.py` stages `PANEL <date>` in `TODAYS DATA FILES` with the selection report, the three outlines and `prompt.txt`, and writes `"mode": "local"` in `panel_<date>.json`.
+- `check_outlines.py` prints `LOCAL_PANEL_READY` with `LOCAL_FOLDER`, `OUTDIR`, `REPORT`, `PROMPT` and the outlines. It never calls the box in this mode.
+- The Windows Hermes agent runs the 5-bot panel with `computer_use` on Vinny's already-open, already-signed-in Chrome: gemini (`https://gemini.google.com/app`), chatgpt (`https://chatgpt.com/`), grok (`https://grok.com/`), muse (`https://muse.ai/`), deepseek (`https://chat.deepseek.com/`). Each answer is saved VERBATIM to `OUTDIR\<bot>.md`. Then the agent writes `PANEL REPORT <date>.txt` in `LOCAL_FOLDER`, emails it to hello@phantom-byte.com with the Windows email-sender skill, touches `.report-sent`, and Telegrams Vinny the winner and why.
+- Do not use CDP, a copied profile, or a new browser profile for the failover. Use the live Chrome window through `computer_use`.
+- `clear_stale_outlines.py` skips the box silently when it is down and also removes local `PANEL <date>` folders on Windows.

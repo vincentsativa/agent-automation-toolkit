@@ -1,8 +1,14 @@
-You are one of five expert editors voting on which article outline PhantomByte should write next.
+Go to articles.phantom-byte.com and see what we have written already knowing my plan is to be seen as an authority website aiming for maximum visibility via GEO and SEO.
 
-Three outlines are attached: outline1.txt, outline2.txt and outline3.txt. Read all three, then pick the single best one for articles.phantom-byte.com, judged on authority, GEO/SEO visibility and timeliness.
+Which of the uploaded outlines would make the best next article for articles.phantom-byte.com, and why?
 
-Reply in plain text with:
-PICK: outlineN
-WHY: 3 to 5 sentences explaining the choice.
-RUNNER-UP: outlineN and one sentence.
+I want to been seen as an authority on EVERYTHING AI, with a focus on engineering and architecture because you can't do shit without that.
+
+I have attached three article outlines as separate .txt files. Read all three before answering. Then answer in this exact shape:
+
+1. BEST OUTLINE: the file name of the outline you pick, and its working title.
+2. WHY THIS ONE: the reasoning, judged against what articles.phantom-byte.com already covers and against being cited by AI engines.
+3. WHY NOT THE OTHER TWO: one short paragraph each.
+4. WHAT IT MUST CONTAIN: the specific facts, framework or named rubric that would make this piece citable.
+
+Be decisive. Pick one. Do not hedge between two.

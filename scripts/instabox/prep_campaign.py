@@ -90,18 +90,21 @@ def main():
     folder = newest_panel_folder()
     if not folder:
         print("WAITING no PANEL folder on the box desktop")
+        print('{"wakeAgent": false}')
         return
 
     outlines = outlines_in(folder)
     report = report_in(folder)
     if len(outlines) != 3 or not report:
         print(f"WAITING {folder} has {len(outlines)} outlines, report={bool(report)}")
+        print('{"wakeAgent": false}')
         return
 
     if os.path.exists(os.path.join(folder, ".report-sent")):
         close_chrome()
         print(f"ALREADY_SENT {folder}")
         print("The panel report for this folder was already written and emailed.")
+        print('{"wakeAgent": false}')
         return
 
     done_marker = os.path.join(folder, ".bots-done")
